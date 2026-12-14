@@ -8,13 +8,36 @@ That is the whole objective. The project is finished with a paper when a person 
 numbers, an overlay picture and the printed labels, and can open the journal's own figure and look for themselves.
 What the match means, and whether to do anything about it, is the reader's call and happens outside this project.
 
-## Why
+## Why this matters
 
-Papers sometimes show the same picture twice under different labels. Usually there is an ordinary reason (a shared control,
-a zoomed inset, a panel repeated in the supplement); sometimes it is an error that the journal later corrects.
-Checking by eye is slow, and automatic matching alone is noisy: in our first run on ordinary papers, about 96% of raw matches
-were tables, icons, scale bars and the like. This project does the slow, mechanical part in the open, so that people spend
-their attention on the few pairs that need a human.
+Figures are evidence. When the same picture appears twice in a paper under different labels, readers can no longer tell
+which experiment it belongs to. This is a known, documented problem in the published literature, not a hypothetical one:
+a visual screen of 20,621 papers from 40 journals (1995–2014) found figures with problematic duplications in 3.8% of them
+(Bik, Casadevall and Fang, mBio 2016, doi:10.1128/mBio.00809-16). Journals issue corrections for such figures every week.
+
+Most repeated pictures have an ordinary explanation (a shared control, a zoomed inset, a panel shown again in the supplement),
+and many of the rest are honest errors in assembling a figure. Either way, the scientific record is better when they are noticed
+and fixed. For years this checking has been done by a small number of volunteers looking at figures by eye. Automatic matching
+alone does not replace them: in our first run on ordinary papers, about 96% of raw matches were tables, icons, scale bars and the like.
+
+This project does the slow, mechanical part in the open, so that people spend their attention on the few pairs that need a human.
+
+## Who it is for
+
+- **Authors and labs** checking their own figures before submission.
+- **Reviewers and editors** who want a quick, documented look at a manuscript's figures.
+- **Readers and journal clubs** who noticed something and want to measure it before saying anything.
+- **Research-integrity staff and others doing a formal review**, as one input among many.
+- **Contributors** who want to help science without a wet lab: improving the method is useful work in itself.
+
+## Human accountability
+
+The tools here produce leads, never conclusions. A match says two regions look alike; it says nothing about why.
+
+- A named person looks at the journal's own full-size figure before believing any match.
+- That person, not the software and not a model, decides what it means and is answerable for anything they say or do about it.
+- Models in this workflow read printed labels and measure pixels. They do not judge people, and they do not write or send anything to anyone.
+- If the legend or Methods gives an ordinary explanation, the pair is dropped and the reason written down.
 
 ## Success looks like
 
