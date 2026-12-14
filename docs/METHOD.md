@@ -24,7 +24,8 @@ icon_or_diagram / same_label / different_label / cannot_tell. It does not re-jud
 - Touching panels are cut as one block; a match inside a block is measured against the block.
 - Gel and blot bands at published resolution: no discriminating power in our tests.
 - Papers with many supplementary pages are slow; the first runs skipped papers with more than 45 images.
-- Labels that exist only in the legend end up as "cannot tell".
+- Labels that exist only in the legend end up as "cannot tell" with the default cards; `context_card.py --layout page+crop+legend` types the legend
+  from the PDF text layer onto the card (whether that helps is E4; score runs with `score_labels.py`).
 - Thresholds were set with a handful of known pairs in view. They are not validated.
 
 ## Reproducibility
