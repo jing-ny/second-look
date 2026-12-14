@@ -9,6 +9,10 @@ A pair is flagged ("stands_out") when hp >= hp_min and it is clearly above the p
 its strips (hp - 95th percentile of those >= gap). Smooth bands of similar shape score 0.7-0.85 on hp
 without being copies, so the absolute value alone is not enough. Thresholds are provisional: on one
 ORI-named case the copied pair scored hp 0.95 while unflagged papers peaked at 0.80-0.87.
+Blobs with a sharp edge (rendered glyphs, lane bars, rules) are not bands and are dropped. A pair that is
+pixel-identical at scale 1.00 (raw >= 0.999) is typed "identical_render" and never stands out: on rendered
+supplementary pages that is the same vector text drawn twice. A real band row reused unchanged inside one embedded
+image would also land there, so look at that type too, but separately.
 
 usage: stripscan.py <dir with png> <out.json> [hp_min=0.90] [gap=0.05]
 """
@@ -17,6 +21,15 @@ import numpy as np, cv2
 
 SCALES = np.linspace(0.82, 1.22, 21)
 PAD = 14
+HALO_MIN = 1.0                       # bands fade out over several px; rendered text and lines stop within ~1 px
+RENDER_RAW = 0.999                   # pixel-identical at scale 1.00: the same vector text or line rendered twice
+
+def _halo(g, m):
+    """Grey pixels (< 220) in a 4 px ring around a blob, per pixel of its 1 px ring. Photographed bands fade out
+    (about 2-4 on blots we looked at); rendered text, lane bars and rules stop sharply (below about 0.6)."""
+    d = lambda r: cv2.dilate(m.astype(np.uint8), cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2*r+1, 2*r+1))) > 0
+    r1, r4 = d(1) & ~m, d(4) & ~m
+    return (g[r4] < 220).sum() / max(1, r1.sum())
 
 def strips(g):
     """Band rows in a grey image: dark, wider-than-tall blobs merged along the row.
@@ -28,6 +41,7 @@ def strips(g):
         x, y, w, h, a = st[i]
         if w < 18 or h < 6 or h > 60 or w > 400: continue
         if a / (w * h) < 0.45 or w / h < 1.3: continue
+        if _halo(g, lab == i) < HALO_MIN: continue   # sharp edge: rendered glyph, lane bar or rule, not a band
         keep[lab == i] = 1
     blobs = cv2.connectedComponents(keep, connectivity=8)[1]
     rows = cv2.morphologyEx(keep, cv2.MORPH_CLOSE, cv2.getStructuringElement(cv2.MORPH_RECT, (45, 3)))
@@ -97,7 +111,8 @@ def flag(pairs, hp_min=0.90, gap=0.05):
         others = [q['hp'] for q in pairs if not {ka, kb} & {_key(q['a'], q['box_a']), _key(q['b'], q['box_b'])}]
         base = float(np.percentile(others, 95)) if others else 0.0
         p['baseline'] = round(base, 3)
-        p['stands_out'] = bool(p['hp'] >= hp_min and p['hp'] - base >= gap)
+        p['type'] = 'identical_render' if p['raw'] >= RENDER_RAW and abs(p['scale'] - 1) < 0.01 else 'strip'
+        p['stands_out'] = bool(p['type'] == 'strip' and p['hp'] >= hp_min and p['hp'] - base >= gap)
     return sorted(pairs, key=lambda p: -p['hp'])
 
 if __name__ == '__main__':

@@ -29,7 +29,19 @@ def draw(rows):
         fig[y:y + im.shape[0], 40:40 + im.shape[1]] = im; y += im.shape[0] + 30
     return fig
 
+def text_page():
+    """A rendered page: the same label row, lane bars and a rule printed three times. Nothing here is a band."""
+    pg = np.full((520, 900), 255, np.uint8)
+    for i in range(3):
+        y = 40 + i * 150
+        cv2.putText(pg, 'pERK GAPDH WWMM', (20, y), cv2.FONT_HERSHEY_SIMPLEX, 1.1, 0, 5, cv2.LINE_AA)
+        for k in range(6): cv2.rectangle(pg, (30 + k * 60, y + 30), (62 + k * 60, y + 38), 0, -1)
+        cv2.line(pg, (30, y + 60), (400, y + 60), 0, 7)
+    return pg
+
 def main():
+    txt = run(text_page())
+    assert not any(p['stands_out'] for p in txt['pairs']), f"rendered text flagged: {[p for p in txt['pairs'] if p['stands_out']][:2]}"
     r = np.random.default_rng(11)
     clean = run(draw([band_row(r) for _ in range(5)]))
     assert not any(p['stands_out'] for p in clean['pairs']), 'a blot with no copy should flag nothing'
@@ -43,6 +55,6 @@ def main():
     flagged = [p for p in res['pairs'] if p['stands_out']]
     assert len(flagged) >= 1 and all(sorted([p['box_a'][1], p['box_b'][1]]) == ys for p in flagged), flagged
     assert abs(top['scale'] - 1.10) < 0.05 or abs(top['scale'] - 1 / 1.10) < 0.05, top
-    print('ok: clean blot flags nothing; copied strip found, hp', top['hp'], 'scale', top['scale'], 'baseline', top['baseline'])
+    print('ok: rendered labels flag nothing (%d strips); clean blot flags nothing;' % len(txt['strips']), 'copied strip found, hp', top['hp'], 'scale', top['scale'], 'baseline', top['baseline'])
 
 if __name__ == '__main__': main()
