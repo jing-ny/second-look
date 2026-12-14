@@ -22,13 +22,22 @@ alone does not replace them: in our first run on ordinary papers, about 96% of r
 
 This project does the slow, mechanical part in the open, so that people spend their attention on the few pairs that need a human.
 
-## Who it is for
+## What you can do with it
 
-- **Authors and labs** checking their own figures before submission.
-- **Reviewers and editors** who want a quick, documented look at a manuscript's figures.
-- **Readers and journal clubs** who noticed something and want to measure it before saying anything.
-- **Research-integrity staff and others doing a formal review**, as one input among many.
-- **Contributors** who want to help science without a wet lab: improving the method is useful work in itself.
+**Use it**
+
+- **Check your own work.** Run it on your manuscript's figures before submission; assembling multi-panel figures by hand is where most mix-ups happen.
+- **Take a documented look at a paper you are reviewing, editing or reading.** You get numbers and overlays instead of an impression, and the human-accountability rules below apply.
+- **Support a formal review.** Research-integrity staff and others can use the output as one input among many.
+- **Teach with it.** Journal clubs and research-practice courses can rerun a publicly corrected example and discuss what an ordinary repeat looks like next to one a journal corrected.
+- **Study the literature in aggregate.** Meta-research questions (how common are repeats, which kinds, how do the numbers change over time) need exactly this kind of repeatable scan, reported without naming papers.
+
+**Improve it**
+
+- **Run an experiment.** `EXPERIMENTS.md` lists open questions about the method, each with a way to measure it. You do not need a wet lab, only a computer and care.
+- **Report what happened.** A note that says "these 40 hits were all noise, and here is the type" improves the defaults more than anything else.
+- **Extend it.** New panel cutters, other image types, other languages for labels, a pre-submission checklist for your lab or journal.
+- **Reuse the pattern.** Scripts measure, a model reads only what is printed, a human decides: the same division of work fits other checking tasks.
 
 ## Human accountability
 
