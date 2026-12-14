@@ -1,8 +1,19 @@
 # Method
 
 ## Matching
-Panels are connected non-white regions of each figure image. Every pair is compared with SIFT keypoints (panels enlarged 3×),
+Panels are connected non-white regions of each figure image. Pairs are compared with SIFT keypoints (panels enlarged 3×),
 a ratio test, and a RANSAC similarity fit (shift, scale, rotation; also mirrored). A hit needs ≥10 consistent points.
+
+Only candidate pairs get that fit (`candidates.py`; `panelscan.py --exhaustive` fits every pair as before). One FLANN
+kd-tree holds every panel's RootSIFT descriptors, at most 1000 per panel (a random sample above that). Every panel queries
+it with all its descriptors, plain and mirrored. Per query point, the two nearest other panels get a vote if they are
+closer than 0.6 × the third nearest panel (16 neighbours, 64 checks). Pairs with ≥3 votes go to the fit.
+This stage can lose leads, never add them. Synthetic benchmark (`tests/bench_candidates.py`, 1,000 panels, 20 planted
+copies rotated, rescaled, mirrored or partly overlapping): all 20 kept, weakest planted pair 13 votes, strongest unrelated
+pair 5; 35 of 499,500 pairs fitted; 82 s in all on 4 cores, 39 s of it first stage; the index adds about 0.9 GB per million
+points. Exhaustive took 306 s on a 300-panel subset (about an hour projected for 1,000) and found the same hits.
+Not yet measured on real figures, where unrelated panels of one experiment look alike and more pairs will reach the fit;
+small or flat panels with few points are the ones most at risk of dropping out.
 
 ## Sorting (`triage.py`, `tiers.py`) — provisional thresholds
 | Type | Rule |
