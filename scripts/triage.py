@@ -1,0 +1,100 @@
+"""Sort panelscan hits into types, so that a person looks first at "same picture" pairs.
+usage: triage.py <dir of scanned png> <hits.json> <outdir>
+Types (first rule that applies):
+  flat      either panel is mostly a few flat grey levels (tables, icons, charts, label text)
+  overlap   two boxes of one image that intersect (one panel cut twice)
+  nofit     the fit could not be repeated
+  channel   the picture matches but a colour channel present in one panel is missing or different in the other
+            (single channel against merge, brightfield against overlay)
+  different after fitting, the blurred grey correlation over the overlap is below 0.8
+  The comparison is made inside the hull of the consistent match points, so a pair that shares only part of a panel is kept.
+  same      everything else: same picture content in both panels -> look at these
+Writes triage.json and same_NN.jpg contact sheets. Thresholds are provisional."""
+import sys, os, json
+import numpy as np, cv2
+UP = 3
+
+def flatness(c):
+    g = cv2.cvtColor(c, cv2.COLOR_BGR2GRAY); h = np.bincount(g.ravel(), minlength=256)
+    h[:20] = 0                      # a black fluorescence background is not "flat colour"
+    return float(np.sort(h)[-3:].sum() / g.size)
+
+def fit(a, b, flip):
+    s = cv2.SIFT_create(nfeatures=4000, contrastThreshold=0.01, edgeThreshold=15)
+    ga = cv2.cvtColor(a, cv2.COLOR_BGR2GRAY); gb = cv2.cvtColor(b, cv2.COLOR_BGR2GRAY)
+    if flip: gb = cv2.flip(gb, 1)
+    A = cv2.resize(ga, None, fx=UP, fy=UP, interpolation=cv2.INTER_CUBIC); B = cv2.resize(gb, None, fx=UP, fy=UP, interpolation=cv2.INTER_CUBIC)
+    ka, da = s.detectAndCompute(A, None); kb, db = s.detectAndCompute(B, None)
+    if da is None or db is None or len(ka) < 6 or len(kb) < 6: return None
+    m = [x[0] for x in cv2.BFMatcher().knnMatch(da, db, k=2) if len(x) == 2 and x[0].distance < 0.75 * x[1].distance]
+    if len(m) < 6: return None
+    pa = np.float32([ka[g.queryIdx].pt for g in m]) / UP; pb = np.float32([kb[g.trainIdx].pt for g in m]) / UP
+    M, inl = cv2.estimateAffinePartial2D(pa, pb, method=cv2.RANSAC, ransacReprojThreshold=1.5, maxIters=5000)
+    return None if M is None else (M, int(inl.sum()), pb[inl.ravel() == 1])
+
+def zn(x, y):
+    x = x - x.mean(); y = y - y.mean(); d = np.sqrt((x * x).sum() * (y * y).sum())
+    return float((x * y).sum() / d) if d > 0 else 0.0
+
+def measure(a, b, flip):
+    r = fit(a, b, flip)
+    if r is None: return None
+    M, n, pts = r; bb = cv2.flip(b, 1) if flip else b; h, w = bb.shape[:2]
+    wa = cv2.warpAffine(a, M, (w, h), flags=cv2.INTER_CUBIC)
+    mask = cv2.warpAffine(np.full(a.shape[:2], 255, np.uint8), M, (w, h), flags=cv2.INTER_NEAREST) > 0
+    mask = cv2.erode(mask.astype(np.uint8), np.ones((3, 3), np.uint8)) > 0
+    # compare only where the matched points are: the hull of the consistent points, grown a little
+    hull = np.zeros((h, w), np.uint8)
+    if len(pts) >= 3: cv2.fillConvexPoly(hull, cv2.convexHull(pts.astype(np.int32)), 1)
+    hull = cv2.dilate(hull, np.ones((9, 9), np.uint8)) > 0
+    whole = mask.copy(); mask = mask & hull
+    if mask.sum() < 400: return None
+    bl = lambda im: cv2.GaussianBlur(im.astype(np.float32), (0, 0), 1.0)
+    ga, gb = bl(cv2.cvtColor(wa, cv2.COLOR_BGR2GRAY)), bl(cv2.cvtColor(bb, cv2.COLOR_BGR2GRAY))
+    z = zn(ga[mask], gb[mask]); zw = zn(ga[whole], gb[whole]); ch = []
+    for i in range(3):
+        u, v = bl(wa[..., i])[mask], bl(bb[..., i])[mask]; su, sv = u.std(), v.std()
+        if su < 4 and sv < 4: continue                      # channel empty in both
+        ch.append(0.0 if min(su, sv) < 0.35 * max(su, sv) else zn(u, v))
+    sc = float(np.hypot(M[0, 0], M[1, 0]))
+    share = float(mask.sum() / min(w * h, a.shape[0] * a.shape[1] * sc * sc))   # matched region as a share of the smaller panel
+    return dict(refit_inliers=n, zncc=round(z, 3), zncc_whole=round(zw, 3), min_channel=round(min(ch), 3) if ch else 1.0, overlap_share=round(min(share, 1.0), 2))
+
+if __name__ == '__main__':
+    src, hj, out = sys.argv[1:4]; os.makedirs(out, exist_ok=True)
+    hits = json.load(open(hj)); cache = {}
+    def crop(name, box):
+        if name not in cache: cache[name] = cv2.imread(os.path.join(src, name))
+        return cache[name][box[1]:box[3], box[0]:box[2]]
+    res = []
+    for h in hits:
+        a, b = crop(h['a'], h['box_a']), crop(h['b'], h['box_b']); t = dict(h)
+        ba, bb = h['box_a'], h['box_b']
+        inter = h['a'] == h['b'] and not (ba[2] <= bb[0] or bb[2] <= ba[0] or ba[3] <= bb[1] or bb[3] <= ba[1])
+        if max(flatness(a), flatness(b)) > 0.35: t['type'] = 'flat'
+        elif inter: t['type'] = 'overlap'
+        else:
+            m = measure(a, b, h.get('flip', False))
+            if m is None: t['type'] = 'nofit'
+            else:
+                t.update(m)
+                t['type'] = 'different' if m['zncc'] < 0.8 else ('channel' if m['min_channel'] < 0.6 else 'same')
+        res.append(t)
+    json.dump(res, open(os.path.join(out, 'triage.json'), 'w'), indent=1)
+    from collections import Counter
+    print(os.path.basename(os.path.normpath(src)) or src, len(res), 'hits:', dict(Counter(t['type'] for t in res)))
+    same = [t for t in res if t['type'] == 'same']
+    for k in range(0, len(same), 12):
+        rows = []
+        for t in same[k:k+12]:
+            a, b = crop(t['a'], t['box_a']), crop(t['b'], t['box_b'])
+            s = min(4, 260 / max(a.shape[0], b.shape[0]))
+            a2, b2 = [cv2.resize(x, None, fx=s, fy=s, interpolation=cv2.INTER_CUBIC) for x in (a, b)]
+            row = np.full((282, 960, 3), 255, np.uint8)
+            row[20:20+a2.shape[0], :min(470, a2.shape[1])] = a2[:262, :470]; row[20:20+b2.shape[0], 480:480+min(470, b2.shape[1])] = b2[:262, :470]
+            cv2.putText(row, f"{t['pic']} {t['a']}{t['box_a'][:2]} | {t['b']}{t['box_b'][:2]} inl {t['inliers']} sc {t['scale']} rot {t['angle']} z {t['zncc']} ch {t['min_channel']} ov {t['overlap_share']}", (3, 13), cv2.FONT_HERSHEY_SIMPLEX, 0.4, (0, 0, 255), 1)
+            rows.append(row)
+        while len(rows) % 2: rows.append(np.full((282, 960, 3), 255, np.uint8))
+        sheet = np.vstack([np.hstack(rows[i:i+2]) for i in range(0, len(rows), 2)])
+        cv2.imwrite(os.path.join(out, f'same_{k//12:02d}.jpg'), sheet)
+    for t in same: print(f"  same: {t['pic']} {t['a']}{t['box_a']} | {t['b']}{t['box_b']} inl {t['inliers']} z {t['zncc']} ch {t['min_channel']} sc {t['scale']} rot {t['angle']}")
