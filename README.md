@@ -30,6 +30,7 @@ Then give the cards to a model with [`skills/read-labels.md`](skills/read-labels
 | If you want to know | Read |
 |---|---|
 | Why this exists, what it will not do, who is accountable | [docs/WHY.md](docs/WHY.md) |
+| Before you raise a concern anywhere: who posts, how, correcting yourself | [docs/WHY.md#before-you-raise-anything](docs/WHY.md#before-you-raise-anything) |
 | What you can use it for | [docs/USES.md](docs/USES.md) |
 | Who does what at each step (scripts, model, human) | [docs/WORKFLOW.md](docs/WORKFLOW.md) |
 | How matching and sorting work, and the known limits | [docs/METHOD.md](docs/METHOD.md) |

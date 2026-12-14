@@ -2,7 +2,7 @@
 usage: find_corrections.py <out.json> [max=300]
 Uses the Europe PMC REST search (public). One request per 2 s."""
 import sys, json, time, urllib.request, urllib.parse
-UA = {'User-Agent': 'research-figure-check/0.1'}
+UA = {'User-Agent': 'second-look/0.1 (+https://github.com/jing-ny/second-look)'}
 Q = ('(TITLE:"Correction" OR TITLE:"Corrigendum" OR TITLE:"Erratum" OR TITLE:"Author Correction") AND OPEN_ACCESS:y AND PUB_YEAR:[2023 TO 2026] AND '
      '("inadvertently duplicated" OR "image was duplicated" OR "images were duplicated" OR "mistakenly duplicated" OR "inadvertently reused" '
      'OR "duplicated image" OR "image duplication" OR "inadvertently placed" OR "mistakenly included" OR "incorrect image" OR "wrong image")')
