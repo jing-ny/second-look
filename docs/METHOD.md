@@ -1,7 +1,9 @@
 # Method
 
 ## Matching
-Panels are connected non-white regions of each figure image. Every pair is compared with SIFT keypoints (panels enlarged 3×),
+Panels are connected non-white regions of each figure image. A region of touching panels is then cut along straight
+full-height or full-width borders: a thin light or dark separator line, or an abrupt change in content (`split_panels.py`;
+`SECOND_LOOK_SPLIT=0` turns this off). Every pair is compared with SIFT keypoints (panels enlarged 3×),
 a ratio test, and a RANSAC similarity fit (shift, scale, rotation; also mirrored). A hit needs ≥10 consistent points.
 
 ## Sorting (`triage.py`, `tiers.py`) — provisional thresholds
@@ -21,7 +23,14 @@ Pictures taken out of a PDF carry no text, so cards are drawn on the rendered pa
 icon_or_diagram / same_label / different_label / cannot_tell. It does not re-judge the image match.
 
 ## Known limits
-- Touching panels are cut as one block; a match inside a block is measured against the block.
+- Touching panels are cut only where a straight border runs the whole height or width of the block, and only when both
+  sides are at least 40 px and 12% of the block. Not cut: borders that stop part-way (inset panels, L-shaped layouts);
+  often not cut: borders between two flat or dark edges with no separator line (fluorescence next to fluorescence),
+  separator lines that resizing has blended into the picture (1 px at half size), and small panels (< 40 px). Then a match
+  inside a block is still measured against the block. Over-cutting: a straight full-length light/dark edge with texture on
+  both sides (a brightness step across a picture, a regular ladder whose bands line up across lanes) can be cut as a
+  border. Thresholds were set on synthetic grids only; on synthetic single panels a few in a hundred were cut wrongly
+  (straight streaks, fibres), and a few grids of touching panels with no separator were not cut completely.
 - Gel and blot bands at published resolution: no discriminating power in our tests.
 - Papers with many supplementary pages are slow; the first runs skipped papers with more than 45 images.
 - Labels that exist only in the legend end up as "cannot tell".
