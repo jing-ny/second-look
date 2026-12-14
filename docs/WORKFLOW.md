@@ -18,3 +18,16 @@ Each step names who acts. "Model" means a language model reading images; "human"
 
 Rules that hold at every step: describe what matches what, with numbers; do not guess at reasons or intent; if labels or
 legends give an ordinary explanation, drop the pair and write down why.
+
+## Summary
+
+| Step | Scripts | Model | Human |
+|---|---|---|---|
+| Choose the paper | | | ✔ |
+| Fetch, cut, compare, sort | ✔ | | |
+| Read printed labels on context cards | | ✔ | spot-checks |
+| Measure the short list (overlay, numbers) | ✔ | | |
+| Read the public record (corrections, notices) | | ✔ | ✔ |
+| Check on the journal's own full-size figure | | | ✔ |
+| Decide whether anything needs raising, and do it | | | ✔ only |
+
