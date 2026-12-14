@@ -1,6 +1,7 @@
 ---
 name: Lesson (something worked, or didn't)
 about: Share what happened when you used the workflow. No paper names unless a notice is public.
+labels: lesson
 ---
 **What you ran** (commit, kind of paper, how many):
 
