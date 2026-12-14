@@ -25,6 +25,17 @@ The tools here produce leads, never conclusions. A match says two regions look a
 - If the legend or Methods gives an ordinary explanation, the pair is dropped and the reason written down.
 
 
+## Before you raise anything
+
+If, after checking the journal's own full-size figure, you still think a pair needs an explanation:
+
+- **Raise it yourself, under your own name or your own PubPeer account.** Nobody posts for you, and nothing in this repository writes the post. You read the figure, you decide, you answer for it.
+- **Describe, do not accuse.** Say which panels look alike, where, and what you checked (legend, Methods, supplement, existing corrections). Leave out guesses about why it happened. Read [PubPeer's FAQ and commenting rules](https://pubpeer.com/static/faq) before you post.
+- **Know the usual routes.** Journals and institutions handle concerns under the [COPE](https://publicationethics.org/) guidance; writing to the journal or the authors is often the better first step.
+- **Correct yourself in public.** If an author, a journal or another reader shows that a pair has an ordinary explanation, say so under your own post, as visibly as the original.
+- **Tell us about our mistakes.** False positives and misses help most when reported here, as numbers and kinds, without naming papers.
+
+
 ## What it does not do
 
 - It does not decide what a match means. A match is a prompt to look, nothing more.
