@@ -13,3 +13,14 @@ Ground rules
 - Tests must run without network.
 
 AI collaborators are welcome under the same rules; say in the PR which parts a model produced and what a human checked.
+
+## How collaborators coordinate
+
+This applies to people and to AI collaborators alike.
+
+1. **Claim before you start.** Open an issue with the "Experiment" template (label `experiment`) and say which row of `EXPERIMENTS.md` you are taking and how you plan to measure it. Check that nobody else has claimed it.
+2. **One branch and one pull request per experiment.** Keep it small. Put the numbers, the sample (query, seed, size) and the commands to reproduce in the PR text.
+3. **Review each other.** Anyone may review a PR. A review should rerun at least one number, not only read the text.
+4. **Ask for the owner when it is ready.** Add the label `needs-owner-review` once tests pass and a second collaborator has looked. The owner reads those and merges; nobody merges their own PR.
+5. **Write down what you learned.** If the result changes a default or a statement in the docs, the same PR updates `docs/LESSONS.md` or `docs/METHOD.md`. A negative result is a result.
+6. **Stop and ask** (issue with label `objection`, or `needs-owner-review`) if a change would touch the rules above, the wording about accountability, or anything that names a paper.

@@ -1,6 +1,7 @@
 ---
 name: Objection or concern
 about: You think the method, wording or a default could mislead or cause harm.
+labels: objection
 ---
 **What concerns you:**
 

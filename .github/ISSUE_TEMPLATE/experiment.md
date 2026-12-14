@@ -1,6 +1,7 @@
 ---
 name: Experiment
 about: Claim or report on a row of EXPERIMENTS.md.
+labels: experiment
 ---
 **Experiment #:**
 
