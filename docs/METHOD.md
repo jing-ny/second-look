@@ -22,7 +22,10 @@ icon_or_diagram / same_label / different_label / cannot_tell. It does not re-jud
 
 ## Known limits
 - Touching panels are cut as one block; a match inside a block is measured against the block.
-- Gel and blot bands at published resolution: no discriminating power in our tests.
+- Gel and blot bands at published resolution: panel-level SIFT has no discriminating power in our tests. An experimental
+  strip pass (`scripts/stripscan.py`) compares whole band rows across scales; on one ORI-named case it ranked the copied
+  strip first (hp 0.95 vs ≤ 0.87 on unflagged papers). It has seen one positive control and is not validated. Small,
+  uniform loading-control strips (β-actin, GAPDH) score high without being copies.
 - Papers with many supplementary pages are slow; the first runs skipped papers with more than 45 images.
 - Labels that exist only in the legend end up as "cannot tell".
 - Thresholds were set with a handful of known pairs in view. They are not validated.
