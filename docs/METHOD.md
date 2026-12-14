@@ -28,4 +28,6 @@ icon_or_diagram / same_label / different_label / cannot_tell. It does not re-jud
 - Thresholds were set with a handful of known pairs in view. They are not validated.
 
 ## Reproducibility
-Record for each run: commit, parameters, package versions, source URL, date, SHA-256 of inputs. (A manifest writer is an open task.)
+Each `run_paper.sh` run writes `work/<PMCID>/manifest.json`: commit (and whether the tree had local changes), command,
+parameters, Python/OpenCV/NumPy/Pillow/poppler versions, source URL, UTC time and SHA-256 of every input file. For other
+runs, call `scripts/manifest.py <work dir> --inputs <dir> [--source URL] [--params k=v ...]` yourself.
