@@ -5,6 +5,8 @@ Panels are connected non-white regions of each figure image. Every pair is compa
 a ratio test, and a RANSAC similarity fit (shift, scale, rotation; also mirrored). A hit needs ≥10 consistent points.
 
 ## Sorting (`triage.py`, `tiers.py`) — provisional thresholds
+Values live in `scripts/thresholds.py`; `tests/test_triage.py` has one synthetic case per type.
+
 | Type | Rule |
 |---|---|
 | flat | a few grey levels dominate (tables, icons, charts, text) |
