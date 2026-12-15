@@ -22,7 +22,7 @@ and compared with `tests/compare_hits.py`): **the default run does not give an i
 tier-1 hit.** Two papers lost no hits; with the gap rule the other three lost 2, 3 and 68. Of those, one was tier 1: 13 points between two
 neighbouring lanes of one uncropped blot (scale 0.98), on one paper of five; it was not checked whether the first stage
 or the fit dropped it. The other lost hits had at most 39 points and were sorted label, similar, different, channel,
-nofit or flat. Before the gap rule the same paper lost 99 hits, among them an identical strip repeated on six pages
+nofit or flat. Before the gap rule the paper that now loses 68 lost 99, among them an identical strip repeated on six pages
 (800 points or more); all 26 of those are now kept. The default run was 10 to 20 times faster (17 s against 213 s on a
 240-panel paper). Two papers over the old 45-image limit (364 and 197 panels) took 46 s and 39 s with a peak memory of
 3.6 and 4.7 GB. Use `--exhaustive` when every pair must be fitted.
