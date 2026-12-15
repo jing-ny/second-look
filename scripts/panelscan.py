@@ -11,6 +11,7 @@ usage: panelscan.py <dir with png> <outdir> [min_inliers=10] [--exhaustive]
 """
 import sys, os, json, glob, itertools
 import numpy as np, cv2
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); from split_panels import split  # SECOND_LOOK_SPLIT=0: off
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import candidates
 EXH = "--exhaustive" in sys.argv; sys.argv = [a for a in sys.argv if a != "--exhaustive"]
@@ -26,7 +27,7 @@ def panels(im):
     for i in range(1, n):
         x, y, w, h, a = st[i]
         if w >= 40 and h >= 40 and a > 0.6 * w * h:
-            out.append((int(x), int(y), int(x + w), int(y + h)))
+            out += split(g, (int(x), int(y), int(x + w), int(y + h)))   # touching panels cut apart (split_panels.py)
     return out
 
 def feats(c, flip):
