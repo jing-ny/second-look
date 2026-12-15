@@ -1,24 +1,41 @@
 """Context cards for the label-reading step: each card shows the two matched panels inside their figures,
 top: the whole figure or page with the panel boxed; below: a closer view around the panel.
-usage: context_card.py <tiers json from tiers.py> <work root> <outdir> [max=60]
+usage: context_card.py [--layout crop|page+crop|page+crop+legend] <tiers json from tiers.py> <work root> <outdir> [max=60]
        (image dir for a paper is <work root>/<paper>/in ; override with <work root>/<paper>/src.txt holding a path)
+  --layout  crop: closer view only; page+crop (default): whole page above, closer view below;
+            page+crop+legend: as page+crop, plus the figure legend typed out from the PDF text layer of the same page
+            (pdftotext; falls back to plain text when the positioned call fails; images not taken from a PDF,
+             or pages without a text layer, get a note instead)
 Writes card_NNN.jpg and cards.json (one entry per card: paper, files, boxes, measurements). No verdict is written here."""
-import sys, json, os, re, glob, subprocess
+import sys, json, os, re, glob, subprocess, unicodedata
 import numpy as np, cv2
-tj, root, out = sys.argv[1:4]; mx = int(sys.argv[4]) if len(sys.argv) > 4 else 60
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); from pdf_legend import legend as page_legend
+args = sys.argv[1:]; LAYOUT = 'page+crop'
+for i, x in enumerate(args):
+    if x.startswith('--layout'):
+        LAYOUT = x.split('=', 1)[1] if '=' in x else args[i + 1]; del args[i:i + (1 if '=' in x else 2)]; break
+if LAYOUT not in ('crop', 'page+crop', 'page+crop+legend'): sys.exit(f'unknown layout {LAYOUT}')
+tj, root, out = args[:3]; mx = int(args[3]) if len(args) > 3 else 60
 os.makedirs(out, exist_ok=True)
 DATA = os.environ.get('DATA_ROOT', 'data')
+def pdf_page(paper, name):
+    """(pdf, page number, k) for an image taken out of PDF k (pNNN-MMM.png) or a rendered supplement page (SNNN-MMM.png)."""
+    m = re.match(r'([pS])(\d+)-(\d+)\.png$', name)
+    if not m: return None
+    pdfs = sorted(glob.glob(f'{DATA}/{paper}/oa/*.pdf'))
+    if int(m.group(2)) >= len(pdfs): return None
+    pdf = pdfs[int(m.group(2))]
+    if m.group(1) == 'S': return pdf, int(m.group(3)), m.group(2)
+    rows = subprocess.run(['pdfimages', '-list', pdf], capture_output=True, text=True).stdout.splitlines()[2:]
+    rows = [r.split() for r in rows]; hit = [r for r in rows if r[1] == str(int(m.group(3)))]
+    return (pdf, int(hit[0][0]), m.group(2)) if hit else None
 def on_page(paper, name, path, box):
     """Images taken out of a PDF carry no text. Find the PDF page they sit on, render it, and map the box onto it."""
     m = re.match(r'p(\d+)-(\d+)\.png$', name)
     if not m: return None
-    pdfs = sorted(glob.glob(f'{DATA}/{paper}/oa/*.pdf'))
-    if int(m.group(1)) >= len(pdfs): return None
-    pdf = pdfs[int(m.group(1))]
-    rows = subprocess.run(['pdfimages', '-list', pdf], capture_output=True, text=True).stdout.splitlines()[2:]
-    rows = [r.split() for r in rows]; hit = [r for r in rows if r[1] == str(int(m.group(2)))]
-    if not hit: return None
-    pg = int(hit[0][0]); cache = f'{root}/{paper}/pages'; os.makedirs(cache, exist_ok=True)
+    r = pdf_page(paper, name)
+    if not r: return None
+    pdf, pg = r[:2]; cache = f'{root}/{paper}/pages'; os.makedirs(cache, exist_ok=True)
     pp = glob.glob(f'{cache}/k{m.group(1)}-{pg:0>1}.png') or glob.glob(f'{cache}/k{m.group(1)}-*{pg}.png')
     if not pp:
         subprocess.run(['pdftoppm', '-r', '150', '-f', str(pg), '-l', str(pg), '-png', pdf, f'{cache}/k{m.group(1)}'], check=False)
@@ -37,10 +54,30 @@ def on_page(paper, name, path, box):
     c = np.float32([[box[0], box[1]], [box[2], box[3]]]) @ M[:, :2].T + M[:, 2]
     return page, [int(min(c[0][0], c[1][0])), int(min(c[0][1], c[1][1])), int(max(c[0][0], c[1][0])), int(max(c[0][1], c[1][1]))]
 
+def legend(paper, name, onpage, box, H):
+    """Legend text for the page an image sits on (see pdf_legend.py). Returns (heading, text)."""
+    r = pdf_page(paper, name) if paper else None
+    if not r: return 'legend: image not taken from a PDF, no text layer', ''
+    return page_legend(r[0], r[1], box[3] / H if onpage else None)
+def ascii(t):
+    for a, b in (('\u00b5', 'u'), ('\u03bc', 'u'), ('\u00b0', ' deg'), ('\u00b1', '+/-'), ('\u00d7', 'x'), ('\u2013', '-'), ('\u2014', '-')): t = t.replace(a, b)
+    return unicodedata.normalize('NFKD', t).encode('ascii', 'ignore').decode()
+def band(head, text, width=940, mx=1600):
+    """Typed text under a card half: a heading line, then the text wrapped to the width (Hershey fonts are ASCII only)."""
+    text = ascii(text); text = text[:mx] + (' ...' if len(text) > mx else ''); ln = [ascii(head) + ':'] if text else [ascii(head)]; cur = ''
+    for w in text.split():
+        if cur and cv2.getTextSize(cur + ' ' + w, cv2.FONT_HERSHEY_SIMPLEX, 0.5, 1)[0][0] > width - 12: ln.append(cur); cur = w
+        else: cur = (cur + ' ' + w).strip()
+    if cur: ln.append(cur)
+    o = np.full((len(ln) * 20 + 16, width, 3), 255, np.uint8); cv2.line(o, (0, 4), (width - 1, 4), (160, 160, 160), 1)
+    for i, l in enumerate(ln): cv2.putText(o, l, (6, 26 + 20 * i), cv2.FONT_HERSHEY_SIMPLEX, 0.5, (0, 0, 0) if i or not text else (90, 90, 90), 1)
+    return o
+
 def ctx(path, box, col, paper=None):
     im = cv2.imread(path)
     r = on_page(paper, os.path.basename(path), path, box) if paper else None
     if r: im, box = r
+    lg = legend(paper, os.path.basename(path), bool(r) or os.path.basename(path)[:1] == 'S', box, im.shape[0]) if LAYOUT == 'page+crop+legend' else None
     H, W = im.shape[:2]; x0, y0, x1, y1 = box; w, h = x1 - x0, y1 - y0
     px, py = max(int(1.6 * w), int(0.8 * h), 260), max(int(1.6 * h), int(0.8 * w), 260)
     X0, Y0, X1, Y1 = max(0, x0 - px), max(0, y0 - py), min(W, x1 + px), min(H, y1 + py)
@@ -50,17 +87,20 @@ def ctx(path, box, col, paper=None):
     # the whole figure or page as well, so that headers far from the panel can be read
     f = im.copy(); cv2.rectangle(f, (x0, y0), (x1, y1), col, max(3, int(max(W, H) / 400)))
     s = min(940 / W, 1150 / H, 1.0); far = cv2.resize(f, None, fx=s, fy=s, interpolation=cv2.INTER_AREA)
+    if LAYOUT == 'crop': far = np.zeros((0, 940, 3), np.uint8)
     o = np.full((near.shape[0] + far.shape[0] + 12, 940, 3), 255, np.uint8)
     o[:far.shape[0], :far.shape[1]] = far; o[far.shape[0] + 12:, :near.shape[1]] = near
-    return o
+    return (np.vstack([o, band(*lg)]), lg) if lg else (o, None)
 T = json.load(open(tj))['tier1'][:mx]; meta = []
 for n, t in enumerate(T):
     src = f"{root}/{t['paper']}/in"; sp = f"{root}/{t['paper']}/src.txt"
     if os.path.exists(sp): src = open(sp).read().strip()
-    a = ctx(f"{src}/{t['a']}", t['box_a'], (0, 0, 255), t['paper']); b = ctx(f"{src}/{t['b']}", t['box_b'], (255, 0, 0), t['paper'])
+    (a, la), (b, lb) = ctx(f"{src}/{t['a']}", t['box_a'], (0, 0, 255), t['paper']), ctx(f"{src}/{t['b']}", t['box_b'], (255, 0, 0), t['paper'])
     card = np.full((max(a.shape[0], b.shape[0]) + 34, a.shape[1] + b.shape[1] + 20, 3), 255, np.uint8)
     card[34:34 + a.shape[0], :a.shape[1]] = a; card[34:34 + b.shape[0], a.shape[1] + 20:] = b
     cv2.putText(card, f"card {n:03d}   A (red box): {t['a']}        B (blue box): {t['b']}", (4, 22), cv2.FONT_HERSHEY_SIMPLEX, 0.6, (0, 0, 0), 1)
     cv2.imwrite(f"{out}/card_{n:03d}.jpg", card, [cv2.IMWRITE_JPEG_QUALITY, 88])
     meta.append(dict(card=n, **{k: t[k] for k in ('paper', 'a', 'box_a', 'b', 'box_b', 'inliers', 'scale', 'angle', 'zncc', 'overlap_share', 'moved')}))
+    if LAYOUT != 'page+crop': meta[-1]['layout'] = LAYOUT
+    if la: meta[-1].update(legend_a=la[1], legend_b=lb[1], legend_source_a=la[0], legend_source_b=lb[0])
 json.dump(meta, open(f"{out}/cards.json", 'w'), indent=1); print(len(meta), 'cards in', out)
