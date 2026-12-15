@@ -11,4 +11,5 @@ jobs:
       - run: python tests/test_synthetic.py
       - run: python tests/test_candidates.py
       - run: python tests/test_compare_hits.py
+      - run: python tests/test_triage.py
       - run: python tests/test_split.py
