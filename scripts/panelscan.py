@@ -6,12 +6,15 @@ Each panel is enlarged 3x before SIFT, so panels under 100 px still give
 hundreds of keypoints. Charts and text mostly drop out because they are
 mostly white.
 
-usage: panelscan.py <dir with png> <outdir> [min_inliers=10]
+usage: panelscan.py <dir with png> <outdir> [min_inliers=10] [--exhaustive]
+--exhaustive fits every panel pair; by default only pairs proposed by candidates.py are fitted.
 """
 import sys, os, json, glob, itertools
 import numpy as np, cv2
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); from split_panels import split  # SECOND_LOOK_SPLIT=0: off
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import candidates
+EXH = "--exhaustive" in sys.argv; sys.argv = [a for a in sys.argv if a != "--exhaustive"]
 MIN = int(sys.argv[3]) if len(sys.argv) > 3 else 10
 UP = 3
 
@@ -44,7 +47,7 @@ if __name__ == "__main__":
             P.append(dict(fig=os.path.basename(f), box=b, im=c, f=feats(c, False), ff=feats(c, True)))
         print(os.path.basename(f), sum(p["fig"] == os.path.basename(f) for p in P), "panels", flush=True)
     bf = cv2.BFMatcher(); hits = []
-    for i, j in itertools.combinations(range(len(P)), 2):
+    for i, j in itertools.combinations(range(len(P)), 2) if EXH else candidates.pairs(P):
         a, b = P[i], P[j]
         (pa, da) = a["f"]
         for flip in (False, True):

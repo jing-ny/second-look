@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>second-look: a second look at figures in published papers</title>
+<meta name="description" content="An open tool that finds figure panels in a published paper that are worth checking by eye. A person checks and decides.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+
+<header>
+  <p class="name">second-look</p>
+  <h1>A short, measured list of figure panels worth checking by eye, and a check anyone can repeat.</h1>
+  <p class="lead">An open tool for careful readers of published research. It points; a person looks and decides.</p>
+</header>
+
+<section>
+  <h2>The problem</h2>
+  <p>Research papers use pictures as evidence: microscope images, tissue sections, gels. Sometimes the same picture appears twice under different labels, and a reader can no longer tell which experiment it shows. When researchers checked 20,621 papers from 40 journals by eye, 3.8% of them contained problematic image duplications (Bik, Casadevall and Fang, <i>mBio</i>, 2016). Most repeats are ordinary and many of the rest are honest mistakes that journals correct, but finding them by eye is slow.</p>
+</section>
+
+<section>
+  <h2>How it works</h2>
+  <ol class="steps">
+    <li><b>Scripts compare.</b> They cut each figure into panels and compare every pair, even when one is turned, flipped or resized.</li>
+    <li><b>Ordinary matches are dropped.</b> Tables, icons, scale bars and the like go first. In our first run that removed about 96% of matches.</li>
+    <li><b>A model reads the printed labels.</b> Only the labels around each panel. A repeat printed under the same label, like an inset or a shared control, drops out here. The model judges nobody.</li>
+    <li><b>A person checks and decides.</b> They open the journal's own full-size figure, read the legend and methods, and decide what, if anything, it means.</li>
+  </ol>
+</section>
+
+<section>
+  <h2>An example</h2>
+  <p class="note">Made from computer-generated pictures, not from any paper. The script that draws them is in the repository.</p>
+
+  <figure>
+    <img src="img/match.jpg" width="600" height="640" alt="A made-up figure with four panels, A to D. Panel A, labelled Group 1, day 0, has a red box. Panel D, labelled Group 2, day 7, has a blue box.">
+    <figcaption><b>1. A match.</b> Panel D is panel A turned a quarter turn and enlarged 1.18 times, printed under another label. This is the kind of pair the scripts report.</figcaption>
+  </figure>
+
+
+  <figure>
+    <img src="img/card.jpg" width="586" height="780" alt="A context card: the whole figure with A and D boxed, and below it a closer view of each panel with its printed label.">
+    <figcaption><b>2. A context card.</b> The model sees the panels with their printed labels: "Group 1, day 0" and "Group 2, day 7". The labels differ, so the pair stays on the short list.</figcaption>
+  </figure>
+
+  <figure>
+    <img src="img/overlay.jpg" width="776" height="276" alt="Three squares: panel A turned and enlarged, panel D as printed, and their difference, which is almost entirely white.">
+    <figcaption><b>3. An overlay.</b> Turned back onto D, panel A lines up almost exactly: correlation 0.999, average difference 1.7 on a 0 to 255 scale. Numbers say how alike two panels are, never why. A person now opens the journal's own full-size figure, reads the legend and methods, and decides.</figcaption>
+  </figure>
+</section>
+
+<section class="accountable">
+  <h2>A human is accountable</h2>
+  <p>The output is a lead, never a conclusion. A named person checks the journal's own figure, decides what it means, and owns anything they say or do. Nothing here writes or sends anything to anyone.</p>
+</section>
+
+<section class="actions">
+  <a class="button" href="https://github.com/jing-ny/second-look#quick-start">Use it</a>
+  <a class="button secondary" href="https://github.com/jing-ny/second-look/blob/main/EXPERIMENTS.md">Help improve it</a>
+</section>
+
+<footer>
+  <p>Early work: thresholds are provisional and the tests so far are small. Open source under the MIT licence.
+  <a href="https://github.com/jing-ny/second-look">Code and documents on GitHub</a>.</p>
+</footer>
+
+</main>
+</body>
+</html>
