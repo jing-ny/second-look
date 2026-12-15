@@ -12,3 +12,5 @@ jobs:
       - run: python tests/test_candidates.py
       - run: python tests/test_compare_hits.py
       - run: python tests/test_triage.py
+      - run: python tests/test_score_labels.py
+      - run: python tests/test_legend.py
