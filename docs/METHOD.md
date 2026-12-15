@@ -3,7 +3,7 @@
 ## Matching
 Panels are connected non-white regions of each figure image. A region of touching panels is then cut along straight
 full-height or full-width borders: a thin light or dark separator line, or an abrupt change in content (`split_panels.py`;
-`SECOND_LOOK_SPLIT=0` turns this off). Every pair is compared with SIFT keypoints (panels enlarged 3×),
+`SECOND_LOOK_SPLIT=0` turns this off). Pairs are compared with SIFT keypoints (panels enlarged 3×),
 a ratio test, and a RANSAC similarity fit (shift, scale, rotation; also mirrored). A hit needs ≥10 consistent points.
 
 Only candidate pairs get that fit (`candidates.py`; `panelscan.py --exhaustive` fits every pair as before). One FLANN
