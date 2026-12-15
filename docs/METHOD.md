@@ -1,7 +1,9 @@
 # Method
 
 ## Matching
-Panels are connected non-white regions of each figure image. Pairs are compared with SIFT keypoints (panels enlarged 3×),
+Panels are connected non-white regions of each figure image. A region of touching panels is then cut along straight
+full-height or full-width borders: a thin light or dark separator line, or an abrupt change in content (`split_panels.py`;
+`SECOND_LOOK_SPLIT=0` turns this off). Pairs are compared with SIFT keypoints (panels enlarged 3×),
 a ratio test, and a RANSAC similarity fit (shift, scale, rotation; also mirrored). A hit needs ≥10 consistent points.
 
 Only candidate pairs get that fit (`candidates.py`; `panelscan.py --exhaustive` fits every pair as before). One FLANN
@@ -48,7 +50,19 @@ Pictures taken out of a PDF carry no text, so cards are drawn on the rendered pa
 icon_or_diagram / same_label / different_label / cannot_tell. It does not re-judge the image match.
 
 ## Known limits
-- Touching panels are cut as one block; a match inside a block is measured against the block.
+- Touching panels are cut only where a straight border runs the whole height or width of the block, and only when both
+  sides are at least 40 px and 12% of the block. Not cut: borders that stop part-way (inset panels, L-shaped layouts);
+  often not cut: borders between two flat or dark edges with no separator line (fluorescence next to fluorescence),
+  separator lines that resizing has blended into the picture (1 px at half size), and small panels (< 40 px). Then a match
+  inside a block is still measured against the block. Over-cutting: a straight full-length light/dark edge with texture on
+  both sides (a brightness step across a picture, a regular ladder whose bands line up across lanes) can be cut as a
+  border. Thresholds were set on synthetic grids only; on synthetic single panels a few in a hundred were cut wrongly
+  (straight streaks, fibres), and a few grids of touching panels with no separator were not cut completely.
+  On real figures (three inputs, mostly micrograph grids): panels up 11 to 27%, raw hits up by a fifth to a half,
+  time up 20 to 40%. Most new hits are a single channel against the merged image of the same field inside one grid; they
+  are sorted channel or flat and do not reach tier 1 (tier 1 unchanged on the paper checked). A match first seen as
+  37 points between a whole block and a panel became 282 points between the one sub-panel and that panel. No gel or blot
+  was seen cut through its lanes, but gels with ladders were barely covered by that check.
 - Gel and blot bands at published resolution: panel-level SIFT has no discriminating power in our tests. An experimental
   strip pass (`scripts/stripscan.py`, opt-in, not called by `run_paper.sh`) compares whole band rows across scales.
   On one ORI-named case it ranked the copied strip first (hp 0.95). On three ordinary papers at full resolution it
@@ -72,4 +86,6 @@ icon_or_diagram / same_label / different_label / cannot_tell. It does not re-jud
 - Stop at logins, paywalls and bot checks.
 
 ## Reproducibility
-Record for each run: commit, parameters, package versions, source URL, date, SHA-256 of inputs. (A manifest writer is an open task.)
+Each `run_paper.sh` run writes `work/<PMCID>/manifest.json`: commit (and whether the tree had local changes), command,
+parameters, Python/OpenCV/NumPy/Pillow/poppler versions, source URL, UTC time and SHA-256 of every input file. For other
+runs, call `scripts/manifest.py <work dir> --inputs <dir> [--source URL] [--params k=v ...]` yourself.
