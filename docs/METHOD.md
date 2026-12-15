@@ -30,6 +30,8 @@ To check a new paper or setting, run both and compare: `compare_hits.py <default
 lists any tier-1 hit lost.
 
 ## Sorting (`triage.py`, `tiers.py`) — provisional thresholds
+Values live in `scripts/thresholds.py`; `tests/test_triage.py` has one synthetic case per type.
+
 | Type | Rule |
 |---|---|
 | flat | a few grey levels dominate (tables, icons, charts, text) |

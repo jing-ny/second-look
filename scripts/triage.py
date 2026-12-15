@@ -9,15 +9,17 @@ Types (first rule that applies):
   different after fitting, the blurred grey correlation over the overlap is below 0.8
   The comparison is made inside the hull of the consistent match points, so a pair that shares only part of a panel is kept.
   same      everything else: same picture content in both panels -> look at these
-Writes triage.json and same_NN.jpg contact sheets. Thresholds are provisional."""
+Writes triage.json and same_NN.jpg contact sheets. Thresholds are provisional and live in thresholds.py."""
 import sys, os, json
 import numpy as np, cv2
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))   # python -I does not add the script's folder
+from thresholds import *
 UP = 3
 
 def flatness(c):
     g = cv2.cvtColor(c, cv2.COLOR_BGR2GRAY); h = np.bincount(g.ravel(), minlength=256)
-    h[:20] = 0                      # a black fluorescence background is not "flat colour"
-    return float(np.sort(h)[-3:].sum() / g.size)
+    h[:FLAT_DARK] = 0               # a black fluorescence background is not "flat colour"
+    return float(np.sort(h)[-FLAT_LEVELS:].sum() / g.size)
 
 def fit(a, b, flip):
     s = cv2.SIFT_create(nfeatures=4000, contrastThreshold=0.01, edgeThreshold=15)
@@ -48,14 +50,14 @@ def measure(a, b, flip):
     if len(pts) >= 3: cv2.fillConvexPoly(hull, cv2.convexHull(pts.astype(np.int32)), 1)
     hull = cv2.dilate(hull, np.ones((9, 9), np.uint8)) > 0
     whole = mask.copy(); mask = mask & hull
-    if mask.sum() < 400: return None
+    if mask.sum() < MIN_COMPARE_PX: return None
     bl = lambda im: cv2.GaussianBlur(im.astype(np.float32), (0, 0), 1.0)
     ga, gb = bl(cv2.cvtColor(wa, cv2.COLOR_BGR2GRAY)), bl(cv2.cvtColor(bb, cv2.COLOR_BGR2GRAY))
     z = zn(ga[mask], gb[mask]); zw = zn(ga[whole], gb[whole]); ch = []
     for i in range(3):
         u, v = bl(wa[..., i])[mask], bl(bb[..., i])[mask]; su, sv = u.std(), v.std()
-        if su < 4 and sv < 4: continue                      # channel empty in both
-        ch.append(0.0 if min(su, sv) < 0.35 * max(su, sv) else zn(u, v))
+        if su < CH_EMPTY_STD and sv < CH_EMPTY_STD: continue    # channel empty in both
+        ch.append(0.0 if min(su, sv) < CH_WEAK_RATIO * max(su, sv) else zn(u, v))
     sc = float(np.hypot(M[0, 0], M[1, 0]))
     share = float(mask.sum() / min(w * h, a.shape[0] * a.shape[1] * sc * sc))   # matched region as a share of the smaller panel
     return dict(refit_inliers=n, zncc=round(z, 3), zncc_whole=round(zw, 3), min_channel=round(min(ch), 3) if ch else 1.0, overlap_share=round(min(share, 1.0), 2))
@@ -71,14 +73,14 @@ if __name__ == '__main__':
         a, b = crop(h['a'], h['box_a']), crop(h['b'], h['box_b']); t = dict(h)
         ba, bb = h['box_a'], h['box_b']
         inter = h['a'] == h['b'] and not (ba[2] <= bb[0] or bb[2] <= ba[0] or ba[3] <= bb[1] or bb[3] <= ba[1])
-        if max(flatness(a), flatness(b)) > 0.35: t['type'] = 'flat'
+        if max(flatness(a), flatness(b)) > FLAT_SHARE: t['type'] = 'flat'
         elif inter: t['type'] = 'overlap'
         else:
             m = measure(a, b, h.get('flip', False))
             if m is None: t['type'] = 'nofit'
             else:
                 t.update(m)
-                t['type'] = 'different' if m['zncc'] < 0.8 else ('channel' if m['min_channel'] < 0.6 else 'same')
+                t['type'] = 'different' if m['zncc'] < DIFFERENT_ZNCC else ('channel' if m['min_channel'] < CHANNEL_MIN else 'same')
         res.append(t)
     json.dump(res, open(os.path.join(out, 'triage.json'), 'w'), indent=1)
     from collections import Counter
