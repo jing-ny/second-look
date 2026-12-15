@@ -10,3 +10,4 @@ jobs:
       - run: pip install -r requirements.txt
       - run: python tests/test_synthetic.py
       - run: python tests/test_score_labels.py
+      - run: python tests/test_legend.py

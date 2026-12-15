@@ -4,10 +4,12 @@ usage: context_card.py [--layout crop|page+crop|page+crop+legend] <tiers json fr
        (image dir for a paper is <work root>/<paper>/in ; override with <work root>/<paper>/src.txt holding a path)
   --layout  crop: closer view only; page+crop (default): whole page above, closer view below;
             page+crop+legend: as page+crop, plus the figure legend typed out from the PDF text layer of the same page
-            (pdftotext; images not taken from a PDF, or pages without a text layer, get a note instead)
+            (pdftotext; falls back to plain text when the positioned call fails; images not taken from a PDF,
+             or pages without a text layer, get a note instead)
 Writes card_NNN.jpg and cards.json (one entry per card: paper, files, boxes, measurements). No verdict is written here."""
-import sys, json, os, re, glob, subprocess, html, unicodedata
+import sys, json, os, re, glob, subprocess, unicodedata
 import numpy as np, cv2
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); from pdf_legend import legend as page_legend
 args = sys.argv[1:]; LAYOUT = 'page+crop'
 for i, x in enumerate(args):
     if x.startswith('--layout'):
@@ -52,26 +54,11 @@ def on_page(paper, name, path, box):
     c = np.float32([[box[0], box[1]], [box[2], box[3]]]) @ M[:, :2].T + M[:, 2]
     return page, [int(min(c[0][0], c[1][0])), int(min(c[0][1], c[1][1])), int(max(c[0][0], c[1][0])), int(max(c[0][1], c[1][1]))]
 
-CAP = re.compile(r'^(supplementary |suppl\.? |extended data |appendix )?(fig(ure)?\.?|fig)\s*s?\d+|^s\d+ fig', re.I)
 def legend(paper, name, onpage, box, H):
-    """Legend text for the page an image sits on, from the PDF text layer (pdftotext -bbox-layout).
-    Picks the caption block ("Figure 3", "Fig. S2", "S1 Fig") nearest the box when the box is on the page,
-    else the first caption; with no caption, the page text. Returns (heading, text)."""
+    """Legend text for the page an image sits on (see pdf_legend.py). Returns (heading, text)."""
     r = pdf_page(paper, name) if paper else None
     if not r: return 'legend: image not taken from a PDF, no text layer', ''
-    pdf, pg = r[:2]
-    x = subprocess.run(['pdftotext', '-bbox-layout', '-f', str(pg), '-l', str(pg), pdf, '-'], capture_output=True, text=True).stdout
-    ph = re.search(r'<page width="[\d.]+" height="([\d.]+)"', x); flows = []
-    for fl in re.findall(r'<flow>(.*?)</flow>', x, re.S):
-        bl = [(float(m.group(1)), ' '.join(html.unescape(w) for w in re.findall(r'<word[^>]*>(.*?)</word>', m.group(2))))
-              for m in re.finditer(r'<block xMin="[\d.]+" yMin="([\d.]+)"[^>]*>(.*?)</block>', fl, re.S)]
-        flows.append([b for b in bl if b[1]])
-    if not any(flows): return f'legend: page {pg} has no text layer', ''
-    caps = [(y, ' '.join(t for _, t in fl[j:])) for fl in flows for j, (y, t) in enumerate(fl) if CAP.match(t)]
-    if not caps: return f'page {pg} text (PDF text layer; no caption found)', ' '.join(t for fl in flows for _, t in fl)
-    if onpage and ph:
-        y1 = box[3] * float(ph.group(1)) / H; caps.sort(key=lambda c: abs(c[0] - y1) + (0 if c[0] >= y1 else 1000))
-    return f'legend, page {pg} (PDF text layer)', caps[0][1]
+    return page_legend(r[0], r[1], box[3] / H if onpage else None)
 def ascii(t):
     for a, b in (('\u00b5', 'u'), ('\u03bc', 'u'), ('\u00b0', ' deg'), ('\u00b1', '+/-'), ('\u00d7', 'x'), ('\u2013', '-'), ('\u2014', '-')): t = t.replace(a, b)
     return unicodedata.normalize('NFKD', t).encode('ascii', 'ignore').decode()
