@@ -31,7 +31,7 @@ icon_or_diagram / same_label / different_label / cannot_tell. It does not re-jud
   both sides (a brightness step across a picture, a regular ladder whose bands line up across lanes) can be cut as a
   border. Thresholds were set on synthetic grids only; on synthetic single panels a few in a hundred were cut wrongly
   (straight streaks, fibres), and a few grids of touching panels with no separator were not cut completely.
-  On real figures (three inputs, mostly micrograph grids): panels up 11 to 27%, raw hits up by about a third to a half,
+  On real figures (three inputs, mostly micrograph grids): panels up 11 to 27%, raw hits up by a fifth to a half,
   time up 20 to 40%. Most new hits are a single channel against the merged image of the same field inside one grid; they
   are sorted channel or flat and do not reach tier 1 (tier 1 unchanged on the paper checked). A match first seen as
   37 points between a whole block and a panel became 282 points between the one sub-panel and that panel. No gel or blot
