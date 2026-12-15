@@ -1,0 +1,20 @@
+"""Sorting thresholds used by triage.py and tiers.py, in one place. Provisional: set by hand with a handful of known pairs
+in view, not validated (see docs/METHOD.md). Change a value here only with numbers that show why."""
+# triage.py
+FLAT_DARK = 20            # grey levels below this are background, not "flat colour" (black fluorescence background)
+FLAT_LEVELS = 3           # how many of the most common grey levels are summed
+FLAT_SHARE = 0.35         # flat: those levels cover more than this share of either panel
+CH_EMPTY_STD = 4          # a colour channel with spread under this in both panels is empty and skipped
+CH_WEAK_RATIO = 0.35      # a channel whose spread in one panel is under this share of the other counts as missing (0.0)
+MIN_COMPARE_PX = 400      # fewer pixels in the compared region -> nofit
+DIFFERENT_ZNCC = 0.8      # different: blurred grey correlation in the matched region under this
+CHANNEL_MIN = 0.6         # channel: weakest colour-channel correlation under this
+# tiers.py
+LABEL_SHARE = 0.15        # label: matched region under this share of the smaller panel
+PARTIAL_ZNCC_WHOLE = 0.8  # partial: grey correlation over the whole overlap under this ...
+PARTIAL_INLIERS = 30      # ... and fewer consistent points than this
+MOVED_ANGLE = 5           # moved: rotation over this many degrees ...
+MOVED_SCALE = (0.9, 1.1)  # ... or scale outside this range, or a mirror
+MOVED_INLIERS = 50        # tier1 straight away: moved and at least this many points
+SIMILAR_ZNCC = 0.95       # similar: grey correlation under this ...
+SIMILAR_CHANNEL = 0.90    # ... or weakest colour channel under this
