@@ -8,10 +8,6 @@ jobs:
       - uses: actions/setup-python@v5
         with: {python-version: '3.12'}
       - run: pip install -r requirements.txt
-      - run: python tests/test_synthetic.py
-      - run: python tests/test_candidates.py
-      - run: python tests/test_compare_hits.py
-      - run: python tests/test_triage.py
-      - run: python tests/test_score_labels.py
-      - run: python tests/test_legend.py
-      - run: python tests/test_strips.py
+      - name: Run every tests/test_*.py (a new test file needs no change here)
+        run: |
+          for t in tests/test_*.py; do echo "== $t"; python "$t" || exit 1; done
