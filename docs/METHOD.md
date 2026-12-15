@@ -17,14 +17,17 @@ copies rotated, rescaled, mirrored or partly overlapping): all 20 kept, 35 of 49
 cores, 39 s of it first stage; the index adds about 0.9 GB per million points. `tests/test_candidates.py` also plants
 one picture used 4 and 8 times (identical, and with light noise) and checks every pair of copies is kept.
 
-Measured on real figures (five papers scanned before, default against `--exhaustive`, run by a second contributor):
-**the default run does not give an identical hit list.** It lost 0, 0, 2, 3 and 99 hits
-(hits of up to 42 points, most sorted label, partial, similar, flat or different); tier 1 was the same in all five,
-with no pair missing, and 10 to 20 times faster (17 s against 213 s on a 240-panel paper). Those runs were made before the
-gap rule above; in one paper the lost hits included an identical strip repeated on six pages, the case the gap rule
-was written for (shown on synthetic copies; that paper not yet rerun). Two papers over the old 45-image limit (364 and 197 panels) took 46 s and 39 s with a peak memory of 3.6 and
-4.7 GB. To check a new paper or setting, run both and compare: `compare_hits.py <default triage.json> <exhaustive
-triage.json>` lists any tier-1 hit lost.
+Measured on real figures (five papers scanned before, default against `--exhaustive`, run by a second contributor
+and compared with `tests/compare_hits.py`): **the default run does not give an identical hit list, and it can lose a
+tier-1 hit.** Two papers lost no hits; with the gap rule the other three lost 2, 3 and 68. Of those, one was tier 1: 13 points between two
+neighbouring lanes of one uncropped blot (scale 0.98), on one paper of five; it was not checked whether the first stage
+or the fit dropped it. The other lost hits had at most 39 points and were sorted label, similar, different, channel,
+nofit or flat. Before the gap rule the same paper lost 99 hits, among them an identical strip repeated on six pages
+(800 points or more); all 26 of those are now kept. The default run was 10 to 20 times faster (17 s against 213 s on a
+240-panel paper). Two papers over the old 45-image limit (364 and 197 panels) took 46 s and 39 s with a peak memory of
+3.6 and 4.7 GB. Use `--exhaustive` when every pair must be fitted.
+To check a new paper or setting, run both and compare: `compare_hits.py <default triage.json> <exhaustive triage.json>`
+lists any tier-1 hit lost.
 
 ## Sorting (`triage.py`, `tiers.py`) — provisional thresholds
 | Type | Rule |
