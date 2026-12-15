@@ -9,3 +9,5 @@ jobs:
         with: {python-version: '3.12'}
       - run: pip install -r requirements.txt
       - run: python tests/test_synthetic.py
+      - run: python tests/test_candidates.py
+      - run: python tests/test_compare_hits.py
