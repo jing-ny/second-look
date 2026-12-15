@@ -51,7 +51,11 @@ icon_or_diagram / same_label / different_label / cannot_tell. It does not re-jud
 - Touching panels are cut as one block; a match inside a block is measured against the block.
 - Gel and blot bands at published resolution: no discriminating power in our tests.
 - Papers with many supplementary pages are slow; the first runs skipped papers with more than 45 images.
-- Labels that exist only in the legend end up as "cannot tell".
+- Labels that exist only in the legend end up as "cannot tell" with the default cards; `context_card.py --layout page+crop+legend` types the legend
+  from the PDF text layer onto the card (whether that helps is E4; score runs with `score_labels.py`).
+  Poppler versions tried for the legend: 26.04 (macOS), where `pdftotext -bbox-layout` aborts on some PDFs and the card
+  falls back to plain `pdftotext -layout` (first caption on the page, said in the legend heading); 24.02 (Linux), where
+  both routes worked on a small test PDF. The heading on each card says which route was used.
 - Thresholds were set with a handful of known pairs in view. They are not validated.
 
 ## Fetching politely
