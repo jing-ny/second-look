@@ -7,13 +7,24 @@ a ratio test, and a RANSAC similarity fit (shift, scale, rotation; also mirrored
 Only candidate pairs get that fit (`candidates.py`; `panelscan.py --exhaustive` fits every pair as before). One FLANN
 kd-tree holds every panel's RootSIFT descriptors, at most 1000 per panel (a random sample above that). Every panel queries
 it with all its descriptors, plain and mirrored. Per query point, the two nearest other panels get a vote if they are
-closer than 0.6 × the third nearest panel (16 neighbours, 64 checks). Pairs with ≥3 votes go to the fit.
+closer than 0.6 × the third nearest panel (16 neighbours, 64 checks). When the third panel is as close as the first two
+(a picture used four or more times), the point votes instead for every panel before the first gap in distance
+(d_j + 0.02 < 0.6 × (d_j+1 + 0.02)); without this, a picture used four or more times got no votes at all, so a copy in
+a paper with many repeated elements could be crowded out. Pairs with ≥3 votes go to the fit.
+
 This stage can lose leads, never add them. Synthetic benchmark (`tests/bench_candidates.py`, 1,000 panels, 20 planted
-copies rotated, rescaled, mirrored or partly overlapping): all 20 kept, weakest planted pair 13 votes, strongest unrelated
-pair 5; 35 of 499,500 pairs fitted; 82 s in all on 4 cores, 39 s of it first stage; the index adds about 0.9 GB per million
-points. Exhaustive took 306 s on a 300-panel subset (about an hour projected for 1,000) and found the same hits.
-Not yet measured on real figures, where unrelated panels of one experiment look alike and more pairs will reach the fit;
-small or flat panels with few points are the ones most at risk of dropping out.
+copies rotated, rescaled, mirrored or partly overlapping): all 20 kept, 35 of 499,500 pairs fitted, 87 s in all on 4
+cores, 39 s of it first stage; the index adds about 0.9 GB per million points. `tests/test_candidates.py` also plants
+one picture used 4 and 8 times (identical, and with light noise) and checks every pair of copies is kept.
+
+Measured on real figures (five papers scanned before, default against `--exhaustive`, run by a second contributor):
+**the default run does not give an identical hit list.** It lost 0, 0, 2, 3 and 99 hits
+(hits of up to 42 points, most sorted label, partial, similar, flat or different); tier 1 was the same in all five,
+with no pair missing, and 10 to 20 times faster (17 s against 213 s on a 240-panel paper). Those runs were made before the
+gap rule above; in one paper the lost hits included an identical strip repeated on six pages, the case the gap rule
+was written for (shown on synthetic copies; that paper not yet rerun). Two papers over the old 45-image limit (364 and 197 panels) took 46 s and 39 s with a peak memory of 3.6 and
+4.7 GB. To check a new paper or setting, run both and compare: `compare_hits.py <default triage.json> <exhaustive
+triage.json>` lists any tier-1 hit lost.
 
 ## Sorting (`triage.py`, `tiers.py`) — provisional thresholds
 | Type | Rule |
