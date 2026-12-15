@@ -1,0 +1,109 @@
+"""One small synthetic case per sorting type of triage.py / tiers.py. No network, no real papers.
+Each case is one "paper" with one figure of two panels; the scripts run as run_paper.sh runs them (panelscan, triage),
+then tiers.py over all cases. A case passes when its strongest hit (most consistent points, i.e. the pair the case is
+about) is sorted into the expected type. Weaker incidental hits (e.g. a mirrored match of one round blob) are printed, not judged.
+run: python tests/test_triage.py"""
+import os, sys, json, subprocess, tempfile
+import numpy as np, cv2
+HERE = os.path.dirname(os.path.abspath(__file__)); S = os.path.join(HERE, '..', 'scripts')
+sys.path.insert(0, S); from tiers import tier   # the second-pass rule itself, applied to each triage hit
+
+def texture(seed, n=220, bg=205):
+    r = np.random.default_rng(seed); im = np.full((n, n, 3), bg, np.uint8)
+    for _ in range(140):
+        c = tuple(int(v) for v in r.integers(40, 230, 3)); p = tuple(int(v) for v in r.integers(0, n, 2))
+        cv2.circle(im, p, int(r.integers(3, 14)), c, -1)
+    im = cv2.GaussianBlur(im, (0, 0), 1.2)
+    return np.clip(im + r.normal(0, 4, im.shape), 0, 255).astype(np.uint8)
+
+def figure(*panels, gap=40):
+    """Panels side by side on a white page, gap pixels apart."""
+    h = max(p.shape[0] for p in panels) + 2 * gap; w = sum(p.shape[1] for p in panels) + gap * (len(panels) + 1)
+    fig = np.full((h, w, 3), 255, np.uint8); x = gap
+    for p in panels: fig[gap:gap + p.shape[0], x:x + p.shape[1]] = p; x += p.shape[1] + gap
+    return fig
+
+def icon():
+    """A small table: black text on one flat grey."""
+    im = np.full((160, 220, 3), 200, np.uint8)
+    for k, w in enumerate(['Group', 'n', 'Mean', 'SD']): cv2.putText(im, w, (8 + 52 * k, 24), cv2.FONT_HERSHEY_SIMPLEX, 0.5, (0, 0, 0), 1)
+    for r in range(4):
+        for k in range(4): cv2.putText(im, f'{(r * 7 + k * 13) % 97}.{r + k}', (8 + 52 * k, 56 + 30 * r), cv2.FONT_HERSHEY_SIMPLEX, 0.5, (0, 0, 0), 1)
+    cv2.line(im, (4, 34), (216, 34), (0, 0, 0), 1)
+    return im
+
+def labelled(seed):
+    """A texture with a black label box in one corner: panel letter, scale bar and its text."""
+    im = texture(seed); im[180:212, 140:214] = 0
+    cv2.putText(im, 'B', (146, 206), cv2.FONT_HERSHEY_SIMPLEX, 0.8, (255, 255, 255), 2)
+    cv2.rectangle(im, (172, 200), (208, 204), (255, 255, 255), -1); cv2.putText(im, '50um', (170, 194), cv2.FONT_HERSHEY_SIMPLEX, 0.35, (255, 255, 255), 1)
+    return im
+
+def strip(seed):
+    """A different texture above the same strip with four screw heads (an imaging stage or holder), its own sensor noise."""
+    st = np.full((90, 220, 3), 90, np.uint8)
+    for x, y, r in ((14, 14, 6), (200, 22, 8), (40, 76, 7), (172, 72, 10)): cv2.circle(st, (x, y), r, (230, 230, 230), -1)
+    st = np.clip(st + np.random.default_rng(seed).normal(0, 4, st.shape), 0, 255).astype(np.uint8)
+    return np.vstack([texture(seed, bg=150)[:130], st])
+
+def cloud(other):
+    """The same point cloud (an embedding plot) coloured by one value, or by another value that follows it loosely."""
+    r = np.random.default_rng(5); pts = r.normal(110, 40, (250, 2)).clip(5, 215).astype(int)
+    v = np.random.default_rng(1).random(250)
+    if other: v = 0.3 * v + 0.7 * np.random.default_rng(2).random(250)
+    im = np.zeros((220, 220, 3), np.uint8)
+    cm = cv2.applyColorMap(np.uint8(v * 255)[:, None], cv2.COLORMAP_VIRIDIS)[:, 0]
+    for p, c in zip(pts, cm): cv2.circle(im, tuple(int(x) for x in p), 3, tuple(int(x) for x in c), -1)
+    return im
+
+def jpeg(im, q=60): return cv2.imdecode(cv2.imencode('.jpg', im, [cv2.IMWRITE_JPEG_QUALITY, q])[1], cv2.IMREAD_COLOR)
+
+def overlap():
+    """One textured panel shaped like an L, and a copy of a part of it placed in the notch: the two boxes intersect.
+    (panelscan cuts rectangles out of connected regions, so two boxes of one image only intersect around such a notch.)"""
+    p = texture(7); fig = np.full((300, 300, 3), 255, np.uint8); fig[40:260, 40:260] = p
+    fig[40:150, 150:260] = 255; fig[50:120, 170:240] = p[120:190, 20:90]
+    return fig
+
+def nochannel(im, c=0):   # c=0 is blue in OpenCV's BGR order
+    im = im.copy(); im[..., c] = 0; return im
+
+CASES = [  # (paper id, expected type of the strongest hit, figure)
+    ('FLAT', 'flat', lambda: figure(icon(), icon())),
+    ('CHANNEL', 'channel', lambda: figure(texture(11), nochannel(texture(11)))),
+    ('LABEL', 'label', lambda: figure(labelled(21), labelled(22))),
+    ('PARTIAL', 'partial', lambda: figure(strip(31), strip(32))),
+    ('SIMILAR', 'similar', lambda: figure(cloud(False), cloud(True))),
+    ('OVERLAP', 'overlap', overlap),
+    ('T1EXACT', 'tier1', lambda: figure(texture(41), texture(41))),
+    ('T1JPEG', 'tier1', lambda: figure(texture(42), jpeg(texture(42)))),
+    ('T1MIRROR', 'tier1 mirrored', lambda: figure(texture(43), cv2.flip(texture(43), 1))),
+]
+
+KEYS = ('inliers', 'scale', 'angle', 'flip', 'zncc', 'zncc_whole', 'min_channel', 'overlap_share')
+def desc(t): return f"{t['type']}/{tier(t)} " + ' '.join(f'{k} {t[k]}' for k in KEYS if k in t)
+
+def main():
+    d = tempfile.mkdtemp(); work = os.path.join(d, 'work')
+    run = lambda *a: subprocess.run([sys.executable, '-I', *a], check=True, capture_output=True, text=True)
+    for pid, want, make in CASES:
+        src = os.path.join(work, pid, 'in'); os.makedirs(src); cv2.imwrite(os.path.join(src, 'fig1.png'), make())
+        ps = os.path.join(work, pid, 'panelscan')
+        run(os.path.join(S, 'panelscan.py'), src, ps, '10')
+        run(os.path.join(S, 'triage.py'), src, os.path.join(ps, 'hits.json'), os.path.join(work, pid, 'triage'))
+    bad = 0
+    for pid, want, _ in CASES:
+        hits = sorted(json.load(open(os.path.join(work, pid, 'triage', 'triage.json'))), key=lambda t: -t['inliers'])
+        got = tier(hits[0]) + (' mirrored' if hits[0]['flip'] else '') if hits else 'no hit'; ok = got == want; bad += not ok
+        print(f"{'ok  ' if ok else 'FAIL'} {pid:9} expected {want:14} got {got}" + (f"  [{desc(hits[0])}]" if hits and not ok else ''))
+        for t in hits[1:]: print(f'     {pid:9} other hit, not judged: {desc(t)}')
+    # tiers.py end to end, with one tier-1 hit picture removed: it must warn and go on, not stop
+    ids = [c[0] for c in CASES]; gone = os.path.join(work, 'T1EXACT', 'panelscan', 'p000.png'); os.remove(gone)
+    r = run(os.path.join(S, 'tiers.py'), work, os.path.join(d, 't'), *ids)
+    per = json.load(open(os.path.join(d, 't.json')))['per_paper']
+    if 'missing hit picture' not in r.stderr: bad += 1; print('FAIL tiers.py gave no warning for a missing hit picture')
+    else: print('ok   tiers.py warns about a missing hit picture and finishes')
+    if sorted(per) != sorted(ids): bad += 1; print('FAIL tiers.py did not report every case:', sorted(per))
+    if bad: sys.exit(f'{bad} check(s) failed')
+
+if __name__ == '__main__': main()

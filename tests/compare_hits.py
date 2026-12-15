@@ -3,11 +3,9 @@ loses against `panelscan.py --exhaustive`. Run triage.py on both hit lists first
 usage: python3 -I tests/compare_hits.py <triage.json, default run> <triage.json, --exhaustive run> [more pairs ...]
 Prints, per paper and in total, the hits only one run has, by tier (tiers.py's rule), and lists any tier-1 hit lost.
 Exit code 1 when a tier-1 hit is lost."""
-import os, sys, ast, json, collections
-HERE = os.path.dirname(os.path.abspath(__file__))
-src = open(os.path.join(HERE, '..', 'scripts', 'tiers.py')).read()  # take tier() itself, without running tiers.py
-ns = {}; exec(compile(ast.Module([n for n in ast.parse(src).body if isinstance(n, ast.FunctionDef) and n.name == 'tier'], []), 'tiers.py', 'exec'), ns)
-tier = ns['tier']
+import os, sys, json, collections
+HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.join(HERE, '..', 'scripts'))
+from tiers import tier  # tiers.py runs nothing on import, and its thresholds come from thresholds.py
 
 def key(t):
     a, b = (t['a'], tuple(t['box_a'])), (t['b'], tuple(t['box_b']))

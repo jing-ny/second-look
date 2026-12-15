@@ -30,6 +30,8 @@ To check a new paper or setting, run both and compare: `compare_hits.py <default
 lists any tier-1 hit lost.
 
 ## Sorting (`triage.py`, `tiers.py`) — provisional thresholds
+Values live in `scripts/thresholds.py`; `tests/test_triage.py` has one synthetic case per type.
+
 | Type | Rule |
 |---|---|
 | flat | a few grey levels dominate (tables, icons, charts, text) |
@@ -57,6 +59,13 @@ icon_or_diagram / same_label / different_label / cannot_tell. It does not re-jud
 - Papers with many supplementary pages are slow; the first runs skipped papers with more than 45 images.
 - Labels that exist only in the legend end up as "cannot tell".
 - Thresholds were set with a handful of known pairs in view. They are not validated.
+
+## Fetching politely
+- Only open sources that need no login: the PMC Open Access bucket on AWS (`fetch_pmc_oa.sh`) and the Europe PMC REST search (`find_corrections.py`).
+- One request every 2 seconds. Files already on disk are not fetched again.
+- Every request names the project: `User-Agent: second-look/0.1 (+https://github.com/jing-ny/second-look)`, so a site can see who is calling and where to read about it.
+- Neither script calls NCBI E-utilities, so no API key is needed. A new script that does should read the key from an environment variable (`NCBI_API_KEY`), keep the same pause and User-Agent, and never put a key or a personal email address in the repository.
+- Stop at logins, paywalls and bot checks.
 
 ## Reproducibility
 Record for each run: commit, parameters, package versions, source URL, date, SHA-256 of inputs. (A manifest writer is an open task.)
