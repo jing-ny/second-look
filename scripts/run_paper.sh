@@ -14,4 +14,4 @@ N=$(ls "$W/in"/*.png 2>/dev/null | wc -l | tr -d ' ')
 "$PY" -I "$HERE/panelscan.py" "$W/in" "$W/panelscan" 10 > "$W/panelscan.log" 2>&1
 "$PY" -I "$HERE/triage.py" "$W/in" "$W/panelscan/hits.json" "$W/triage" 2>/dev/null | head -1 | sed "s/^in /$ID: $N images, $(tail -1 "$W/panelscan.log" | sed 's/,.*//'), /"
 "$PY" -I "$HERE/manifest.py" "$W" --inputs "$D" --source "https://pmc-oa-opendata.s3.amazonaws.com/?prefix=$ID." \
-  --params min_points=10 max_images=45 --cmd "run_paper.sh $*" >/dev/null 2>&1 || echo "$ID: manifest not written"
+  --params min_points=10 max_images=45 --cmd "run_paper.sh $ID" >/dev/null 2>&1 || echo "$ID: manifest not written"

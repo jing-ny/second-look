@@ -12,13 +12,21 @@ def sha256(path, buf=1 << 20):
     return h.hexdigest()
 
 def files(paths):
+    """(full path, shareable path) for every input. The shareable path is relative to the --inputs root it came
+    from, under that root's last folder name, so no home directory, user name or '..' ends up in the manifest."""
     out = []
     for p in paths:
+        p = os.path.abspath(p); base = os.path.basename(p.rstrip(os.sep)) or 'inputs'
         if os.path.isdir(p):
             for r, _, fs in os.walk(p):
-                out += [os.path.join(r, f) for f in fs if not f.startswith('.')]
-        elif os.path.isfile(p): out.append(p)
-    return sorted(out)
+                out += [(os.path.join(r, f), os.path.join(base, os.path.relpath(os.path.join(r, f), p)))
+                        for f in fs if not f.startswith('.')]
+        elif os.path.isfile(p): out.append((p, base))
+    return sorted(out, key=lambda t: t[1])
+
+def scrub(cmd):
+    """Keep the command readable but drop local folders: a word that is a path becomes its last part."""
+    return ' '.join(w if '://' in w or os.sep not in w else os.path.basename(w.rstrip(os.sep)) for w in cmd.split())
 
 def git(*a):
     try: return subprocess.run(['git', '-C', HERE, *a], capture_output=True, text=True, timeout=10).stdout.strip()
@@ -41,12 +49,12 @@ def build(work, inputs, source=None, params=None, cmd=None):
         'tool': 'second-look',
         'commit': git('rev-parse', 'HEAD') or None,
         'dirty': bool(git('status', '--porcelain', '--untracked-files=no')),
-        'command': cmd or ' '.join(sys.argv),
+        'command': scrub(cmd or ' '.join(sys.argv)),
         'params': dict(params or {}),
         'source': source,
         'utc': datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'),
         'versions': versions(),
-        'inputs': [{'path': os.path.relpath(f, work), 'bytes': os.path.getsize(f), 'sha256': sha256(f)} for f in fs],
+        'inputs': [{'path': rel, 'bytes': os.path.getsize(f), 'sha256': sha256(f)} for f, rel in fs],
     }
 
 if __name__ == '__main__':
