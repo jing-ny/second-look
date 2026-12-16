@@ -1,6 +1,7 @@
 """Pick a fixed-seed random sample of ordinary open-access papers, for measuring how often the scan flags figures that
 have no known problem (EXPERIMENTS.md E1, and the strip-pass test on #5).
 usage: pick_sample.py <out.json> [--n 30] [--seed 20261215] [--years 2015-2020] [--cap 1000] [--exclude ids.txt]
+                      [--cache DIR]
 
 "Ordinary" means only this: Europe PMC lists no retraction, erratum, correction, expression of concern or update for the
 paper, and the paper is not itself such a notice. It does not mean the paper has been checked anywhere else (PubPeer,
@@ -10,6 +11,8 @@ The query is split into strata so the sample covers each field; n is split evenl
 "western blot", because the strip pass needs blots. Each year is fetched on its own, up to --cap records per year, so
 a stratum with more hits than the cap is not cut to its newest papers; a year the cap cut short is listed. The pool is sorted by PMCID before sampling, and the whole pool is
 written to the output, so the same pool and seed always give the same sample even after Europe PMC changes.
+--cache DIR keeps each finished stratum-year as a file (default: <out>.cache next to the output), so a run that stops
+part way resumes where it stopped instead of fetching everything again. Delete the folder to fetch fresh.
 --exclude takes a file of PMCIDs (one per line, # comments) to leave out, e.g. papers already scanned. Keep that file
 and the output in work/ (not committed): EXPERIMENTS.md asks for aggregates only, never a list of named papers.
 Uses the Europe PMC REST search (public). One request per 2 s."""
@@ -71,19 +74,29 @@ def main(argv=None):
     a = argparse.ArgumentParser(); a.add_argument('out'); a.add_argument('--n', type=int, default=30)
     a.add_argument('--seed', type=int, default=20261215); a.add_argument('--years', default='2015-2020')
     a.add_argument('--cap', type=int, default=1000); a.add_argument('--exclude'); a.add_argument('--pause', type=float, default=2.0)
+    a.add_argument('--cache')
     o = a.parse_args(argv)
     years = o.years.split('-')
     excluded = set()
     if o.exclude:
         excluded = {l.split('#')[0].strip() for l in open(o.exclude)} - {''}
+    cache = o.cache or o.out + '.cache'
+    os.makedirs(cache, exist_ok=True)
     pools, report = {}, {}
     for s, topic in STRATA.items():
         items, hits, cut = [], 0, []
         for y in range(int(years[0]), int(years[-1]) + 1):
-            got, h = fetch(query(topic, (y, y)), o.cap, o.pause)
+            q = query(topic, (y, y))
+            f = os.path.join(cache, f'{s}-{y}.json')
+            if os.path.exists(f) and json.load(open(f)).get('query') == q and json.load(open(f)).get('cap') == o.cap:
+                c = json.load(open(f)); got, h = c['items'], c['hits']
+            else:
+                got, h = fetch(q, o.cap, o.pause)
+                json.dump(dict(query=q, cap=o.cap, hits=h, items=got), open(f + '.part', 'w'))
+                os.replace(f + '.part', f)
+                time.sleep(o.pause)
             items += got; hits += h or 0
             if h and h > len(got): cut.append(y)
-            time.sleep(o.pause)
         pool, reasons = {}, {}
         for x in items:
             r = why_out(x, excluded)

@@ -27,7 +27,8 @@ def check_retry():
             return io.BytesIO(b'{"hitCount": 1}')
         return urlopen
     real, sleep = epmc.urllib.request.urlopen, epmc.time.sleep
-    epmc.time.sleep = lambda s: None
+    slept = []
+    epmc.time.sleep = slept.append
     try:
         epmc.urllib.request.urlopen = opener([TimeoutError('read'), urllib.error.HTTPError('u', 503, 'busy', {}, None)])
         assert epmc.get({'query': 'x'}) == {'hitCount': 1} and len(calls) == 3, calls
@@ -37,6 +38,7 @@ def check_retry():
         calls.clear(); epmc.urllib.request.urlopen = opener([TimeoutError('read')] * 9)
         try: epmc.get({'query': 'x'}, tries=4); assert False, 'gives up after the last try'
         except TimeoutError: assert len(calls) == 4
+        assert slept[-3:] == [10, 30, 60], slept            # each wait longer than the last
     finally:
         epmc.urllib.request.urlopen, epmc.time.sleep = real, sleep
 
@@ -73,6 +75,28 @@ def main():
     assert ce['fetched'] == 18 and ce['years_cut_by_cap'] == list(range(2015, 2021)), ce
     years = {int(r['pubYear']) for r in drug if r['pmcid'] in e['pools']['drug-discovery']}
     assert years == set(range(2015, 2021)), years
+    # Resume: a run that stops part way keeps the years it finished; the rerun fetches only the rest, same sample.
+    calls, real_get = [0], ps.get
+    def counted(params):
+        calls[0] += 1
+        return real_get(params)
+    def dies_after(n):
+        def g(params):
+            if calls[0] >= n: raise TimeoutError('gave up')
+            return counted(params)
+        return g
+    out5 = os.path.join(d, 'e.json')
+    ps.get = dies_after(7)
+    try: ps.main([out5] + base); assert False, 'should have stopped'
+    except TimeoutError: pass
+    first = calls[0]; calls[0] = 0
+    ps.get = counted; ps.main([out5] + base)
+    resumed = calls[0]; calls[0] = 0
+    ps.main([os.path.join(d, 'f.json')] + base); full = calls[0]
+    assert first == 7 and 0 < resumed < full, (first, resumed, full)
+    assert json.load(open(out5))['picked'] == a['picked']
+    calls[0] = 0; ps.main([out5] + base)
+    assert calls[0] == 0, 'a finished run is not fetched again'
     print('ok: picked', len(ids), 'of pools', {s: len(p) for s, p in a['pools'].items()}, '; per-year fetch, retries, fixed seed')
 
 if __name__ == '__main__': main()
