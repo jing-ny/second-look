@@ -57,7 +57,7 @@ Mol Cancer 2013, CC BY 4.0.*
 
 ## Label reading
 
-The card goes to a model with [`skills/read-labels.md`](../skills/read-labels.md). The model reads only the printed labels:
+In normal use, the card goes to a fresh model with [`skills/read-labels.md`](../skills/read-labels.md), which reads only the printed labels. For this demo the labels were read by a person from the card; a model following the skill should give the same answer:
 
 - A: Fig 3C, row SUNE-1, column miR-451 (the migration assay, per the legend)
 - B: Fig 3D, row SUNE-1, column miR-451 (the invasion assay, per the legend)
