@@ -1,7 +1,8 @@
 """Check scripts/pdf_legend.py with the pdftotext calls stubbed out. No PDFs, no poppler needed.
 Covers: the positioned (-bbox-layout) route picking the caption nearest the panel; that call failing (as poppler
 26.04 does on some PDFs: std::out_of_range, empty output) and the plain -layout route taking over; a page with no
-caption; and "no text layer" only when both calls are empty.
+caption; "no text layer" only when both calls are empty; and a caption taken from the top of the next page when the
+panel's page has none (#22).
 run: python tests/test_legend.py"""
 import os, importlib.util
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -57,4 +58,50 @@ def main():
     print('ok: positioned route picks the nearest caption; failed or empty positioned call falls back to plain text;'
           ' "no text layer" only when both are empty')
 
-if __name__ == '__main__': main()
+
+def page_stub(pages):
+    """pages: {page: (bbox result, plain result)}; a page not listed fails on both routes. calls gets (route, page)."""
+    def run(cmd):
+        pg = int(cmd[cmd.index('-f') + 1]); calls.append((cmd[1], pg))
+        bbox, plain = pages.get(pg, ((134, '', 'std::out_of_range'), (1, '', 'no such page')))
+        return bbox if cmd[1] == '-bbox-layout' else plain
+    pl.run = run; calls.clear()
+
+FIG_ONLY = '''<doc><page width="612.0" height="792.0"><flow>
+<block xMin="50" yMin="40" xMax="500" yMax="50"><line><word>Journal</word><word>header</word></line></block>
+</flow></page></doc>'''
+NEXT_TOP_CAP = '''<doc><page width="612.0" height="792.0"><flow>
+<block xMin="50" yMin="20" xMax="500" yMax="30"><line><word>Journal</word><word>header</word></line></block>
+<block xMin="50" yMin="60" xMax="500" yMax="80"><line><word>Figure</word><word>4.</word><word>Next</word><word>page</word><word>legend</word></line></block>
+</flow></page></doc>'''
+NEXT_LOW_CAP = NEXT_TOP_CAP.replace('yMin="60"', 'yMin="500"')
+FAIL = (134, '', 'std::out_of_range')
+
+def next_page():
+    page_stub({5: ((0, FIG_ONLY, ''), None), 6: ((0, NEXT_TOP_CAP, ''), None)})
+    h, t = pl.legend('x.pdf', 5, y_frac=0.9)
+    assert t == 'Figure 4. Next page legend' and 'top of next page 6' in h and 'none on page 5' in h, (h, t)
+    assert calls == [('-bbox-layout', 5), ('-bbox-layout', 6)], calls
+
+    page_stub({5: ((0, FIG_ONLY, ''), None), 6: ((0, NEXT_LOW_CAP, ''), None)})  # caption low on the next page: not taken
+    h, t = pl.legend('x.pdf', 5)
+    assert h == 'page 5 text (PDF text layer; no caption found)' and t == 'Journal header', (h, t)
+
+    page_stub({5: ((0, BBOX, ''), None)})                            # caption on the page itself: next page not read
+    assert pl.legend('x.pdf', 5)[1] == 'Figure 2. Upper legend' and calls == [('-bbox-layout', 5)], calls
+
+    top = 'Journal header\n\nFig. 6 Legend on the next page.\n(A) Blot.\n\n' + 'Body text.\n' * 10
+    low = 'Journal header\n\n' + 'Body text.\n' * 10 + '\nFig. 6 Legend low on the page.\n'
+    for nxt, want in ((top, 'Fig. 6 Legend on the next page. (A) Blot.'), (low, None)):  # plain route on both pages
+        page_stub({5: (FAIL, (0, 'Journal header\n\nBody text only.\n', '')), 6: (FAIL, (0, nxt, ''))})
+        h, t = pl.legend('x.pdf', 5)
+        if want: assert t == want and 'top of next page 6' in h and 'plain route' in h, (h, t)
+        else: assert t == 'Journal header Body text only.' and 'no caption found' in h, (h, t)
+
+    page_stub({5: ((0, FIG_ONLY, ''), None)})                        # no next page: as before
+    assert pl.legend('x.pdf', 5)[0] == 'page 5 text (PDF text layer; no caption found)'
+    page_stub({5: (FAIL, (0, '', ''))})                              # no text layer: next page not tried
+    assert pl.legend('x.pdf', 5) == ('legend: page 5 has no text layer', '') and len(calls) == 2, calls
+    print('ok: no caption on the page takes a caption from the top of the next page, on both routes, and nothing lower')
+
+if __name__ == '__main__': main(); next_page()

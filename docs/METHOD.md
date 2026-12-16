@@ -70,6 +70,8 @@ icon_or_diagram / same_label / different_label / cannot_tell. It does not re-jud
   Poppler versions tried for the legend: 26.04 (macOS), where `pdftotext -bbox-layout` aborts on some PDFs and the card
   falls back to plain `pdftotext -layout` (first caption on the page, said in the legend heading); 24.02 (Linux), where
   both routes worked on a small test PDF. The heading on each card says which route was used.
+  When the panel's page has no caption (a figure that fills its page), the card takes a caption that starts in the top
+  40% of the next page, and the heading says so. Two figures on one page with the plain route is still untested (#22).
 - Thresholds were set with a handful of known pairs in view. They are not validated.
 
 ## Fetching politely
