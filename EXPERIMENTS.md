@@ -14,3 +14,4 @@ Use only open-access files and publicly documented notices. Report aggregates; n
 | E7 | Speed on papers with large supplements | minutes per paper; hits lost by pre-filtering | no paper skipped for size |
 | E8 | Run manifest | commit, parameters, versions, URLs, date, SHA-256 written per run | manifest file + test |
 | E9 | A worked demo on a paper whose correction notice is public | every statement taken from the notice's own words | `docs/DEMO.md`, reviewed by the owner before merge |
+| E10 | How often do data tables of ordinary papers have matching columns, and why? | `datarepeats.py` hits per paper on ≥30 open-access papers with Source Data (fixed seed), each hit sorted by its legend (same data shown twice / shared control / other) | table in `docs/LESSONS.md` |

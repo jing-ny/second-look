@@ -49,6 +49,18 @@ Values live in `scripts/thresholds.py`; `tests/test_triage.py` has one synthetic
 Pictures taken out of a PDF carry no text, so cards are drawn on the rendered page. A model reads printed labels and answers
 icon_or_diagram / same_label / different_label / cannot_tell. It does not re-judge the image match.
 
+## Data tables (`datarepeats.py`)
+Some journals publish the numbers behind each figure (Source Data, supplementary CSV or XLSX). `datarepeats.py` reads
+every numeric column in those files and reports pairs of columns whose values line up, at some row offset, and are
+mostly identical: how many aligned values match, the longest identical stretch, and each position where they differ,
+sorted into a sign change, a whole number in place of a decimal, a one-character change, or other.
+Only informative values count as evidence: not whole numbers, and at least 3 significant digits. Axes (voltage steps,
+time points, concentrations) repeat in every table and are left out that way. A pair needs at least 8 such matching
+values, making up at least 80% of the informative values at that offset (`--min-info`, `--min-share`).
+A hit means only that the numbers match. The same measurement plotted in a main and an extended figure, or a shared
+control, matches too; the legends and Methods decide. Tested on simulated tables only (`tests/test_datarepeats.py`);
+not yet measured on published files.
+
 ## Known limits
 - Touching panels are cut only where a straight border runs the whole height or width of the block, and only when both
   sides are at least 40 px and 12% of the block. Not cut: borders that stop part-way (inset panels, L-shaped layouts);
