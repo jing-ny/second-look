@@ -85,7 +85,7 @@ not yet measured on published files.
 - Thresholds were set with a handful of known pairs in view. They are not validated.
 
 ## Fetching politely
-- Only open sources that need no login: the PMC Open Access bucket on AWS (`fetch_pmc_oa.sh`) and the Europe PMC REST search (`find_corrections.py`).
+- Only open sources that need no login: the PMC Open Access bucket on AWS (`fetch_pmc_oa.sh`) and the Europe PMC REST search (`find_corrections.py`, `pick_sample.py`).
 - One request every 2 seconds. Files already on disk are not fetched again.
 - Every request names the project: `User-Agent: second-look/0.1 (+https://github.com/jing-ny/second-look)`, so a site can see who is calling and where to read about it.
 - Neither script calls NCBI E-utilities, so no API key is needed. A new script that does should read the key from an environment variable (`NCBI_API_KEY`), keep the same pause and User-Agent, and never put a key or a personal email address in the repository.
