@@ -8,6 +8,9 @@ Types (first rule that applies):
             (single channel against merge, brightfield against overlay)
   different after fitting, the blurred grey correlation over the overlap is below 0.8
   The comparison is made inside the hull of the consistent match points, so a pair that shares only part of a panel is kept.
+  The fit is first one scale (rotation, scale, shift); it is then refitted with separate x and y stretch, and the refit is
+  used when it keeps at least as many points without shearing (fit = partial / affine). stretch_x, stretch_y and
+  stretch_ratio are recorded for every measured hit; a ratio well away from 1 means one picture was resized unevenly.
   same      everything else: same picture content in both panels -> look at these
 Writes triage.json and same_NN.jpg contact sheets. Thresholds are provisional and live in thresholds.py."""
 import sys, os, json
@@ -32,7 +35,21 @@ def fit(a, b, flip):
     if len(m) < 6: return None
     pa = np.float32([ka[g.queryIdx].pt for g in m]) / UP; pb = np.float32([kb[g.trainIdx].pt for g in m]) / UP
     M, inl = cv2.estimateAffinePartial2D(pa, pb, method=cv2.RANSAC, ransacReprojThreshold=1.5, maxIters=5000)
-    return None if M is None else (M, int(inl.sum()), pb[inl.ravel() == 1])
+    if M is None: return None
+    r = dict(M=M, n=int(inl.sum()), pts=pb[inl.ravel() == 1], partial_inliers=int(inl.sum()), fit='partial')
+    # refit with separate x and y stretch (issue #24). It only replaces the one-scale fit for a pair that already
+    # fitted, when it keeps at least as many points and does not shear the picture.
+    F, finl = cv2.estimateAffine2D(pa, pb, method=cv2.RANSAC, ransacReprojThreshold=1.5, maxIters=5000)
+    if F is not None and finl.sum() >= r['n']:
+        sx, sy = float(np.hypot(F[0, 0], F[1, 0])), float(np.hypot(F[0, 1], F[1, 1]))
+        skew = abs(F[0, 0] * F[0, 1] + F[1, 0] * F[1, 1]) / (sx * sy) if sx * sy > 0 else 1.0
+        if skew < AFFINE_MAX_SKEW and 1 / AFFINE_MAX_RATIO < sx / sy < AFFINE_MAX_RATIO:
+            r.update(M=F, n=int(finl.sum()), pts=pb[finl.ravel() == 1], fit='affine')
+    return r
+
+def stretch(M):
+    sx, sy = float(np.hypot(M[0, 0], M[1, 0])), float(np.hypot(M[0, 1], M[1, 1]))
+    return round(sx, 3), round(sy, 3), round(sx / sy, 3) if sy > 0 else 0.0
 
 def zn(x, y):
     x = x - x.mean(); y = y - y.mean(); d = np.sqrt((x * x).sum() * (y * y).sum())
@@ -41,7 +58,7 @@ def zn(x, y):
 def measure(a, b, flip):
     r = fit(a, b, flip)
     if r is None: return None
-    M, n, pts = r; bb = cv2.flip(b, 1) if flip else b; h, w = bb.shape[:2]
+    M, n, pts = r['M'], r['n'], r['pts']; bb = cv2.flip(b, 1) if flip else b; h, w = bb.shape[:2]
     wa = cv2.warpAffine(a, M, (w, h), flags=cv2.INTER_CUBIC)
     mask = cv2.warpAffine(np.full(a.shape[:2], 255, np.uint8), M, (w, h), flags=cv2.INTER_NEAREST) > 0
     mask = cv2.erode(mask.astype(np.uint8), np.ones((3, 3), np.uint8)) > 0
@@ -58,9 +75,10 @@ def measure(a, b, flip):
         u, v = bl(wa[..., i])[mask], bl(bb[..., i])[mask]; su, sv = u.std(), v.std()
         if su < CH_EMPTY_STD and sv < CH_EMPTY_STD: continue    # channel empty in both
         ch.append(0.0 if min(su, sv) < CH_WEAK_RATIO * max(su, sv) else zn(u, v))
-    sc = float(np.hypot(M[0, 0], M[1, 0]))
-    share = float(mask.sum() / min(w * h, a.shape[0] * a.shape[1] * sc * sc))   # matched region as a share of the smaller panel
-    return dict(refit_inliers=n, zncc=round(z, 3), zncc_whole=round(zw, 3), min_channel=round(min(ch), 3) if ch else 1.0, overlap_share=round(min(share, 1.0), 2))
+    sx, sy, ratio = stretch(M); area = abs(float(np.linalg.det(M[:, :2])))   # area factor of the fit (sc*sc for one scale)
+    share = float(mask.sum() / min(w * h, a.shape[0] * a.shape[1] * area))   # matched region as a share of the smaller panel
+    return dict(refit_inliers=n, partial_inliers=r['partial_inliers'], fit=r['fit'], stretch_x=sx, stretch_y=sy, stretch_ratio=ratio,
+                zncc=round(z, 3), zncc_whole=round(zw, 3), min_channel=round(min(ch), 3) if ch else 1.0, overlap_share=round(min(share, 1.0), 2))
 
 if __name__ == '__main__':
     src, hj, out = sys.argv[1:4]; os.makedirs(out, exist_ok=True)
