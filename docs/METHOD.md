@@ -63,7 +63,13 @@ icon_or_diagram / same_label / different_label / cannot_tell. It does not re-jud
   are sorted channel or flat and do not reach tier 1 (tier 1 unchanged on the paper checked). A match first seen as
   37 points between a whole block and a panel became 282 points between the one sub-panel and that panel. No gel or blot
   was seen cut through its lanes, but gels with ladders were barely covered by that check.
-- Gel and blot bands at published resolution: no discriminating power in our tests.
+- Gel and blot bands at published resolution: panel-level SIFT has no discriminating power in our tests. An experimental
+  strip pass (`scripts/stripscan.py`, opt-in, not called by `run_paper.sh`) compares whole band rows across scales.
+  On one ORI-named case it ranked the copied strip first (hp 0.95). On three ordinary papers at full resolution it
+  flagged 0 to 1 pair each: one an ordinary repeat of the same band (a cropped panel and its uncropped gel), one two
+  alike band rows just over the line. **Recall is unmeasured**: the notice-named retracted papers we tried keep no
+  figures in the open-access bucket, so no known reused strip has been scanned at full resolution. Small, uniform
+  loading-control strips (β-actin, GAPDH) score high without being copies.
 - Papers with many supplementary pages are slow; the first runs skipped papers with more than 45 images.
 - Labels that exist only in the legend end up as "cannot tell" with the default cards; `context_card.py --layout page+crop+legend` types the legend
   from the PDF text layer onto the card (whether that helps is E4; score runs with `score_labels.py`).
