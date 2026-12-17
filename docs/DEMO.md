@@ -5,7 +5,7 @@ hit looks like. Every statement about the paper comes from the published correct
 
 **Paper.** Liu N et al. *MiR-451 inhibits cell growth and invasion by targeting MIF and is associated with survival in
 nasopharyngeal carcinoma.* Mol Cancer 2013;12:123. doi:[10.1186/1476-4598-12-123](https://doi.org/10.1186/1476-4598-12-123),
-PMC3853142. Open access, CC BY.
+PMC3853142. Open access, [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/).
 
 **Correction notice.** Mol Cancer 2026, doi:[10.1186/s12943-026-02595-9](https://doi.org/10.1186/s12943-026-02595-9),
 PMC12908383. In the notice's words:
@@ -19,7 +19,8 @@ first published, which is why this paper works as a demo.
 
 ## Run it
 
-From a fresh clone, after the install line in the README (about one minute in total):
+From a fresh clone, after the install line in the README. The first command downloads the article's files, so it needs a
+network connection; the other two do not.
 
 ```sh
 scripts/run_paper.sh PMC3853142
@@ -31,7 +32,7 @@ What each step printed on 2026-12-16 (commit 03654be, macOS, Python 3.14, OpenCV
 
 | Step | Output | Meaning |
 |---|---|---|
-| `run_paper.sh` | `PMC3853142: 5 images, 45 panels, 1 hits: {'same': 1}` | 5 figure images were cut into 45 panels and every pair was compared. One pair matched, and the sorting rules call it `same`: same content, same scale, no rotation. It took 20 s. |
+| `run_paper.sh` | `PMC3853142: 5 images, 45 panels, 1 hits: {'same': 1}` | 5 figure images were cut into 45 panels and candidate pairs were compared. One pair matched, and the sorting rules call it `same`: the matched areas agree closely in grey level and in every colour channel. It took 20 s. |
 | `tiers.py` | `tier1 per paper: [1]` | That pair passes into tier 1, the short list for a person. |
 | `context_card.py` | `1 cards in work/demo_cards` | One card was drawn for the label-reading step. |
 
@@ -53,15 +54,23 @@ input file. Someone else can check that they ran on the same files.
 ![Context card for the one tier-1 pair](img/demo_card.jpg)
 
 *Context card as the pipeline draws it. Upper half: whole page with the box; lower half: closer view. From Liu et al.,
-Mol Cancer 2013, CC BY 4.0.*
+Mol Cancer 2013, [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/); boxes and layout added.*
 
 ## Label reading
 
-In normal use, the card goes to a fresh model with [`skills/read-labels.md`](../skills/read-labels.md), which reads only the printed labels. For this demo the labels were read by a person from the card; a model following the skill should give the same answer:
+In normal use, the card goes to a fresh model with [`skills/read-labels.md`](../skills/read-labels.md), which reads only the printed labels. For this demo a person read the labels from the card:
 
 - A: Fig 3C, row SUNE-1, column miR-451 (the migration assay, per the legend)
 - B: Fig 3D, row SUNE-1, column miR-451 (the invasion assay, per the legend)
 - So the kind is `different_label`: two different assays.
+
+A fresh model (Claude, one run on 2026-12-16), given only the skill and this card, gave the same kind:
+
+```json
+{"card": 0, "label_a": "Figure 3C, migration, SUNE-1, miR-451", "label_b": "Figure 3D, invasion, SUNE-1, miR-451", "kind": "different_label", "confidence": "high", "note": "Same cell line and treatment; panel C is labelled migration, panel D invasion."}
+```
+
+One card says nothing about how reliable label reading is in general; that is E3.
 
 Kept for a person to check by eye.
 
