@@ -42,7 +42,7 @@ public PMC Open Access bucket on AWS, so it needs a network connection; nothing 
 | You see | It means |
 |---|---|
 | `0 cards` from `context_card.py`, `tier1 per paper: [0]` from `tiers.py` | Nothing reached tier 1. The run worked; no pair is left for a person to check. This is the usual result. |
-| `not in the open-access bucket` or `no PDF in the open-access bucket` | The article is not in the PMC Open Access subset, so its files cannot be fetched this way. |
+| `no PDF in the open-access bucket` | The article is not in the PMC Open Access subset, or its package holds no PDF, so it cannot be scanned this way. |
 | `N images, skipped as too large for this pass` | The article has more than 45 figure images. This pass skips it to keep run time short; see METHOD.md for the limits. |
 | `already done` | `work/<PMCID>/triage/triage.json` exists. Delete `work/<PMCID>` to run it again. |
 
