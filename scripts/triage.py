@@ -9,7 +9,7 @@ Types (first rule that applies):
   different after fitting, the blurred grey correlation over the overlap is below 0.8
   The comparison is made inside the hull of the consistent match points, so a pair that shares only part of a panel is kept.
   The fit is first one scale (rotation, scale, shift); it is then refitted with separate x and y stretch, and the refit is
-  used when it keeps at least as many points without shearing (fit = partial / affine). stretch_x, stretch_y and
+  used when it keeps clearly more points (AFFINE_MIN_GAIN) without shearing (fit = partial / affine). stretch_x, stretch_y and
   stretch_ratio are recorded for every measured hit; a ratio well away from 1 means one picture was resized unevenly.
   same      everything else: same picture content in both panels -> look at these
 Writes triage.json and same_NN.jpg contact sheets. Thresholds are provisional and live in thresholds.py."""
@@ -38,9 +38,9 @@ def fit(a, b, flip):
     if M is None: return None
     r = dict(M=M, n=int(inl.sum()), pts=pb[inl.ravel() == 1], partial_inliers=int(inl.sum()), fit='partial')
     # refit with separate x and y stretch (issue #24). It only replaces the one-scale fit for a pair that already
-    # fitted, when it keeps at least as many points and does not shear the picture.
+    # fitted, when it keeps clearly more points (AFFINE_MIN_GAIN x) and does not shear the picture.
     F, finl = cv2.estimateAffine2D(pa, pb, method=cv2.RANSAC, ransacReprojThreshold=1.5, maxIters=5000)
-    if F is not None and finl.sum() >= r['n']:
+    if F is not None and finl.sum() >= AFFINE_MIN_GAIN * r['n']:
         sx, sy = float(np.hypot(F[0, 0], F[1, 0])), float(np.hypot(F[0, 1], F[1, 1]))
         skew = abs(F[0, 0] * F[0, 1] + F[1, 0] * F[1, 1]) / (sx * sy) if sx * sy > 0 else 1.0
         if skew < AFFINE_MAX_SKEW and 1 / AFFINE_MAX_RATIO < sx / sy < AFFINE_MAX_RATIO:

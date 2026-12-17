@@ -10,6 +10,7 @@ MIN_COMPARE_PX = 400      # fewer pixels in the compared region -> nofit
 DIFFERENT_ZNCC = 0.8      # different: blurred grey correlation in the matched region under this
 AFFINE_MAX_SKEW = 0.1      # x/y refit (issue #24): used only if the two axes stay within ~6 degrees of square ...
 AFFINE_MAX_RATIO = 1.5    # ... and x and y stretch differ by less than this factor
+AFFINE_MIN_GAIN = 1.2     # ... and it keeps at least this many times the points of the one-scale fit (chosen on 131 papers, #25)
 CHANNEL_MIN = 0.6         # channel: weakest colour-channel correlation under this
 # tiers.py
 LABEL_SHARE = 0.15        # label: matched region under this share of the smaller panel
