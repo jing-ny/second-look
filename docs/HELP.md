@@ -6,15 +6,18 @@ saying what you see. It takes a minute a pair and needs only a GitHub account.
 
 ## What you look at
 
-Every pair is in [`site/pairs/`](../site/pairs/). Each picture shows the left panel, the right panel, and the left one fitted
-onto the right (turned, mirrored or resized if that is what fits best), with the difference where they overlap: white means the
-same grey level, dark means different, grey means outside the overlap. "No fit found" means the scripts found no way to lay one
-onto the other.
+Every pair is in [`site/pairs/`](../site/pairs/). The picture for a pair (`img/P01.jpg` and so on) shows the left panel and
+the right panel, nothing else: decide from the panels themselves.
+
+After you have answered, each pair has a second picture (`img/P01_fit.jpg`, linked from `answers.json`) with the left panel
+fitted onto the right (turned, mirrored or resized if that is what fits best) and the difference where they overlap: white
+means the same grey level, dark means different, grey means outside the overlap. "No fit found" means the scripts found no way
+to lay one onto the other. Please look at it only after answering, because it gives the answer away.
 
 There are only two kinds of pair, and no others will be added:
 - **Practice pairs**, drawn by a script from computer-made pictures. Some are one picture reused (shifted, cropped, mirrored,
-  enlarged, made lighter or blurred) and some are two different pictures made to look alike. Their answers are in
-  `site/pairs/answers.json`; please answer before you look there.
+  enlarged, made lighter or blurred) and some are two different pictures made to look alike. Their answers, and the
+  fitted pictures, are in `site/pairs/answers.json`; please answer before you look there.
 - **Pairs from published notices**, from papers whose own correction or retraction notice says that a picture was repeated.
   Each such entry gives the notice's DOI.
 

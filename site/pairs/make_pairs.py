@@ -1,9 +1,13 @@
 """Draw the practice pairs for the "check a pair" form (docs/HELP.md) from computer-generated pictures. No real paper is used.
 
-Each pair image shows the left panel, the right panel, and the left panel fitted onto the right one with the same kind of
-fit the scripts use (SIFT points, RANSAC, rotation + one scale + shift, mirrored tried too), with the difference over the
-part where they overlap. Some pairs are the same picture reused (shifted, cropped, mirrored, enlarged or made lighter) and
-some are two different pictures made to look alike. Which is which is in answers.json, for scoring the answers.
+Each pair gets two pictures:
+- img/Pxx.jpg, the one the form shows: the left panel and the right panel, nothing else, so the answer has to come from
+  looking at the panels.
+- img/Pxx_fit.jpg, for after answering: the same two panels and the left one fitted onto the right with the same kind of
+  fit the scripts use (SIFT points, RANSAC, rotation + one scale + shift, mirrored tried too), with the difference over the
+  part where they overlap. It is linked from answers.json only, because the fit itself gives the answer away.
+Some pairs are the same picture reused (shifted, cropped, mirrored, enlarged or made lighter) and some are two different
+pictures made to look alike. Which is which is in answers.json, for scoring the answers.
 
 usage: python site/pairs/make_pairs.py      (writes site/pairs/img/*.jpg, pairs.json and answers.json)
 needs: numpy, Pillow, opencv-python-headless
@@ -82,9 +86,38 @@ def fit(a, b):
     return best if best and best[2] >= 10 else None
 
 
-def tile(im, title, w, h):
-    t = Image.new('RGB', (w, h + 34), 'white'); t.paste(im, ((w - im.size[0]) // 2, 30))
-    ImageDraw.Draw(t).text((6, 4), title, fill='black', font=font(17)); return t
+def wrap(text, f, width):
+    """Split a title into lines that fit width, so a long title is never cut off."""
+    d = ImageDraw.Draw(Image.new('RGB', (1, 1))); lines, cur = [], ''
+    for word in text.split():
+        nxt = f'{cur} {word}'.strip()
+        if cur and d.textlength(nxt, font=f) > width:
+            lines.append(cur); cur = word
+        else:
+            cur = nxt
+    return lines + [cur] if cur else lines
+
+
+def tile(im, title, w, h, lines=None):
+    f = font(17); ls = wrap(title, f, w - 12); n = max(len(ls), lines or 1); top = 8 + 21 * n
+    t = Image.new('RGB', (w, h + top + 4), 'white'); t.paste(im, ((w - im.size[0]) // 2, top))
+    d = ImageDraw.Draw(t)
+    for i, line in enumerate(ls):
+        d.text((6, 4 + 21 * i), line, fill='black', font=f)
+    return t
+
+
+def row_image(panels, w, h, foot=None):
+    """Tiles side by side, with titles wrapped to the same number of lines so the panels line up."""
+    f = font(17); n = max(len(wrap(title, f, w - 12)) for _, title in panels)
+    tiles = [tile(im, title, w, h, n) for im, title in panels]
+    th = tiles[0].size[1]
+    im = Image.new('RGB', (len(tiles) * (w + 10) + 10, th + (30 if foot else 0)), 'white'); x = 0
+    for t in tiles:
+        im.paste(t, (x, 0)); x += w + 10
+    if foot:
+        ImageDraw.Draw(im).text((6, th + 6), foot, fill=(60, 60, 60), font=font(15))
+    return im
 
 
 def pair_image(left, right):
@@ -108,16 +141,30 @@ def pair_image(left, right):
         note = f"{n} points agree; scale {sc:.2f}, turned {rot:.0f} deg{', mirrored' if mirror else ''}; " \
                f"overlap {mask.mean():.0%} of the right panel"
     tw = max(left.size[0], w) + 16; th = max(left.size[1], h)
-    row = [tile(left, 'Left', tw, th), tile(right, 'Right', tw, th), tile(diff, 'Left fitted onto right: difference', tw, th)]
-    im = Image.new('RGB', (3 * tw + 20, th + 34 + 30), 'white'); x = 0
-    for t in row:
-        im.paste(t, (x, 0)); x += tw + 10
-    ImageDraw.Draw(im).text((6, th + 40), 'White = same grey level; dark = different; grey = outside the overlap', fill=(60, 60, 60), font=font(15))
-    return im, note
+    question = row_image([(left, 'Left'), (right, 'Right')], tw, th)
+    answer = row_image([(left, 'Left'), (right, 'Right'), (diff, 'Left fitted onto right: difference')], tw, th,
+                       'White = same grey level; dark = different; grey = outside the overlap')
+    return question, answer, note
+
+
+def neighbours(seed, gap=15, n=200):
+    """Two fields side by side on one slide that do not overlap, each with three large dark cells drawn separately
+    at about the same places, so the pair looks alike at a glance but shares no pixels."""
+    big = texture(seed, n=2 * n + gap + 20)
+    r = np.random.default_rng(seed + 1000); halves = []
+    for x0 in (10, 10 + n + gap):
+        f = big.crop((x0, 10, x0 + n, 10 + n)); d = ImageDraw.Draw(f)
+        for cx, cy in ((50, 60), (140, 80), (95, 150)):
+            cx += int(r.integers(-6, 7)); cy += int(r.integers(-6, 7)); s = int(r.integers(14, 19))
+            d.ellipse((cx - s, cy - s, cx + s, cy + s), fill=tuple(int(v) for v in r.integers(50, 80, 3)))
+        a = np.asarray(f.filter(ImageFilter.GaussianBlur(1.0)), float) + r.normal(0, 3, (n, n, 3))
+        halves.append(Image.fromarray(np.clip(a, 0, 255).astype(np.uint8)))
+    return halves
 
 
 def build():
     t1, t2, t3, t4 = texture(21), texture(22), texture(23), texture(24)
+    n1, n2 = neighbours(61)
     pairs = [   # (id, kind, left, right, truth, how it was made)
         ('P01', 'microscopy', t1.crop((0, 0, 200, 200)), t1.crop((50, 40, 250, 240)), 'same',
          'two crops of one picture, shifted'),
@@ -136,15 +183,19 @@ def build():
         ('P07', 'blot', blot(51), blot(52), 'different', 'two separately drawn strips'),
         ('P08', 'microscopy', t2.crop((0, 0, 260, 130)), t2.crop((0, 90, 260, 220)), 'same',
          'two neighbouring parts of one picture that share a 40 px strip'),
+        ('P09', 'microscopy', n1, n2, 'different',
+         'two neighbouring fields of one picture that do not overlap (15 px apart), each with three large dark cells '
+         'drawn separately at about the same places'),
     ]
     os.makedirs(OUT, exist_ok=True)
     listing, answers = [], {}
     for pid, kind, left, right, truth, how in pairs:
         left, right = jpeg(left), jpeg(right)                                       # as published
-        im, note = pair_image(left, right)
-        im.save(os.path.join(OUT, f'{pid}.jpg'), quality=85, optimize=True)
-        listing.append({'id': pid, 'source': 'synthetic', 'kind': kind, 'image': f'img/{pid}.jpg', 'fit': note})
-        answers[pid] = {'answer': truth, 'how': how}
+        question, answer, note = pair_image(left, right)
+        question.save(os.path.join(OUT, f'{pid}.jpg'), quality=85, optimize=True)
+        answer.save(os.path.join(OUT, f'{pid}_fit.jpg'), quality=85, optimize=True)
+        listing.append({'id': pid, 'source': 'synthetic', 'kind': kind, 'image': f'img/{pid}.jpg'})
+        answers[pid] = {'answer': truth, 'how': how, 'fit': note, 'fit_image': f'img/{pid}_fit.jpg'}
         print(f'{pid} {kind:10s} {truth:9s} {note}')
     head = {'note': 'Pairs for the check-a-pair form. Only pairs listed here may be asked about. '
                     'source is synthetic (drawn by make_pairs.py) or public-notice (from a paper whose published '

@@ -1,6 +1,9 @@
 """Checks for the "check a pair" form (docs/HELP.md). No network, no real papers.
 1. The form's Pair dropdown lists exactly the ids in site/pairs/pairs.json, so it cannot take any other pair.
 2. Every listed pair has its picture, and is synthetic or carries the DOI of a published notice.
+   The form's picture shows the two panels only: nothing in pairs.json gives the answer away, and the fitted
+   difference is a second picture linked from answers.json, wider than the form's (it has a third tile).
+   Tile titles are wrapped, never cut off.
 3. The form says it is not a place to raise concerns about papers.
 4. tally_pairs.py reads form bodies, ignores unlisted pairs and keeps one answer per person per pair.
 run: python tests/test_pairs.py"""
@@ -31,6 +34,26 @@ for p in listing:
         assert re.match(r'^10\.\d{4,}/\S+$', p.get('notice_doi', '')), f"{p['id']}: public-notice pair needs notice_doi"
 truth = json.load(open(os.path.join(PAIRS, 'answers.json')))
 assert set(truth) == {p['id'] for p in listing if p['source'] == 'synthetic'}
+
+from PIL import Image, ImageDraw
+for p in listing:
+    assert set(p) <= {'id', 'source', 'kind', 'image', 'notice_doi'}, f"{p['id']}: pairs.json may not carry {set(p) - {'id', 'source', 'kind', 'image', 'notice_doi'}}"
+    t = truth.get(p['id'])
+    if t:
+        assert t['answer'] in ('same', 'different') and t.get('fit') and t.get('fit_image'), t
+        assert t['fit_image'] != p['image'] and os.path.exists(os.path.join(PAIRS, t['fit_image'])), t
+        q, a = (Image.open(os.path.join(PAIRS, x)).size[0] for x in (p['image'], t['fit_image']))
+        assert a > q * 1.3, f"{p['id']}: the form's picture should hold two tiles and the fit picture three ({q} vs {a})"
+assert {t['answer'] for t in truth.values()} == {'same', 'different'}
+
+sys.path.insert(0, PAIRS)
+try:
+    from make_pairs import wrap, font
+    f = font(17); d = ImageDraw.Draw(Image.new('RGB', (1, 1)))
+    lines = wrap('Left fitted onto right: difference', f, 204)
+    assert ' '.join(lines) == 'Left fitted onto right: difference' and all(d.textlength(l, font=f) <= 204 for l in lines), lines
+except ImportError as e:            # opencv missing: the drawing script cannot load, the rest still holds
+    print('skipped title check:', e)
 
 def body(pair, answer, reason='same spots'):
     return (f"### Pair\n\n{pair}\n\n### Do the two panels show the same picture, in whole or in part?\n\n{answer}\n\n"

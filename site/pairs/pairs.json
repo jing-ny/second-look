@@ -5,57 +5,55 @@
    "id": "P01",
    "source": "synthetic",
    "kind": "microscopy",
-   "image": "img/P01.jpg",
-   "fit": "115 points agree; scale 1.00, turned -0 deg; overlap 58% of the right panel"
+   "image": "img/P01.jpg"
   },
   {
    "id": "P02",
    "source": "synthetic",
    "kind": "microscopy",
-   "image": "img/P02.jpg",
-   "fit": "no fit found"
+   "image": "img/P02.jpg"
   },
   {
    "id": "P03",
    "source": "synthetic",
    "kind": "microscopy",
-   "image": "img/P03.jpg",
-   "fit": "246 points agree; scale 1.00, turned 0 deg, mirrored; overlap 100% of the right panel"
+   "image": "img/P03.jpg"
   },
   {
    "id": "P04",
    "source": "synthetic",
    "kind": "blot",
-   "image": "img/P04.jpg",
-   "fit": "17 points agree; scale 1.10, turned -0 deg; overlap 100% of the right panel"
+   "image": "img/P04.jpg"
   },
   {
    "id": "P05",
    "source": "synthetic",
    "kind": "blot",
-   "image": "img/P05.jpg",
-   "fit": "no fit found"
+   "image": "img/P05.jpg"
   },
   {
    "id": "P06",
    "source": "synthetic",
    "kind": "microscopy",
-   "image": "img/P06.jpg",
-   "fit": "108 points agree; scale 1.00, turned -0 deg; overlap 100% of the right panel"
+   "image": "img/P06.jpg"
   },
   {
    "id": "P07",
    "source": "synthetic",
    "kind": "blot",
-   "image": "img/P07.jpg",
-   "fit": "no fit found"
+   "image": "img/P07.jpg"
   },
   {
    "id": "P08",
    "source": "synthetic",
    "kind": "microscopy",
-   "image": "img/P08.jpg",
-   "fit": "29 points agree; scale 1.00, turned -0 deg; overlap 29% of the right panel"
+   "image": "img/P08.jpg"
+  },
+  {
+   "id": "P09",
+   "source": "synthetic",
+   "kind": "microscopy",
+   "image": "img/P09.jpg"
   }
  ]
 }

@@ -1,34 +1,56 @@
 {
  "P01": {
   "answer": "same",
-  "how": "two crops of one picture, shifted"
+  "how": "two crops of one picture, shifted",
+  "fit": "116 points agree; scale 1.00, turned -0 deg; overlap 58% of the right panel",
+  "fit_image": "img/P01_fit.jpg"
  },
  "P02": {
   "answer": "different",
-  "how": "two pictures drawn the same way from different random seeds"
+  "how": "two pictures drawn the same way from different random seeds",
+  "fit": "no fit found",
+  "fit_image": "img/P02_fit.jpg"
  },
  "P03": {
   "answer": "same",
-  "how": "one picture mirrored and made lighter with less contrast"
+  "how": "one picture mirrored and made lighter with less contrast",
+  "fit": "248 points agree; scale 1.00, turned 0 deg, mirrored; overlap 100% of the right panel",
+  "fit_image": "img/P03_fit.jpg"
  },
  "P04": {
   "answer": "same",
-  "how": "one strip enlarged 1.1x"
+  "how": "one strip enlarged 1.1x",
+  "fit": "18 points agree; scale 1.10, turned -0 deg; overlap 100% of the right panel",
+  "fit_image": "img/P04_fit.jpg"
  },
  "P05": {
   "answer": "different",
-  "how": "two strips with the same band strengths but separately drawn bands and noise"
+  "how": "two strips with the same band strengths but separately drawn bands and noise",
+  "fit": "no fit found",
+  "fit_image": "img/P05_fit.jpg"
  },
  "P06": {
   "answer": "same",
-  "how": "one picture shrunk to 70 px, saved as a poor JPEG and blown up again"
+  "how": "one picture shrunk to 70 px, saved as a poor JPEG and blown up again",
+  "fit": "102 points agree; scale 1.00, turned -0 deg; overlap 100% of the right panel",
+  "fit_image": "img/P06_fit.jpg"
  },
  "P07": {
   "answer": "different",
-  "how": "two separately drawn strips"
+  "how": "two separately drawn strips",
+  "fit": "no fit found",
+  "fit_image": "img/P07_fit.jpg"
  },
  "P08": {
   "answer": "same",
-  "how": "two neighbouring parts of one picture that share a 40 px strip"
+  "how": "two neighbouring parts of one picture that share a 40 px strip",
+  "fit": "30 points agree; scale 1.00, turned -0 deg; overlap 29% of the right panel",
+  "fit_image": "img/P08_fit.jpg"
+ },
+ "P09": {
+  "answer": "different",
+  "how": "two neighbouring fields of one picture that do not overlap (15 px apart), each with three large dark cells drawn separately at about the same places",
+  "fit": "no fit found",
+  "fit_image": "img/P09_fit.jpg"
  }
 }
