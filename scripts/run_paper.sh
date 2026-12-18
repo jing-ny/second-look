@@ -5,7 +5,7 @@
 set -u
 ID="$1"; D="${2:-data}/$ID/oa"; W="${3:-work}/$ID"; HERE="$(dirname "$0")"; PY="${PYTHON:-.venv/bin/python}"
 [ -s "$W/triage/triage.json" ] && { echo "$ID: already done"; exit 0; }
-"$HERE/fetch_pmc_oa.sh" "$ID" "$D" >/dev/null
+"$HERE/fetch_pmc_oa.sh" "$ID" "$D" >/dev/null || { echo "$ID: download failed, not scanned; run again"; exit 1; }
 ls "$D"/*.pdf >/dev/null 2>&1 || { echo "$ID: no PDF in the open-access bucket"; exit 0; }
 "$PY" -I "$HERE/prep_pdf_figs.py" "$D" "$W/in" >/dev/null 2>&1
 N=$(ls "$W/in"/*.png 2>/dev/null | wc -l | tr -d ' ')
