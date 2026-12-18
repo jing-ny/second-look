@@ -1,0 +1,54 @@
+name: Check a pair
+description: Look at one practice pair from our list and say whether the two panels show the same picture.
+title: "Check a pair: "
+labels: [check-a-pair]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This form is only for the pairs listed in [`site/pairs/`](https://github.com/jing-ny/second-look/tree/main/site/pairs) (see [`docs/HELP.md`](https://github.com/jing-ny/second-look/blob/main/docs/HELP.md)).
+        Every pair there is computer-made, or comes from a paper whose own published correction or retraction notice names the repeat.
+
+        **This is not a place to raise concerns about a paper.** Do not name or link any paper, author or lab here.
+        Issues that do will be closed and their text removed. If you have a concern about a published paper, see `docs/WHY.md`.
+  - type: dropdown
+    id: pair
+    attributes:
+      label: Pair
+      description: The pair's id, as printed above its picture.
+      options:
+        - P01
+        - P02
+        - P03
+        - P04
+        - P05
+        - P06
+        - P07
+        - P08
+    validations:
+      required: true
+  - type: dropdown
+    id: answer
+    attributes:
+      label: Do the two panels show the same picture, in whole or in part?
+      options:
+        - same
+        - different
+        - can't tell
+    validations:
+      required: true
+  - type: input
+    id: reason
+    attributes:
+      label: One line of reason
+      description: What you looked at, e.g. "the same three dark spots at the top left, mirrored".
+      placeholder: One line, about the picture only.
+    validations:
+      required: true
+  - type: checkboxes
+    id: ack
+    attributes:
+      label: Before you send
+      options:
+        - label: I answered about a pair from the list only, and this issue names no paper, author or lab.
+          required: true

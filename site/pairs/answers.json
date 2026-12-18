@@ -1,0 +1,34 @@
+{
+ "P01": {
+  "answer": "same",
+  "how": "two crops of one picture, shifted"
+ },
+ "P02": {
+  "answer": "different",
+  "how": "two pictures drawn the same way from different random seeds"
+ },
+ "P03": {
+  "answer": "same",
+  "how": "one picture mirrored and made lighter with less contrast"
+ },
+ "P04": {
+  "answer": "same",
+  "how": "one strip enlarged 1.1x"
+ },
+ "P05": {
+  "answer": "different",
+  "how": "two strips with the same band strengths but separately drawn bands and noise"
+ },
+ "P06": {
+  "answer": "same",
+  "how": "one picture shrunk to 70 px, saved as a poor JPEG and blown up again"
+ },
+ "P07": {
+  "answer": "different",
+  "how": "two separately drawn strips"
+ },
+ "P08": {
+  "answer": "same",
+  "how": "two neighbouring parts of one picture that share a 40 px strip"
+ }
+}
