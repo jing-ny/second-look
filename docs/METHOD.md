@@ -55,11 +55,18 @@ every numeric column in those files and reports pairs of columns whose values li
 mostly identical: how many aligned values match, the longest identical stretch, and each position where they differ,
 sorted into a sign change, a whole number in place of a decimal, a one-character change, or other.
 Only informative values count as evidence: not whole numbers, and at least 3 significant digits. Axes (voltage steps,
-time points, concentrations) repeat in every table and are left out that way. A pair needs at least 8 such matching
-values, making up at least 80% of the informative values at that offset (`--min-info`, `--min-share`).
+time points, concentrations) repeat in every table and are left out that way; so is a column whose values are mostly
+round after 10**x, e**x or 2**x (a log dose axis) or mostly evenly spaced. Whole numbers never count, so columns of
+counts (cells, colonies) cannot match. A pair needs at least 8 matching informative values, making up at least 80% of
+the informative values at that offset (`--min-info`, `--min-share`). Pairs between the same two sheets are reported as
+one group. Files over 5 MB (`--max-mb`) are skipped with a message: large omics tables are slow and their columns often
+coincide by construction (coverage columns, a filtered copy of a column).
 A hit means only that the numbers match. The same measurement plotted in a main and an extended figure, or a shared
-control, matches too; the legends and Methods decide. Tested on simulated tables only (`tests/test_datarepeats.py`);
-not yet measured on published files.
+control, matches too; the legends and Methods decide. On the supplementary tables of 14 open-access papers (first
+version, before the axis rule and grouping) 172 column pairs came up in 9 papers: 136 were a sheet that combines all
+figures repeating each figure's sheet, 11 omics columns that coincide by nature, 5 repeated statistics output, 4 the
+same data under labels that agree, 3 a log10 dose axis, 3 unexplained shared rows, and 10 the same numbers where the
+labels say they should differ, left for a person to read.
 
 ## Known limits
 - Touching panels are cut only where a straight border runs the whole height or width of the block, and only when both

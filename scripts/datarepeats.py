@@ -1,5 +1,5 @@
 """Find runs of identical or nearly identical numbers in a paper's data tables (Source Data, supplementary CSV/XLSX).
-usage: datarepeats.py <file> [<file> ...] [--out hits.json] [--min-info 8] [--min-share 0.8]
+usage: datarepeats.py <file> [<file> ...] [--out hits.json] [--min-info 8] [--min-share 0.8] [--max-mb 5]
 
 What it looks for: two columns (in one sheet, two sheets or two files) whose values line up, at some row offset, and are
 mostly the same. It reports how many aligned values are identical, how many of those are informative, the longest
@@ -7,15 +7,22 @@ identical stretch, and every aligned position where the two columns differ, with
 
 Informative values only count as evidence: a value is informative when it is not a whole number and has at least
 3 significant digits (so 8.58157 is, while 0, 1, -80, 2.5 and 10 are not). Axes such as voltage steps, time points or
-concentrations repeat in every table by design and are left out this way.
+concentrations repeat in every table by design and are left out this way. Whole numbers never count, so columns of
+counts (cells, colonies) cannot match. A column that looks like an axis is left out as well, even when its values
+have many digits: when most of its values are round numbers after 10**x, e**x or 2**x (a log dose axis such as
+-2.30103, -1.69897, ...), or when most steps between neighbouring values are the same.
 
 A hit is a pair of columns with at least --min-info informative identical values, making up at least --min-share of
 the informative values the two columns share at that offset. A hit says only that the numbers match. The same
 measurement shown in two figures, or a control column reused on purpose, gives a hit too; read the legends and the
 Methods before drawing anything from it.
 
+Column pairs between the same two sheets are reported together as one group (a sheet that repeats every figure's own
+sheet gives one line, not one per column). Files larger than --max-mb are skipped with a message: very large tables
+(omics) are slow to compare and their columns often coincide by construction.
+
 Reads .csv, .tsv and .xlsx with the standard library only (no formula evaluation: cached values are used)."""
-import sys, os, re, csv, json, argparse, zipfile, itertools
+import sys, os, re, csv, json, math, argparse, zipfile, itertools
 import xml.etree.ElementTree as ET
 from collections import defaultdict
 
@@ -82,6 +89,24 @@ def informative(x, text):
     digits = re.sub(r'[eE].*$', '', text.strip().lstrip('+-')).replace('.', '').lstrip('0')
     return len(digits) >= 3
 
+def roundish(x):
+    """True for a number with at most 2 significant digits (0.005, 20, 1.5e-6), allowing for rounding in the table."""
+    if not (1e-15 < abs(x) < 1e15): return False
+    r = float(f'{x:.2g}')
+    return abs(x - r) <= 2e-4 * abs(x)
+
+def axis_like(vals):
+    """Most values are round after 10**x, e**x or 2**x, or most steps between neighbours are equal."""
+    if len(vals) < 3: return False
+    need = 0.8 * len(vals)
+    for f in (lambda v: 10 ** v, math.exp, lambda v: 2 ** v):
+        if sum(1 for v in vals if -300 < v < 300 and roundish(f(v))) >= need: return True
+    steps = [float(f'{b - a:.6g}') for a, b in zip(vals, vals[1:])]
+    if len(steps) >= 3:
+        common = max(set(steps), key=steps.count)
+        if common != 0 and steps.count(common) >= 0.8 * len(steps): return True
+    return False
+
 def series(tables, name):
     """Column runs of at least 3 numbers, broken by a blank or text cell; label is the nearest text above."""
     out = []
@@ -91,8 +116,9 @@ def series(tables, name):
             label, run, start = '', [], None
             def flush():
                 if len(run) >= 3:
+                    vals = [v for v, _ in run]
                     out.append(dict(file=name, sheet=sheet, col=col_letter(j), row=start + 1, label=label,
-                                    vals=[v for v, _ in run], texts=[t for _, t in run]))
+                                    vals=vals, texts=[t for _, t in run], axis=axis_like(vals)))
             for i, r in enumerate(rows):
                 t = r[j] if j < len(r) else ''
                 x = number(t) if t.strip() else None
@@ -140,6 +166,7 @@ def compare(A, B, lag):
 def find(ss, min_info=8, min_share=0.8):
     index = defaultdict(list)
     for s, S in enumerate(ss):
+        if S.get('axis'): continue
         for i, (x, t) in enumerate(zip(S['vals'], S['texts'])):
             if informative(x, t): index[x].append((s, i))
     votes = defaultdict(int)
@@ -161,20 +188,43 @@ def find(ss, min_info=8, min_share=0.8):
                                                               sorted({d['kind'] for d in diffs})}))
     return sorted(hits, key=lambda h: -h['informative_identical'])
 
+def group(hits):
+    """Column pairs between the same two sheets, summed."""
+    g = {}
+    for h in hits:
+        k = (h['a']['file'], h['a']['sheet'], h['b']['file'], h['b']['sheet'])
+        x = g.setdefault(k, dict(a_file=k[0], a_sheet=k[1], b_file=k[2], b_sheet=k[3], pairs=[], aligned=0, identical=0,
+                                 informative_identical=0, difference_kinds={}))
+        x['pairs'].append(h)
+        for f in ('aligned', 'identical', 'informative_identical'): x[f] += h[f]
+        for kd, n in h['difference_kinds'].items(): x['difference_kinds'][kd] = x['difference_kinds'].get(kd, 0) + n
+    return sorted(g.values(), key=lambda x: -x['informative_identical'])
+
 def main(argv=None):
     ap = argparse.ArgumentParser(); ap.add_argument('files', nargs='+'); ap.add_argument('--out')
     ap.add_argument('--min-info', type=int, default=8); ap.add_argument('--min-share', type=float, default=0.8)
+    ap.add_argument('--max-mb', type=float, default=5.0)
     o = ap.parse_args(argv)
-    ss = []
-    for f in o.files: ss += series(read_table(f), os.path.basename(f))
+    ss, skipped = [], []
+    for f in o.files:
+        mb = os.path.getsize(f) / 2 ** 20
+        if mb > o.max_mb:
+            skipped.append(dict(file=os.path.basename(f), mb=round(mb, 3)))
+            print(f'skipped {os.path.basename(f)}: {mb:.3g} MB is over --max-mb {o.max_mb:g}')
+            continue
+        ss += series(read_table(f), os.path.basename(f))
     hits = find(ss, o.min_info, o.min_share)
-    for h in hits:
-        a, b = h['a'], h['b']
-        print(f"{a['file']}:{a['sheet']}!{a['col']}{a['row']} [{a['label']}]  vs  {b['file']}:{b['sheet']}!{b['col']}{b['row']} "
-              f"[{b['label']}]  offset {h['offset']}: {h['identical']} of {h['aligned']} aligned values identical "
-              f"({h['informative_identical']} informative), longest run {h['longest_identical_run']}, differences {h['difference_kinds']}")
-    print(len(ss), 'columns read,', len(hits), 'pairs with matching values')
-    if o.out: json.dump(dict(columns=len(ss), hits=hits), open(o.out, 'w'), indent=1)
+    groups = group(hits)
+    for x in groups:
+        cols = ', '.join(f"{h['a']['col']}{h['a']['row']}~{h['b']['col']}{h['b']['row']}" for h in x['pairs'][:6])
+        more = f" and {len(x['pairs']) - 6} more" if len(x['pairs']) > 6 else ''
+        print(f"{x['a_file']}:{x['a_sheet']}  vs  {x['b_file']}:{x['b_sheet']}  {len(x['pairs'])} column pair(s) [{cols}{more}]: "
+              f"{x['identical']} of {x['aligned']} aligned values identical ({x['informative_identical']} informative), "
+              f"differences {x['difference_kinds']}")
+    axes = sum(1 for S in ss if S['axis'])
+    print(f'{len(ss)} columns read ({axes} left out as axes), {len(hits)} column pairs in {len(groups)} sheet pairs'
+          + (f', {len(skipped)} file(s) skipped for size' if skipped else ''))
+    if o.out: json.dump(dict(columns=len(ss), axes=axes, skipped=skipped, groups=groups), open(o.out, 'w'), indent=1)
     return hits
 
 if __name__ == '__main__': main()

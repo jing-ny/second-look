@@ -2,7 +2,7 @@
 each change, and stays quiet on independent columns and on axes (voltage steps) that every table repeats.
 All data are simulated. No network.
 run: python tests/test_datarepeats.py"""
-import os, sys, csv, random, tempfile, zipfile
+import os, sys, csv, json, math, random, tempfile, zipfile
 from xml.sax.saxutils import escape
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'scripts'))
 import datarepeats as dr
@@ -55,10 +55,13 @@ def main():
     b_rows = [['Voltage (mV)'] + [f'cell {k + 1}' for k in range(4)]]
     b_rows += [[volts[i] if i < 13 else ''] + [c[i] for c in edited] for i in range(90)]
     # Control sheet: the voltage axis again and three independent columns; one column of A shifted down by 2 rows.
-    ctrl = [['Voltage (mV)', 'other 1', 'other 2', 'other 3', 'blank', 'shifted']]
+    # A log10 dose axis (many digits, but round after 10**x) twice, 3 rows apart: an axis, not a match.
+    ctrl = [['Voltage (mV)', 'other 1', 'other 2', 'other 3', 'blank', 'shifted', 'log dose', 'log dose again']]
     indep = [meas(60) for _ in range(3)]
-    ctrl += [[volts[i] if i < 13 else '', indep[0][i], indep[1][i], indep[2][i], '', ''] for i in range(60)]
+    ctrl += [[volts[i] if i < 13 else '', indep[0][i], indep[1][i], indep[2][i], '', '', '', ''] for i in range(60)]
     for i in range(20): ctrl[3 + i][5] = cols[0][10 + i]
+    logs = [f'{math.log10(c):.5f}' for c in (0.005, 0.02, 0.05, 0.2, 0.5, 2, 5, 20, 50, 200)]
+    for i, v in enumerate(logs): ctrl[1 + i][6] = v; ctrl[4 + i][7] = v
     d = tempfile.mkdtemp(); fa, fb = os.path.join(d, 'table_a.csv'), os.path.join(d, 'table_b.xlsx')
     with open(fa, 'w', newline='') as f: csv.writer(f).writerows(a_rows)
     write_xlsx(fb, {'ED': b_rows, 'control': ctrl})
@@ -81,6 +84,18 @@ def main():
         pass
 
     hits = dr.main([fa, fb, '--out', os.path.join(d, 'hits.json')])
+    out = json.load(open(os.path.join(d, 'hits.json')))
+    assert out['axes'] >= 2 and not out['skipped'], (out['axes'], out['skipped'])
+    g = [x for x in out['groups'] if x['a_file'] == 'table_a.csv' and x['b_sheet'] == 'ED']
+    assert len(g) == 1 and len(g[0]['pairs']) == 4 and g[0]['identical'] == 340 and g[0]['aligned'] == 360, g
+    assert len(out['groups']) == 3, [(x['a_file'], x['a_sheet'], x['b_sheet']) for x in out['groups']]
+    sa, sb = os.path.getsize(fa), os.path.getsize(fb)
+    big, cut = (fb, (sa + sb) / 2 / 2 ** 20) if sb > sa else (fa, (sa + sb) / 2 / 2 ** 20)
+    so = os.path.join(d, 'small.json')
+    dr.main([fa, fb, '--max-mb', str(cut), '--out', so])               # the larger file is skipped, not read
+    sm = json.load(open(so))
+    assert [x['file'] for x in sm['skipped']] == [os.path.basename(big)] and sm['columns'] > 0, sm['skipped']
+    assert not any(os.path.basename(big) in (x['a_file'], x['b_file']) for x in sm['groups'])
     ab = [h for h in hits if h['a']['file'] == 'table_a.csv' and h['b']['sheet'] == 'ED' and h['offset'] == 0]
     assert len(ab) == 4, [(h['a'], h['b']) for h in hits]
     assert all(h['a']['col'] == h['b']['col'] for h in ab), 'each column matches its own copy'
