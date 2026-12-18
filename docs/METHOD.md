@@ -45,6 +45,15 @@ Values live in `scripts/thresholds.py`; `tests/test_triage.py` has one synthetic
 | similar | correlation < 0.95 or weakest channel < 0.90 |
 | **tier 1** | the rest, or ≥ 50 points after a rotation, mirror or rescale |
 
+The fit used for these measures is first one scale (rotation, scale, shift). `triage.py` then refits the same matches with
+separate x and y stretch and uses that refit when it keeps at least 1.2 times as many consistent points and the axes stay
+square (skew < 0.1, x/y ratio within 1.5). The factor 1.2 is provisional: it was chosen on the same 131 papers it was
+measured on (tier 1 615 -> 638, 24 pairs gained, 1 lost; with 1.0 it was 40 gained, 21 lost, mostly pairs that gained few
+or no points), so it needs checking on fresh papers. Each measured hit records `fit` (partial / affine), `partial_inliers`, `refit_inliers`,
+`stretch_x`, `stretch_y` and `stretch_ratio`. A ratio well away from 1 means one picture was resized unevenly; the refit
+only changes the measures of pairs the scan already reported (issue #24). On a synthetic copy stretched 1.07 × 1.18 the
+matched region goes from 20% to 99% of the panel (`tests/test_affine_refit.py`).
+
 ## Label reading
 Pictures taken out of a PDF carry no text, so cards are drawn on the rendered page. A model reads printed labels and answers
 icon_or_diagram / same_label / different_label / cannot_tell. It does not re-judge the image match.
