@@ -1,3 +1,4 @@
-opencv-python-headless
-numpy
-Pillow
+# Pinned to the versions the tests pass with (Python 3.12 to 3.14). Newer versions usually work too.
+opencv-python-headless==5.1.0.95
+numpy==2.5.5
+Pillow==13.0.0
