@@ -231,12 +231,13 @@ def main(argv=None):
         try:
             tables = read_table(f, o.max_cells or None)
         except TooBig:
-            skipped.append(dict(file=name, mb=round(os.path.getsize(f) / 2 ** 20, 3)))
+            skipped.append(dict(file=name, cells=f'>{o.max_cells}', mb=round(os.path.getsize(f) / 2 ** 20, 3)))
             print(f'skipped {name}: more than --max-cells {o.max_cells:,} filled cells')
             continue
         cells = sum(1 for rows in tables.values() for r in rows for x in r if x.strip())
         files.append(dict(file=name, cells=cells, mb=round(os.path.getsize(f) / 2 ** 20, 3)))
         ss += series(tables, name)
+    files += skipped                                    # every file listed; a skipped one has cells '>limit'
     hits = find(ss, o.min_info, o.min_share)
     groups = group(hits)
     for x in groups:
