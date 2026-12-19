@@ -1,5 +1,5 @@
 """Find runs of identical or nearly identical numbers in a paper's data tables (Source Data, supplementary CSV/XLSX).
-usage: datarepeats.py <file> [<file> ...] [--out hits.json] [--min-info 8] [--min-share 0.8] [--max-mb 5]
+usage: datarepeats.py <file> [<file> ...] [--out hits.json] [--min-info 8] [--min-share 0.8] [--max-cells 1000000]
 
 What it looks for: two columns (in one sheet, two sheets or two files) whose values line up, at some row offset, and are
 mostly the same. It reports how many aligned values are identical, how many of those are informative, the longest
@@ -10,7 +10,9 @@ Informative values only count as evidence: a value is informative when it is not
 concentrations repeat in every table by design and are left out this way. Whole numbers never count, so columns of
 counts (cells, colonies) cannot match. A column that looks like an axis is left out as well, even when its values
 have many digits: when most of its values are round numbers after 10**x, e**x or 2**x (a log dose axis such as
--2.30103, -1.69897, ...), or when most steps between neighbouring values are the same.
+-2.30103, -1.69897, ...), with at least 3 different round numbers and fewer than 20% of them equal to 1 (so p-values,
+which are near 0 and give 10**p close to 1, a column of tiny measured values, or a constant column, stay in), or when
+most steps between neighbouring values are the same. Only columns with at least 3 informative values are tested.
 
 A hit is a pair of columns with at least --min-info informative identical values, making up at least --min-share of
 the informative values the two columns share at that offset. A hit says only that the numbers match. The same
@@ -18,8 +20,10 @@ measurement shown in two figures, or a control column reused on purpose, gives a
 Methods before drawing anything from it.
 
 Column pairs between the same two sheets are reported together as one group (a sheet that repeats every figure's own
-sheet gives one line, not one per column). Files larger than --max-mb are skipped with a message: very large tables
-(omics) are slow to compare and their columns often coincide by construction.
+sheet gives one line, not one per column). A file with more than --max-cells filled cells is skipped with a message:
+very large tables (omics) are slow to compare and their columns often coincide by construction. The limit counts
+cells, not megabytes, because Source Data workbooks are often large only for the pictures embedded in them; reading
+stops as soon as a file passes the limit, so a skipped file costs little time.
 
 Reads .csv, .tsv and .xlsx with the standard library only (no formula evaluation: cached values are used)."""
 import sys, os, re, csv, json, math, argparse, zipfile, itertools
@@ -40,9 +44,13 @@ def col_index(ref):
     for ch in re.match(r'[A-Z]+', ref).group(): n = n * 26 + ord(ch) - 64
     return n - 1
 
-def read_xlsx(path):
-    """{sheet name: list of rows (lists of cell text)}"""
+class TooBig(Exception):
+    pass
+
+def read_xlsx(path, max_cells=None):
+    """{sheet name: list of rows (lists of cell text)}. Raises TooBig once more than max_cells cells are filled."""
     z = zipfile.ZipFile(path)
+    filled = 0
     shared = []
     if 'xl/sharedStrings.xml' in z.namelist():
         for si in ET.fromstring(z.read('xl/sharedStrings.xml')).findall('m:si', NS):
@@ -55,7 +63,10 @@ def read_xlsx(path):
         t = target[sh.get('{%s}id' % NS['r'])].lstrip('/')
         t = t if t.startswith('xl/') else 'xl/' + t
         rows = {}
-        for c in ET.fromstring(z.read(t)).iter('{%s}c' % NS['m']):
+        for _, c in ET.iterparse(z.open(t)):              # streamed, so a huge sheet is never held whole
+            if c.tag == '{%s}row' % NS['m']:
+                c.clear(); continue
+            if c.tag != '{%s}c' % NS['m']: continue
             ref, typ = c.get('r'), c.get('t')
             v = c.find('m:v', NS)
             if typ == 'inlineStr':
@@ -68,16 +79,22 @@ def read_xlsx(path):
                 text = v.text or ''
             r = int(re.search(r'\d+', ref).group()) - 1
             rows.setdefault(r, {})[col_index(ref)] = text
+            filled += 1
+            if max_cells and filled > max_cells: raise TooBig(filled)
         n = max(rows) + 1 if rows else 0
         w = max((max(r) for r in rows.values()), default=-1) + 1
         out[sh.get('name')] = [[rows.get(i, {}).get(j, '') for j in range(w)] for i in range(n)]
     return out
 
-def read_table(path):
+def read_table(path, max_cells=None):
     ext = os.path.splitext(path)[1].lower()
-    if ext == '.xlsx': return read_xlsx(path)
+    if ext == '.xlsx': return read_xlsx(path, max_cells)
+    rows, filled = [], 0
     with open(path, newline='', encoding='utf-8-sig', errors='replace') as f:
-        return {'': list(csv.reader(f, delimiter='\t' if ext == '.tsv' else ','))}
+        for r in csv.reader(f, delimiter='\t' if ext == '.tsv' else ','):
+            rows.append(r); filled += sum(1 for x in r if x.strip())
+            if max_cells and filled > max_cells: raise TooBig(filled)
+    return {'': rows}
 
 def number(text):
     t = text.strip().replace('−', '-')
@@ -96,11 +113,13 @@ def roundish(x):
     return abs(x - r) <= 2e-4 * abs(x)
 
 def axis_like(vals):
-    """Most values are round after 10**x, e**x or 2**x, or most steps between neighbours are equal."""
+    """Most values are round after 10**x, e**x or 2**x, with at least 3 different round values and fewer than 20% of
+    them equal to 1; or most steps between neighbours are equal."""
     if len(vals) < 3: return False
     need = 0.8 * len(vals)
     for f in (lambda v: 10 ** v, math.exp, lambda v: 2 ** v):
-        if sum(1 for v in vals if -300 < v < 300 and roundish(f(v))) >= need: return True
+        rounds = [float(f'{f(v):.2g}') for v in vals if -300 < v < 300 and roundish(f(v))]
+        if len(rounds) >= need and len(set(rounds)) >= 3 and rounds.count(1.0) < 0.2 * len(vals): return True
     steps = [float(f'{b - a:.6g}') for a, b in zip(vals, vals[1:])]
     if len(steps) >= 3:
         common = max(set(steps), key=steps.count)
@@ -118,7 +137,8 @@ def series(tables, name):
                 if len(run) >= 3:
                     vals = [v for v, _ in run]
                     out.append(dict(file=name, sheet=sheet, col=col_letter(j), row=start + 1, label=label,
-                                    vals=vals, texts=[t for _, t in run], axis=axis_like(vals)))
+                                    vals=vals, texts=[t for _, t in run],
+                                    axis=sum(informative(v, t) for v, t in run) >= 3 and axis_like(vals)))
             for i, r in enumerate(rows):
                 t = r[j] if j < len(r) else ''
                 x = number(t) if t.strip() else None
@@ -203,16 +223,20 @@ def group(hits):
 def main(argv=None):
     ap = argparse.ArgumentParser(); ap.add_argument('files', nargs='+'); ap.add_argument('--out')
     ap.add_argument('--min-info', type=int, default=8); ap.add_argument('--min-share', type=float, default=0.8)
-    ap.add_argument('--max-mb', type=float, default=5.0)
+    ap.add_argument('--max-cells', type=int, default=1_000_000, help='skip a file with more filled cells (0: no limit)')
     o = ap.parse_args(argv)
-    ss, skipped = [], []
+    ss, skipped, files = [], [], []
     for f in o.files:
-        mb = os.path.getsize(f) / 2 ** 20
-        if mb > o.max_mb:
-            skipped.append(dict(file=os.path.basename(f), mb=round(mb, 3)))
-            print(f'skipped {os.path.basename(f)}: {mb:.3g} MB is over --max-mb {o.max_mb:g}')
+        name = os.path.basename(f)
+        try:
+            tables = read_table(f, o.max_cells or None)
+        except TooBig:
+            skipped.append(dict(file=name, mb=round(os.path.getsize(f) / 2 ** 20, 3)))
+            print(f'skipped {name}: more than --max-cells {o.max_cells:,} filled cells')
             continue
-        ss += series(read_table(f), os.path.basename(f))
+        cells = sum(1 for rows in tables.values() for r in rows for x in r if x.strip())
+        files.append(dict(file=name, cells=cells, mb=round(os.path.getsize(f) / 2 ** 20, 3)))
+        ss += series(tables, name)
     hits = find(ss, o.min_info, o.min_share)
     groups = group(hits)
     for x in groups:
@@ -224,7 +248,7 @@ def main(argv=None):
     axes = sum(1 for S in ss if S['axis'])
     print(f'{len(ss)} columns read ({axes} left out as axes), {len(hits)} column pairs in {len(groups)} sheet pairs'
           + (f', {len(skipped)} file(s) skipped for size' if skipped else ''))
-    if o.out: json.dump(dict(columns=len(ss), axes=axes, skipped=skipped, groups=groups), open(o.out, 'w'), indent=1)
+    if o.out: json.dump(dict(columns=len(ss), axes=axes, files=files, skipped=skipped, groups=groups), open(o.out, 'w'), indent=1)
     return hits
 
 if __name__ == '__main__': main()

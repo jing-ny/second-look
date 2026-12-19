@@ -1,5 +1,6 @@
 """datarepeats.py finds a column of measurements repeated in another table with a few values changed, names the kind of
-each change, and stays quiet on independent columns and on axes (voltage steps) that every table repeats.
+each change, and stays quiet on independent columns and on axes (voltage steps, a log dose axis) that every table
+repeats, while still comparing p-values and columns of tiny measured values, which look round after 10**x or 2**x.
 All data are simulated. No network.
 run: python tests/test_datarepeats.py"""
 import os, sys, csv, json, math, random, tempfile, zipfile
@@ -62,9 +63,16 @@ def main():
     for i in range(20): ctrl[3 + i][5] = cols[0][10 + i]
     logs = [f'{math.log10(c):.5f}' for c in (0.005, 0.02, 0.05, 0.2, 0.5, 2, 5, 20, 50, 200)]
     for i, v in enumerate(logs): ctrl[1 + i][6] = v; ctrl[4 + i][7] = v
+    # Two sheets that repeat a p-value column (near 0, so 10**p is close to 1) and a column of tiny measured values
+    # (0.0001-0.0003, so 2**x is close to 1): real data, to be compared, not left out as axes.
+    pv = [f'{rng.uniform(1, 9):.3f}e-{rng.randint(5, 12):02d}' for _ in range(12)]
+    tiny = [f'{rng.uniform(0.0001, 0.0003):.7f}' for _ in range(12)]
+    stats = [['p', 'tiny']] + [[a, b] for a, b in zip(pv, tiny)]
     d = tempfile.mkdtemp(); fa, fb = os.path.join(d, 'table_a.csv'), os.path.join(d, 'table_b.xlsx')
     with open(fa, 'w', newline='') as f: csv.writer(f).writerows(a_rows)
-    write_xlsx(fb, {'ED': b_rows, 'control': ctrl})
+    write_xlsx(fb, {'ED': b_rows, 'control': ctrl, 'stats': stats, 'stats again': stats})
+    assert dr.axis_like([dr.number(v) for v in logs]) and not dr.axis_like([0.678] * 10), 'log axis yes, constant no'
+    assert not dr.axis_like([dr.number(v) for v in pv]) and not dr.axis_like([dr.number(v) for v in tiny])
 
     t = dr.read_table(fb)
     assert t['ED'][0][1] == 'cell 1' and t['control'][0][5] == 'shifted', 'shared and inline strings read'
@@ -88,14 +96,17 @@ def main():
     assert out['axes'] >= 2 and not out['skipped'], (out['axes'], out['skipped'])
     g = [x for x in out['groups'] if x['a_file'] == 'table_a.csv' and x['b_sheet'] == 'ED']
     assert len(g) == 1 and len(g[0]['pairs']) == 4 and g[0]['identical'] == 340 and g[0]['aligned'] == 360, g
-    assert len(out['groups']) == 3, [(x['a_file'], x['a_sheet'], x['b_sheet']) for x in out['groups']]
-    sa, sb = os.path.getsize(fa), os.path.getsize(fb)
-    big, cut = (fb, (sa + sb) / 2 / 2 ** 20) if sb > sa else (fa, (sa + sb) / 2 / 2 ** 20)
+    st = [x for x in out['groups'] if (x['a_sheet'], x['b_sheet']) == ('stats', 'stats again')]
+    assert len(st) == 1 and len(st[0]['pairs']) == 2 and st[0]['identical'] == 24, st
+    assert len(out['groups']) == 4, [(x['a_file'], x['a_sheet'], x['b_sheet']) for x in out['groups']]
+    cells = {x['file']: x['cells'] for x in out['files']}
+    big = max(cells, key=cells.get); cut = sum(cells.values()) // 2
+    assert min(cells.values()) <= cut < cells[big], cells
     so = os.path.join(d, 'small.json')
-    dr.main([fa, fb, '--max-mb', str(cut), '--out', so])               # the larger file is skipped, not read
+    dr.main([fa, fb, '--max-cells', str(cut), '--out', so])            # the file with more cells is skipped
     sm = json.load(open(so))
-    assert [x['file'] for x in sm['skipped']] == [os.path.basename(big)] and sm['columns'] > 0, sm['skipped']
-    assert not any(os.path.basename(big) in (x['a_file'], x['b_file']) for x in sm['groups'])
+    assert [x['file'] for x in sm['skipped']] == [big] and sm['columns'] > 0, sm['skipped']
+    assert not any(big in (x['a_file'], x['b_file']) for x in sm['groups'])
     ab = [h for h in hits if h['a']['file'] == 'table_a.csv' and h['b']['sheet'] == 'ED' and h['offset'] == 0]
     assert len(ab) == 4, [(h['a'], h['b']) for h in hits]
     assert all(h['a']['col'] == h['b']['col'] for h in ab), 'each column matches its own copy'
@@ -110,7 +121,7 @@ def main():
     assert len(shifted) == 2 and all(h['offset'] == 10 and h['aligned'] == 20 for h in shifted), shifted
     assert sorted(h['a']['file'] + h['a']['sheet'] for h in shifted) == ['table_a.csv', 'table_b.xlsxED']
     assert [h['identical'] for h in shifted if h['a']['file'] == 'table_a.csv'] == [20]
-    others = [h for h in hits if h not in ab and h not in shifted]
+    others = [h for h in hits if h not in ab and h not in shifted and h['a']['sheet'] != 'stats']
     assert not others, [(h['a'], h['b'], h['identical']) for h in others]   # no voltage axis, no independent columns
     print('ok:', len(hits), 'pairs; 340 of 360 identical across 4 columns, changes', kinds, '; controls quiet')
 

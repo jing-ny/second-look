@@ -56,11 +56,15 @@ mostly identical: how many aligned values match, the longest identical stretch, 
 sorted into a sign change, a whole number in place of a decimal, a one-character change, or other.
 Only informative values count as evidence: not whole numbers, and at least 3 significant digits. Axes (voltage steps,
 time points, concentrations) repeat in every table and are left out that way; so is a column whose values are mostly
-round after 10**x, e**x or 2**x (a log dose axis) or mostly evenly spaced. Whole numbers never count, so columns of
+round after 10**x, e**x or 2**x (a log dose axis) or mostly evenly spaced. The log rule needs at least 3 different
+round values, fewer than 20% of them equal to 1, so p-values, columns of tiny measured values (0.0002) and constant
+columns stay in. Whole numbers never count, so columns of
 counts (cells, colonies) cannot match. A pair needs at least 8 matching informative values, making up at least 80% of
 the informative values at that offset (`--min-info`, `--min-share`). Pairs between the same two sheets are reported as
-one group. Files over 5 MB (`--max-mb`) are skipped with a message: large omics tables are slow and their columns often
-coincide by construction (coverage columns, a filtered copy of a column).
+one group. A file with more than 1,000,000 filled cells (`--max-cells`) is skipped with a message: large omics tables
+are slow and their columns often coincide by construction (coverage columns, a filtered copy of a column). The limit
+counts cells, not megabytes, because Source Data workbooks are often large only for their embedded pictures (a 5 MB
+limit skipped a 14 MB workbook that held 4 of the 10 pairs below). Each file's cell count is saved in the output.
 A hit means only that the numbers match. The same measurement plotted in a main and an extended figure, or a shared
 control, matches too; the legends and Methods decide. On the supplementary tables of 14 open-access papers (first
 version, before the axis rule and grouping) 172 column pairs came up in 9 papers: 136 were a sheet that combines all
