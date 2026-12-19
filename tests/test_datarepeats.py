@@ -105,6 +105,7 @@ def main():
     so = os.path.join(d, 'small.json')
     dr.main([fa, fb, '--max-cells', str(cut), '--out', so])            # the file with more cells is skipped
     sm = json.load(open(so))
+    assert {x['file']: x['cells'] for x in sm['files']}[big] == f'>{cut}', sm['files']    # skipped, still listed
     assert [x['file'] for x in sm['skipped']] == [big] and sm['columns'] > 0, sm['skipped']
     assert not any(big in (x['a_file'], x['b_file']) for x in sm['groups'])
     ab = [h for h in hits if h['a']['file'] == 'table_a.csv' and h['b']['sheet'] == 'ED' and h['offset'] == 0]
