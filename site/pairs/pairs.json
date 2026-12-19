@@ -1,0 +1,59 @@
+{
+ "note": "Pairs for the check-a-pair form. Only pairs listed here may be asked about. source is synthetic (drawn by make_pairs.py) or public-notice (from a paper whose published correction or retraction notice names the repeat; then notice_doi is required).",
+ "pairs": [
+  {
+   "id": "P01",
+   "source": "synthetic",
+   "kind": "microscopy",
+   "image": "img/P01.jpg"
+  },
+  {
+   "id": "P02",
+   "source": "synthetic",
+   "kind": "microscopy",
+   "image": "img/P02.jpg"
+  },
+  {
+   "id": "P03",
+   "source": "synthetic",
+   "kind": "microscopy",
+   "image": "img/P03.jpg"
+  },
+  {
+   "id": "P04",
+   "source": "synthetic",
+   "kind": "blot",
+   "image": "img/P04.jpg"
+  },
+  {
+   "id": "P05",
+   "source": "synthetic",
+   "kind": "blot",
+   "image": "img/P05.jpg"
+  },
+  {
+   "id": "P06",
+   "source": "synthetic",
+   "kind": "microscopy",
+   "image": "img/P06.jpg"
+  },
+  {
+   "id": "P07",
+   "source": "synthetic",
+   "kind": "blot",
+   "image": "img/P07.jpg"
+  },
+  {
+   "id": "P08",
+   "source": "synthetic",
+   "kind": "microscopy",
+   "image": "img/P08.jpg"
+  },
+  {
+   "id": "P09",
+   "source": "synthetic",
+   "kind": "microscopy",
+   "image": "img/P09.jpg"
+  }
+ ]
+}
