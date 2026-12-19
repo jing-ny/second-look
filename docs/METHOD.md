@@ -58,6 +58,29 @@ matched region goes from 20% to 99% of the panel (`tests/test_affine_refit.py`).
 Pictures taken out of a PDF carry no text, so cards are drawn on the rendered page. A model reads printed labels and answers
 icon_or_diagram / same_label / different_label / cannot_tell. It does not re-judge the image match.
 
+## Data tables (`datarepeats.py`)
+Some journals publish the numbers behind each figure (Source Data, supplementary CSV or XLSX). `datarepeats.py` reads
+every numeric column in those files and reports pairs of columns whose values line up, at some row offset, and are
+mostly identical: how many aligned values match, the longest identical stretch, and each position where they differ,
+sorted into a sign change, a whole number in place of a decimal, a one-character change, or other.
+Only informative values count as evidence: not whole numbers, and at least 3 significant digits. Axes (voltage steps,
+time points, concentrations) repeat in every table and are left out that way; so is a column whose values are mostly
+round after 10**x, e**x or 2**x (a log dose axis) or mostly evenly spaced. The log rule needs at least 3 different
+round values, fewer than 20% of them equal to 1, so p-values, columns of tiny measured values (0.0002) and constant
+columns stay in. Whole numbers never count, so columns of
+counts (cells, colonies) cannot match. A pair needs at least 8 matching informative values, making up at least 80% of
+the informative values at that offset (`--min-info`, `--min-share`). Pairs between the same two sheets are reported as
+one group. A file with more than 1,000,000 filled cells (`--max-cells`) is skipped with a message: large omics tables
+are slow and their columns often coincide by construction (coverage columns, a filtered copy of a column). The limit
+counts cells, not megabytes, because Source Data workbooks are often large only for their embedded pictures (a 5 MB
+limit skipped a 14 MB workbook that held 4 of the 10 pairs below). Each file's cell count is saved in the output.
+A hit means only that the numbers match. The same measurement plotted in a main and an extended figure, or a shared
+control, matches too; the legends and Methods decide. On the supplementary tables of 14 open-access papers (first
+version, before the axis rule and grouping) 172 column pairs came up in 9 papers: 136 were a sheet that combines all
+figures repeating each figure's sheet, 11 omics columns that coincide by nature, 5 repeated statistics output, 4 the
+same data under labels that agree, 3 a log10 dose axis, 3 unexplained shared rows, and 10 the same numbers where the
+labels say they should differ, left for a person to read.
+
 ## Known limits
 - Touching panels are cut only where a straight border runs the whole height or width of the block, and only when both
   sides are at least 40 px and 12% of the block. Not cut: borders that stop part-way (inset panels, L-shaped layouts);
