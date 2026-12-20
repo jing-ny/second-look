@@ -9,13 +9,20 @@ has its legend there); only a caption that starts in the top NEXT_TOP share of t
 the page's caption is only a short pointer such as "Figure 3. (See legend on next page.)": a caption from the top of the
 next page replaces it, and the pointer is kept when the next page has none. A leading back-pointer such as
 "(See figure on previous page.)", which some journals (BMC) print just before the legend at the top of the next page, is
-dropped before a block or line is tested as a caption."""
+dropped before a block or line is tested as a caption.
+A pointer is replaced only by a caption of the same figure: the figure's identity (main, supplementary, extended data or
+appendix, its number and any panel letter) is read from both, and the next page must hold exactly one caption with that
+identity in its top share. Its text stops where a caption of another figure starts. With no match, more than one, or a
+pointer whose figure number cannot be read, the pointer is kept: a short pointer misleads less than another figure's
+legend."""
 import re, html, subprocess
 NEXT_TOP = 0.4  # share of the next page, from the top, where its caption must start
 STUB_MAX = 120  # a pointer caption is at most this many characters long
 STUB = re.compile(r'(see|legend|caption)\b.{0,40}\b(next|following|facing|overleaf)\b|\boverleaf\b', re.I)
 BACK = re.compile(r'^\(?\s*(see\s+)?(the\s+)?fig(ure)?\.?\s+(on\s+)?(the\s+)?previous\s+page\.?\s*\)?\s*', re.I)
 CAP = re.compile(r'^(supplementary |suppl\.? |extended data |appendix )?(fig(ure)?\.?|fig)\s*s?\d+|^s\d+ fig', re.I)
+FIG_ID = re.compile(r'^(?:(supplementary|suppl\.?|extended data|appendix)\s+)?fig(?:ure)?\.?\s*(s)?\s*(\d+)([a-z](?![a-z]))?'
+                    r'|^s(\d+)([a-z](?![a-z]))?\s+fig', re.I)
 
 def run(cmd):
     """(exit code, stdout, stderr); a missing program counts as a failed call. Tests replace this."""
@@ -41,9 +48,41 @@ def unback(t):
     """Text without a leading "(See figure on previous page.)"; unchanged when there is none."""
     return BACK.sub('', t, count=1)
 
-def caption(pdf, pg, y_frac=None, top=None):
-    """(heading, text, found) for one page. top: only a caption starting in the top share of the page counts."""
+def figure_id(t):
+    """(namespace, number, panel letter) of the caption that starts t, or None. Figure 4 and Fig. 4 are ("main", 4, "");
+    Fig. S4, S4 Fig and Suppl. Fig. 4 are ("supplementary", 4, ""); Extended Data Fig. 4 is ("extended data", 4, "")."""
+    m = FIG_ID.match(unback(t).strip())
+    if not m: return None
+    if m.group(5): return ('supplementary', int(m.group(5)), (m.group(6) or '').lower())
+    pre = (m.group(1) or '').lower().rstrip('.')
+    ns = 'supplementary' if pre in ('supplementary', 'suppl') or m.group(2) else (pre or 'main')
+    return (ns, int(m.group(3)), (m.group(4) or '').lower())
+
+def same_figure(texts, target):
+    """Index of the one text that starts a caption of the target figure, or None when there is none or more than one."""
+    hits = [k for k, t in enumerate(texts) if CAP.match(unback(t)) and figure_id(t) == target]
+    return hits[0] if len(hits) == 1 else None
+
+def until_other(texts, target):
+    """texts from the first up to (not including) the next one that starts a caption of another figure. A line that
+    names a panel of the same figure ("Fig. 4B shows ...") does not end it."""
+    out = [unback(texts[0])]
+    for t in texts[1:]:
+        if CAP.match(unback(t)) and (figure_id(t) or ())[:2] != target[:2]: break
+        out.append(t)
+    return out
+
+def caption(pdf, pg, y_frac=None, top=None, target=None):
+    """(heading, text, found) for one page. top: only a caption starting in the top share of the page counts.
+    target: a figure identity; then only a caption of that figure counts, it must be the only one, and its text stops
+    where a caption of another figure starts."""
     flows, ph = bbox_flows(pdf, pg)
+    if flows and target is not None:
+        cands = [(fl, j) for fl in flows for j, (y, t) in enumerate(fl) if (top is None or y < top * ph)
+                 and CAP.match(unback(t)) and figure_id(t) == target]
+        if len(cands) != 1: return f'page {pg} text (PDF text layer; no single caption of that figure)', '', False
+        fl, j = cands[0]
+        return f'legend, page {pg} (PDF text layer)', ' '.join(until_other([t for _, t in fl[j:]], target)), True
     if flows:
         caps = [(y, ' '.join([unback(t)] + [u for _, u in fl[j + 1:]])) for fl in flows for j, (y, t) in enumerate(fl)
                 if CAP.match(unback(t))]
@@ -55,6 +94,14 @@ def caption(pdf, pg, y_frac=None, top=None):
     code, x, _ = run(['pdftotext', '-layout', '-f', str(pg), '-l', str(pg), pdf, '-'])
     lines = [re.sub(r'\s+', ' ', l).strip() for l in (x or '').splitlines()] if code == 0 else []
     if not any(lines): return f'legend: page {pg} has no text layer', '', False
+    if target is not None:
+        n = len(lines) if top is None else int(-(-top * len(lines) // 1))
+        k = same_figure(lines[:n], target)
+        if k is None: return f'page {pg} text (PDF text layer, plain route; no single caption of that figure)', '', False
+        j = k
+        while j < len(lines) and lines[j]: j += 1
+        return (f'legend, page {pg} (PDF text layer, plain route: caption of the same figure)',
+                ' '.join(until_other(lines[k:j], target)), True)
     for i, l in enumerate(lines):
         if top is not None and i >= top * len(lines): break
         if CAP.match(unback(l)):
@@ -69,7 +116,9 @@ def legend(pdf, pg, y_frac=None):
     h, t, found = caption(pdf, pg, y_frac)
     stub = found and len(t) <= STUB_MAX and bool(STUB.search(t))  # "Figure 3. (See legend on next page.)"
     if (found and not stub) or not t: return h, t        # full caption found, or no text layer: next page not read
-    nh, nt, nfound = caption(pdf, pg + 1, top=NEXT_TOP)
-    if not nfound: return h, t
+    target = figure_id(t) if stub else None
+    if stub and target is None: return h, t             # a pointer whose figure cannot be read: keep it
+    nh, nt, nfound = caption(pdf, pg + 1, top=NEXT_TOP, target=target)
+    if not nfound or (stub and len(nt) <= STUB_MAX and STUB.search(nt)): return h, t
     why = 'page {} points there'.format(pg) if stub else 'none on page {}'.format(pg)
     return nh.replace(f'legend, page {pg + 1}', f'legend, top of next page {pg + 1} ({why})', 1), nt
