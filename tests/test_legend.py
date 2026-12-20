@@ -125,7 +125,19 @@ def stub_caption():
     assert pl.legend('x.pdf', 5)[1] == long_cap.strip() and len(calls) == 2, calls     # a real caption: next page not read
     page_stub({5: ((0, BBOX, ''), None)})                                        # ordinary caption: unchanged
     assert pl.legend('x.pdf', 5)[1] == 'Figure 2. Upper legend' and calls == [('-bbox-layout', 5)], calls
+    # BMC layout: the next page starts with the running header, then "(See figure on previous page.)" and the legend in
+    # one block (bbox route) or one line (plain route). The back-pointer is dropped and the legend taken.
+    bmc = NEXT_TOP_CAP.replace('<word>Figure</word><word>4.</word>', '<word>(See</word><word>figure</word><word>on</word>'
+                               '<word>previous</word><word>page.)</word><word>Fig.</word><word>4</word>')
+    page_stub({5: ((0, STUB_PAGE, ''), None), 6: ((0, bmc, ''), None)})
+    h, t = pl.legend('x.pdf', 5)
+    assert t == 'Fig. 4 Next page legend' and 'page 5 points there' in h, (h, t)
+    page_stub({5: (FAIL, (0, plain, '')), 6: (FAIL, (0, 'Journal header\n\n(Figure on previous page.) Fig. 6 Full legend.\n(A) Blot.\n\n' + 'Body text.\n' * 10, ''))})
+    assert pl.legend('x.pdf', 5)[1] == 'Fig. 6 Full legend. (A) Blot.'
+    assert pl.unback('(See figure on previous page.) Fig. 3 X') == 'Fig. 3 X' and pl.unback('Fig. 3 see previous page') == 'Fig. 3 see previous page'
+    page_stub({5: ((0, FIG_ONLY, ''), None), 6: ((0, bmc.replace('Fig.</word><word>4', 'Body</word><word>text'), ''), None)})
+    assert 'no caption found' in pl.legend('x.pdf', 5)[0]                            # back-pointer alone is no caption
     print('ok: a pointer caption ("see legend on next page", "overleaf") takes the caption from the top of the next page,'
-          ' and is kept when there is none')
+          ' and is kept when there is none; a leading "(See figure on previous page.)" on the next page is dropped')
 
 if __name__ == '__main__': main(); next_page(); stub_caption()

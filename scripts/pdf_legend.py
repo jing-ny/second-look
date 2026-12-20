@@ -7,11 +7,14 @@ The heading says which route was used. "no text layer" is reported only when the
 When neither route finds a caption on the page, the top of the next page is tried (a figure that fills its page often
 has its legend there); only a caption that starts in the top NEXT_TOP share of that page is taken. The same is done when
 the page's caption is only a short pointer such as "Figure 3. (See legend on next page.)": a caption from the top of the
-next page replaces it, and the pointer is kept when the next page has none."""
+next page replaces it, and the pointer is kept when the next page has none. A leading back-pointer such as
+"(See figure on previous page.)", which some journals (BMC) print just before the legend at the top of the next page, is
+dropped before a block or line is tested as a caption."""
 import re, html, subprocess
 NEXT_TOP = 0.4  # share of the next page, from the top, where its caption must start
 STUB_MAX = 120  # a pointer caption is at most this many characters long
 STUB = re.compile(r'(see|legend|caption)\b.{0,40}\b(next|following|facing|overleaf)\b|\boverleaf\b', re.I)
+BACK = re.compile(r'^\(?\s*(see\s+)?(the\s+)?fig(ure)?\.?\s+(on\s+)?(the\s+)?previous\s+page\.?\s*\)?\s*', re.I)
 CAP = re.compile(r'^(supplementary |suppl\.? |extended data |appendix )?(fig(ure)?\.?|fig)\s*s?\d+|^s\d+ fig', re.I)
 
 def run(cmd):
@@ -34,11 +37,16 @@ def bbox_flows(pdf, pg):
         flows.append([b for b in bl if b[1]])
     return (flows, float(ph.group(1))) if any(flows) else (None, None)
 
+def unback(t):
+    """Text without a leading "(See figure on previous page.)"; unchanged when there is none."""
+    return BACK.sub('', t, count=1)
+
 def caption(pdf, pg, y_frac=None, top=None):
     """(heading, text, found) for one page. top: only a caption starting in the top share of the page counts."""
     flows, ph = bbox_flows(pdf, pg)
     if flows:
-        caps = [(y, ' '.join(t for _, t in fl[j:])) for fl in flows for j, (y, t) in enumerate(fl) if CAP.match(t)]
+        caps = [(y, ' '.join([unback(t)] + [u for _, u in fl[j + 1:]])) for fl in flows for j, (y, t) in enumerate(fl)
+                if CAP.match(unback(t))]
         if top is not None: caps = sorted(c for c in caps if c[0] < top * ph)
         if not caps: return f'page {pg} text (PDF text layer; no caption found)', ' '.join(t for fl in flows for _, t in fl), False
         if y_frac is not None and top is None:
@@ -49,10 +57,11 @@ def caption(pdf, pg, y_frac=None, top=None):
     if not any(lines): return f'legend: page {pg} has no text layer', '', False
     for i, l in enumerate(lines):
         if top is not None and i >= top * len(lines): break
-        if CAP.match(l):
+        if CAP.match(unback(l)):
             j = i
             while j < len(lines) and lines[j]: j += 1
-            return f'legend, page {pg} (PDF text layer, plain route: first caption on the page)', ' '.join(lines[i:j]), True
+            return (f'legend, page {pg} (PDF text layer, plain route: first caption on the page)',
+                    ' '.join([unback(l)] + lines[i + 1:j]), True)
     return f'page {pg} text (PDF text layer, plain route; no caption found)', ' '.join(l for l in lines if l), False
 
 def legend(pdf, pg, y_frac=None):
