@@ -96,7 +96,7 @@ labels say they should differ, left for a person to read.
   37 points between a whole block and a panel became 282 points between the one sub-panel and that panel. No gel or blot
   was seen cut through its lanes, but gels with ladders were barely covered by that check.
 - Gel and blot bands at published resolution: no discriminating power in our tests.
-- Papers with many supplementary pages are slow; the first runs skipped papers with more than 45 images.
+- Papers with many supplementary pages are slow. `run_paper.sh` still skips papers with more than 45 images (E7), although two such papers (364 and 197 panels) took under a minute each with the default first stage.
 - Labels that exist only in the legend end up as "cannot tell" with the default cards; `context_card.py --layout page+crop+legend` types the legend
   from the PDF text layer onto the card (whether that helps is E4; score runs with `score_labels.py`).
   Poppler versions tried for the legend: 26.04 (macOS), where `pdftotext -bbox-layout` aborts on some PDFs and the card

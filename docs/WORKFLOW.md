@@ -10,6 +10,7 @@ Each step names who acts. "Model" means a language model reading images; "human"
 | 4 | `context_card.py`: page-level cards for each tier-1 pair | scripts | cards |
 | 5 | `skills/read-labels.md`: read printed labels only, one of four answers | model (a fresh instance that has not seen your notes) | one line per card |
 | 6 | For "different label" and "cannot tell": `overlay.py` for numbers and a difference picture | scripts | measurements |
+| 6b | If the paper publishes Source Data or supplementary tables: `datarepeats.py` for columns of numbers that repeat | scripts | sheet pairs with counts |
 | 7 | Read legends and Methods for an ordinary explanation (shared control, same animal over time, inset) | model drafts, human reads | note per pair |
 | 8 | Look up corrections and notices for the paper (Crossref `updated-by`, the journal page) | model or human | already-corrected / not |
 | 9 | Open the journal's own full-size figures and check each remaining pair by eye | **human** | keep / drop |
@@ -27,6 +28,7 @@ legends give an ordinary explanation, drop the pair and write down why.
 | Fetch, cut, compare, sort | ✔ | | |
 | Read printed labels on context cards | | ✔ | spot-checks |
 | Measure the short list (overlay, numbers) | ✔ | | |
+| Compare data tables (Source Data) | ✔ | | |
 | Read the public record (corrections, notices) | | ✔ | ✔ |
 | Check on the journal's own full-size figure | | | ✔ |
 | Decide whether anything needs raising, and do it | | | ✔ only |

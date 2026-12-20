@@ -12,7 +12,7 @@
   means, and owns anything they say or do. Nothing here writes or sends anything to anyone.
 - **Use it** on your own manuscript before submission, on a paper you are reviewing or reading, in teaching, or for aggregate studies.
 - **Improve it** by running an open experiment or telling us what was noise and what was missed. No wet lab needed.
-- **Status: early.** Thresholds are provisional and the tests so far are small.
+- **Status: early.** Thresholds are provisional and the tests so far are small; [docs/STATUS.md](docs/STATUS.md) lists each part and what has been measured.
 
 ## Quick start
 
@@ -59,6 +59,16 @@ someone reads only the printed labels and says whether the two panels are presen
 
 You can also read the labels yourself; the step needs no model.
 
+**Data tables.** When a paper publishes the numbers behind its figures (Source Data, supplementary CSV or XLSX), one more
+script compares every numeric column with every other and reports runs of identical values:
+
+```sh
+.venv/bin/python scripts/datarepeats.py SourceData_Fig1.xlsx SourceData_Fig2.xlsx --out work/tables.json
+```
+
+It prints one line per pair of sheets that share a run of numbers. Most such lines are the same data shown twice on
+purpose; [docs/METHOD.md](docs/METHOD.md#data-tables-datarepeatspy) says what counts and what does not.
+
 **Windows.** The scripts are POSIX shell plus Python. Use WSL (Ubuntu) and follow the Linux lines above.
 
 ## Read more
@@ -72,6 +82,7 @@ You can also read the labels yourself; the step needs no model.
 | How matching and sorting work, and the known limits | [docs/METHOD.md](docs/METHOD.md) |
 | What we have learned so far, in numbers | [docs/LESSONS.md](docs/LESSONS.md) |
 | How far along it is | [docs/STATUS.md](docs/STATUS.md) |
+| Help without writing code: look at a pair and say what you see | [docs/HELP.md](docs/HELP.md) |
 | Open experiments you can pick up | [EXPERIMENTS.md](EXPERIMENTS.md) |
 | How to contribute | [CONTRIBUTING.md](CONTRIBUTING.md) |
 
