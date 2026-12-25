@@ -1,0 +1,95 @@
+"""Checks for the public site in site/. No network, no real papers.
+1. Nothing loads from another server: every picture, font, stylesheet and script a page uses is a file in site/ that exists.
+2. The scripts send nothing and store nothing, and none comes from a file.
+3. Each font the stylesheet names is there, with its licence text.
+4. The four pages link to each other, and their tags are closed in order.
+5. The example is real: scanning site/img/example-figure.jpg again gives one pair, panels B and F, and the numbers the pages
+   quote are the ones in site/img/example.json, which site/make_figures.py wrote from that scan.
+run: python tests/test_site.py"""
+import json, os, re, subprocess, sys, tempfile
+from html.parser import HTMLParser
+ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'); SITE = os.path.join(ROOT, 'site')
+PAGES = ('index.html', 'authors.html', 'readers.html', 'practice.html')
+BAD = ('fetch(', 'XMLHttpRequest', 'localStorage', 'sessionStorage', 'indexedDB', 'document.cookie', 'sendBeacon', 'WebSocket',
+       'EventSource', 'import(', 'new Image', '.src = "http', ".src = 'http")
+VOID = {'area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta', 'source', 'track', 'wbr'}
+read = lambda *p: open(os.path.join(SITE, *p), encoding='utf-8').read()
+
+
+class Page(HTMLParser):
+    """Collects what a page loads, and checks that tags close in the order they opened."""
+    def __init__(self):
+        super().__init__(); self.loads, self.links, self.open, self.errors = [], [], [], []
+
+    def handle_starttag(self, tag, attrs):
+        a = dict(attrs)
+        if tag in ('img', 'script', 'source', 'video', 'audio', 'iframe', 'embed') and a.get('src'): self.loads.append(a['src'])
+        if tag == 'link' and a.get('href'): self.loads.append(a['href'])
+        if tag == 'a' and a.get('href'): self.links.append(a['href'])
+        if a.get('srcset'): self.loads += [s.split()[0] for s in a['srcset'].split(',')]
+        if tag in ('iframe', 'object', 'embed', 'form'): self.errors.append(f'<{tag}> is not used on this site')
+        if tag not in VOID: self.open.append(tag)
+
+    def handle_startendtag(self, tag, attrs):            # <use .../> and the like
+        self.handle_starttag(tag, attrs)
+        if tag not in VOID: self.open.pop()
+
+    def handle_endtag(self, tag):
+        if tag in VOID: return
+        if not self.open or self.open[-1] != tag: self.errors.append(f'</{tag}> closes <{self.open[-1] if self.open else "nothing"}>')
+        else: self.open.pop()
+
+
+def local(url, page):
+    assert not re.match(r'[a-z][a-z0-9+.-]*:|//', url, re.I), f'{page} loads {url} from elsewhere'
+    assert os.path.exists(os.path.join(SITE, url.split('#')[0].split('?')[0])), f'{page} names {url}, which is not in site/'
+
+
+def main():
+    css = read('style.css')
+    for u in re.findall(r'url\(\s*["\']?([^"\')]+)', css): local(u, 'style.css')
+    assert '@import' not in css
+    bare = re.sub(r'/\*.*?\*/', '', css, flags=re.S); assert bare.count('{') == bare.count('}'), 'style.css: braces do not match'
+    fonts = set(re.findall(r'url\(fonts/([A-Za-z0-9]+?)(?:-\d+)?\.woff2\)', css))
+    assert fonts, 'style.css names no font file'
+    for f in fonts: assert os.path.exists(os.path.join(SITE, 'fonts', f'OFL-{f}.txt')), f'no licence text for {f}'
+
+    for name in PAGES:
+        html = read(name); p = Page(); p.feed(html)
+        assert not p.errors and not p.open, f'{name}: {p.errors or p.open}'
+        for u in p.loads: local(u, name)
+        for u in re.findall(r'url\(\s*["\']?([^"\')]+)', html):
+            if not u.startswith('#'): local(u, name)
+        assert not re.search(r'<script[^>]+src=', html), f'{name}: scripts are written in the page, not loaded'
+        code = ''.join(re.findall(r'<script>(.*?)</script>', html, re.S))
+        for bad in BAD: assert bad not in code, f'{name}: {bad}'
+        assert not re.search(r'\son[a-z]+\s*=', re.sub(r'<script.*?</script>', '', html, flags=re.S)), f'{name}: inline event handler'
+        for other in PAGES: assert other in p.links, f'{name} does not link {other}'
+        assert '<meta name="viewport"' in html and '<title>second-look' in html and 'lang="en"' in html, name
+
+    n = json.loads(read('img', 'example.json')); index = read('index.html'); report = read('example-report.html')
+    quoted = (f"{n['matched_points']} matched points", f"about {n['matched_area_percent']}% of the smaller panel",
+              f"correlation there {n['correlation']:.2f}")
+    for s in quoted: assert s in index and s in report, f'pages and example-report.html disagree on: {s}'
+    assert index.count(f"{n['matched_points']} matched points") == 2, 'the figure at the top and the report preview quote the same count'
+    assert n['shared_percent'] == 45 and n['shift_percent'] == 55 and 'width: 45%' in css and 'translateX(22.5%)' in css, \
+        'style.css lays B onto F for panels that share 45%: change both together'
+    assert '<script' not in report and '://' not in re.sub(r'data:[^"]+', '', report), 'the example report loads nothing'
+
+    try: import cv2  # noqa: F401
+    except ImportError: print('skipped the rescan: OpenCV is not installed'); return
+    with tempfile.TemporaryDirectory() as d:
+        out = os.path.join(d, 'out')
+        r = subprocess.run(['sh', os.path.join(ROOT, 'scripts', 'run_local.sh'), os.path.join(SITE, 'img', 'example-figure.jpg'), out],
+                           capture_output=True, text=True, env={**os.environ, 'PYTHON': sys.executable})
+        assert r.returncode == 0 and '1 pair to look at' in r.stdout, r.stdout + r.stderr
+        j = json.load(open(os.path.join(out, 'report.json'))); q = j['pairs'][0]
+    assert j['pairs_total'] == 1 and abs(q['scale'] - 1) < .02 and abs(q['angle']) < 1 and not q['flip'], q
+    assert q['inliers'] > .5 * n['matched_points'] and q['zncc'] > .95, q            # other OpenCV builds find other points
+    xs = sorted((q['box_a'][0], q['box_b'][0])); ys = sorted((q['box_a'][1], q['box_b'][1]))
+    assert xs[1] - xs[0] > 300 and ys[1] - ys[0] > 300, 'the pair is not B (top row, middle) and F (bottom row, right)'
+    print(f"ok: {len(PAGES)} pages load nothing from elsewhere; scripts send and store nothing; "
+          f"the example figure gives 1 pair ({q['inliers']} matched points here, {n['matched_points']} quoted)")
+
+
+if __name__ == '__main__': main()

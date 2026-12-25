@@ -66,7 +66,7 @@ def main():
          '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; img-src data:; style-src \'unsafe-inline\'">',
          f'<title>second-look: {E(I["input"])}</title><style>{CSS}</style></head><body><main>',
          f'<h1>{total} {"pair" if total == 1 else "pairs"} to look at in {E(I["input"])}</h1>',
-         f'<p class="m">{len(S)} pictures or pages scanned on this computer, {datetime.date.today()}. {rest} other matches (label text, charts, one panel cut twice and the like) were sorted away. Version {E((m["commit"] or "unknown")[:10])}.</p>',
+         f'<p class="m">{len(S)} {'picture or page' if len(S) == 1 else 'pictures or pages'} scanned on this computer, {datetime.date.today()}. {rest} other matches (label text, charts, one panel cut twice and the like) were sorted away. Version {E((m["commit"] or "unknown")[:10])}.</p>',
          '<div class="box"><p><b>A match says two areas look alike. It does not say why.</b> Most repeats are ordinary: a shared control, an inset, one sample shown twice. Look at the full-size figure before you believe any pair.</p>',
          '<p><b>An empty list does not mean the figures are fine.</b> The scan misses repeats, above all in gels and blots, very small panels and low-resolution pictures.</p></div>']
     if I['problems']: o.append('<h2>Not scanned</h2><ul>' + ''.join(f"<li>{E(p['file'])}: {E(p['why'])}</li>" for p in I['problems']) + '</ul>')

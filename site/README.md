@@ -1,18 +1,48 @@
-# Public page
+# Public site
 
-`index.html` and `style.css` are one static page that explains the project in plain words (issue #13).
-No build step, no scripts, no web fonts, no tracking, no forms. Open `index.html` in a browser to preview it.
+Four static pages that explain the project in plain words and send each reader to the right guide (issue #13).
+No build step, no tracking, no forms, and nothing loads from another server. To preview, open `index.html` in a browser.
 
-The three pictures in `img/` come from `make_figures.py`, which draws them from computer-generated textures (no real paper)
-and prints the numbers quoted in the captions. To redraw them: `python site/make_figures.py` (needs numpy and Pillow).
+| Page | What it is | Script in the page |
+|---|---|---|
+| `index.html` | Home page. The figure at the top is a small exercise: pick the two panels that show the same cells | lays the two picked panels onto each other |
+| `authors.html` | Guide: check your own figures before you submit | Copy buttons for the commands |
+| `readers.html` | Guide: check a paper you are reviewing or reading | Copy buttons for the commands |
+| `practice.html` | Nine practice pairs, one at a time, with the answer after each | the quiz |
+| `example-report.html` | The report `scripts/run_local.sh` wrote for `img/example-figure.jpg`, unchanged | none |
 
-`practice.html` is a second page: the nine practice pairs from `pairs/`, one at a time, with the answer shown after each.
-It is the only page with a script (inline, no network, nothing stored). Its pair data is copied into the page so it works
-from a plain file; `tests/test_practice.py` checks that the copy matches `pairs/pairs.json` and `pairs/answers.json`.
-The page asks people to send their answers to the check-a-pair form first, because it shows the answers.
+Each script is written into its page, sends nothing and stores nothing. `tests/test_site.py` checks this, and that every
+picture, font and stylesheet a page uses is a file in this folder. The header and footer are repeated in the four pages:
+change them in all four.
 
-`authors.html` and `readers.html` are the two guides behind the main buttons: what to do, how to read the result, next step.
-Neither has a script. The report they describe is written by `scripts/run_local.sh`.
+## Pictures
 
-Publishing the page is the owner's step: set Settings > Pages > Source to "GitHub Actions" once, then start the "publish site"
-workflow from the Actions tab. Nothing is published on a push.
+Every picture is computer-made. None comes from a paper.
+
+`python site/make_figures.py` (needs the packages in `requirements.txt`) draws the six panels of the home page's figure and
+assembles them into `img/example-figure.jpg`. Panels B and F are cut from one made-up field of cells, so that 45% of each
+shows the same cells. It then runs the tool on that figure and writes `example-report.html`, the two pictures of the report
+preview, and `img/example.json` with the numbers the home page quotes. If those numbers change, change them in `index.html`
+too, in the report preview and in the script at the end; `tests/test_site.py` compares them.
+
+`img/og.jpg` is the picture shown when someone shares a link to the site (1200 by 630 pixels). It is a screenshot: the
+headline beside panels B and F laid onto each other. Redo it by hand if the headline changes.
+
+Do not redraw `pairs/img/`. Experiments E2 and E3 measure answers on exactly those pictures.
+
+`practice.html` holds a copy of the pair data so that it works from a plain file; `tests/test_practice.py` checks that the
+copy matches `pairs/pairs.json` and `pairs/answers.json`. The page asks people to send their answers to the check-a-pair
+form first, because it shows the answers.
+
+## Look
+
+`style.css` is the one stylesheet. The colours are variables at its top: the light set first, then the dark set twice, once
+for a system in dark mode and once for `data-theme="dark"` on the `<html>` element. Magenta marks a match; green is only the
+second colour when two panels are laid onto each other. The fonts are in `fonts/`, with their licences
+([fonts/README.md](fonts/README.md)).
+
+## Publishing
+
+Publishing is the owner's step: set Settings > Pages > Source to "GitHub Actions" once, then start the "publish site"
+workflow from the Actions tab. Nothing is published on a push. The link preview in the four pages names
+`https://jing-ny.github.io/second-look/img/og.jpg`; change it there if the site moves to another address.

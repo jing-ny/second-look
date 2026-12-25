@@ -5,61 +5,115 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>second-look: practice spotting a repeated picture</title>
 <meta name="description" content="Nine practice pairs made from computer-generated pictures. Say whether two panels show the same picture, then see the answer.">
+<meta property="og:title" content="second-look: practice spotting a repeated picture">
+<meta property="og:description" content="Nine practice pairs made from computer-generated pictures. Say whether two panels show the same picture, then see the answer.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://jing-ny.github.io/second-look/img/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0b1030">
+<link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/Archivo.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
-<style>
-.pair img { display: block; max-width: 100%; height: auto; border: 1px solid var(--line); border-radius: 4px; background: #fff; }
-.choices { display: flex; flex-wrap: wrap; gap: .6rem; margin: 1rem 0; }
-.choices button { font: inherit; cursor: pointer; }
-.choices button[disabled] { opacity: .5; cursor: default; }
-.result { background: var(--panel); border-left: 4px solid var(--accent); padding: .4rem 1.1rem .8rem; border-radius: 0 6px 6px 0; }
-.progress { color: var(--muted); font-size: .95rem; }
-</style>
 </head>
 <body>
-<main>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-arrow" viewBox="0 0 16 16"><path d="M2 8h11M9 3.5 13.5 8 9 12.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-out" viewBox="0 0 16 16"><path d="M5 11 11.5 4.5M6 4h6v6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-check" viewBox="0 0 16 16"><path d="M2.5 8.5 6.2 12 13.5 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-mark" viewBox="0 0 24 24"><rect x="1" y="1" width="15" height="15" rx="2" style="fill:#e6007e"/><rect x="8" y="8" width="15" height="15" rx="2" style="fill:var(--pair)"/><rect x="8" y="8" width="8" height="8" style="fill:var(--mark-ab, var(--ink))"/></symbol>
+</svg>
 
-<header>
-  <p class="name"><a href="index.html" style="text-decoration:none">second-look</a></p>
-  <h1>Practice: is it the same picture?</h1>
-  <p class="lead">Nine pairs of panels. Some are one picture shown twice, cropped, mirrored, resized or blurred. Some are two different pictures that only look alike. Say which, then see the answer.</p>
-  <p class="note">Every picture here is computer-generated, not from any paper. Your answers stay in this page: nothing is sent or stored.</p>
-  <p class="note"><b>Want your answers to count?</b> These are the same nine pairs as the project's
-  <a href="https://github.com/jing-ny/second-look/blob/main/docs/HELP.md">check-a-pair form</a>, which measures how often people agree.
-  Send your answers there first, before you see the answers here. This page shows them.</p>
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="index.html"><svg class="mark"><use href="#i-mark"/></svg>second-look</a>
+    <nav aria-label="Main">
+      <a class="opt" href="index.html#how">How it works</a>
+      <a href="authors.html">Authors</a>
+      <a href="readers.html">Reviewers and readers</a>
+      <a href="practice.html" aria-current="page">Practice</a>
+      <a class="opt" href="https://github.com/jing-ny/second-look">GitHub<svg><use href="#i-out"/></svg></a>
+    </nav>
+  </div>
 </header>
 
-<noscript><p>This practice page needs JavaScript. The same pairs, with answers, are in the
-<a href="https://github.com/jing-ny/second-look/tree/main/site/pairs">repository</a>.</p></noscript>
-
-<section id="quiz" hidden>
-  <p class="progress" id="progress"></p>
-  <figure class="pair"><img id="pic" alt="" width="462" height="233"></figure>
-  <div class="choices" id="choices">
-    <button class="button" data-a="same">Same picture</button>
-    <button class="button" data-a="different">Different pictures</button>
-    <button class="button secondary" data-a="cant">Can't tell</button>
-  </div>
-  <div class="result" id="result" hidden>
-    <p id="verdict"></p>
-    <figure><img id="fit" alt="" width="688" height="284"><figcaption id="fitcap"></figcaption></figure>
-    <div class="choices"><button class="button" id="next">Next pair</button></div>
+<main>
+<section class="ghead">
+  <div class="wrap one">
+    <div class="txt">
+      <p class="kicker">Practice</p>
+      <h1>Is it the same picture?</h1>
+      <p class="lead">Nine pairs of panels. Some are one picture shown twice, cropped, mirrored, resized or blurred. Some are two different pictures that only look alike. Say which, then see the answer.</p>
+      <ul class="chips"><li>Computer-generated pictures, not from any paper</li><li>Your answers stay in this page: nothing is sent or stored</li></ul>
+    </div>
+    <div class="note">
+      <p><b>Want your answers to count?</b> These are the same nine pairs as the project's <a href="https://github.com/jing-ny/second-look/blob/main/docs/HELP.md">check-a-pair form</a>, which measures how often people agree. Send your answers there first, before you see the answers here. This page shows them.</p>
+    </div>
   </div>
 </section>
 
-<section id="done" hidden>
-  <h2>Done</h2>
-  <p id="score"></p>
-  <p>"Can't tell" is a fair answer: when a person cannot decide, the scripts' overlay and the journal's full-size figure decide. Telling an ordinary repeat from a repeat worth checking is the step only a person can do, and it is where help counts most.</p>
-  <p>Now that you have seen the answers, please do not send these pairs to the form: it counts first looks only.
-  The open experiments are another way to help; none needs a wet lab.</p>
-  <div class="actions">
-    <a class="button" href="https://github.com/jing-ny/second-look/blob/main/EXPERIMENTS.md">Open experiments</a>
-    <a class="button secondary" href="index.html">How the tool works</a>
+<section class="wrap sec">
+  <noscript><p>This practice page needs JavaScript. The same pairs, with answers, are in the
+  <a href="https://github.com/jing-ny/second-look/tree/main/site/pairs">repository</a>.</p></noscript>
+
+  <div class="quiz" id="quiz" hidden>
+    <div class="dots" id="dots" aria-hidden="true"></div>
+    <p class="progress" id="progress"></p>
+    <figure class="pair"><img id="pic" alt="" width="462" height="233"></figure>
+    <div class="choices" id="choices">
+      <button class="btn" type="button" data-a="same">Same picture</button>
+      <button class="btn" type="button" data-a="different">Different pictures</button>
+      <button class="btn line" type="button" data-a="cant">Can't tell</button>
+    </div>
+    <div class="result" id="result" hidden>
+      <p id="verdict"></p>
+      <figure><img id="fit" alt="" width="688" height="284"><figcaption id="fitcap"></figcaption></figure>
+      <div class="choices"><button class="btn hit" type="button" id="next">Next pair</button></div>
+    </div>
+  </div>
+
+  <div class="plain" id="done" hidden>
+    <p class="kicker">Done</p>
+    <h2 class="score" id="score"></h2>
+    <p>"Can't tell" is a fair answer: when a person cannot decide, the scripts' overlay and the journal's full-size figure decide. Telling an ordinary repeat from a repeat worth checking is the step only a person can do, and it is where help counts most.</p>
+    <p>Now that you have seen the answers, please do not send these pairs to the form: it counts first looks only. The open experiments are another way to help; none needs a wet lab.</p>
+    <div class="btn-row">
+      <a class="btn" href="https://github.com/jing-ny/second-look/blob/main/EXPERIMENTS.md">Open experiments</a>
+      <a class="btn line" href="index.html#how">How the tool works</a>
+    </div>
   </div>
 </section>
-
-<footer>Early work. Open source under the MIT licence. <a href="https://github.com/jing-ny/second-look">Code and documents on GitHub</a>.</footer>
 </main>
+
+<footer class="foot">
+  <div class="wrap">
+    <div class="cols">
+      <div>
+        <a class="brand" href="index.html"><svg class="mark"><use href="#i-mark"/></svg>second-look</a>
+        <p style="margin-top:.8rem;max-width:26rem">An open tool that finds figure panels that look alike, so that a person can check them.</p>
+      </div>
+      <div>
+        <h2>Use it</h2>
+        <ul>
+          <li><a href="authors.html">For authors</a></li>
+          <li><a href="readers.html">For reviewers and readers</a></li>
+          <li><a href="practice.html">Practice</a></li>
+          <li><a href="example-report.html">Example report</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2>Project</h2>
+        <ul>
+          <li><a href="https://github.com/jing-ny/second-look">Code on GitHub</a></li>
+          <li><a href="https://github.com/jing-ny/second-look/blob/main/docs/WHY.md">Why it exists</a></li>
+          <li><a href="https://github.com/jing-ny/second-look/blob/main/docs/METHOD.md">Method</a></li>
+          <li><a href="https://github.com/jing-ny/second-look/blob/main/docs/STATUS.md">What works today</a></li>
+        </ul>
+      </div>
+    </div>
+    <p class="fine">Early work: thresholds are provisional and the tests so far are small. Open source under the MIT licence. This site sets no cookies, counts no visits and loads nothing from other servers. Every picture on it is computer-made; none comes from a paper.</p>
+  </div>
+</footer>
+
 <script id="pairs" type="application/json">
 [
  {
@@ -146,20 +200,24 @@
 ]
 </script>
 <script>
+// One pair at a time; the answer is shown after each. Nothing is sent or stored.
 (function () {
   var P = JSON.parse(document.getElementById('pairs').textContent), i = 0, right = 0, cant = 0;
   var $ = function (id) { return document.getElementById(id); };
   var word = { same: 'the same picture', different: 'two different pictures' };
+  var each = function (list, f) { Array.prototype.forEach.call(list, f); };
+  P.forEach(function () { $('dots').appendChild(document.createElement('i')); });
   function show() {
     var p = P[i];
+    each($('dots').children, function (d, k) { d.className = k < i ? 'done' : k === i ? 'now' : ''; });
     $('progress').textContent = 'Pair ' + (i + 1) + ' of ' + P.length + ' (' + p.kind + ')';
     $('pic').src = p.img; $('pic').alt = 'Pair ' + p.id + ': two ' + p.kind + ' panels side by side';
     $('result').hidden = true;
-    Array.prototype.forEach.call($('choices').children, function (b) { b.disabled = false; });
+    each($('choices').children, function (b) { b.disabled = false; });
   }
   function answer(a) {
     var p = P[i];
-    Array.prototype.forEach.call($('choices').children, function (b) { b.disabled = true; });
+    each($('choices').children, function (b) { b.disabled = true; });
     if (a === p.answer) right++; if (a === 'cant') cant++;
     var lead = a === 'cant' ? 'You could not tell.' : (a === p.answer ? 'Right.' : 'Not this time.');
     $('verdict').innerHTML = '<b>' + lead + '</b> These are ' + word[p.answer] + ': ' + p.how + '.';
@@ -168,12 +226,12 @@
     $('next').textContent = i + 1 < P.length ? 'Next pair' : 'See how you did';
     $('result').hidden = false; $('next').focus();
   }
-  Array.prototype.forEach.call($('choices').children, function (b) {
+  each($('choices').children, function (b) {
     b.addEventListener('click', function () { answer(b.getAttribute('data-a')); });
   });
   $('next').addEventListener('click', function () {
     i++;
-    if (i < P.length) return show();
+    if (i < P.length) { show(); $('pic').scrollIntoView({ block: 'nearest' }); return; }
     $('quiz').hidden = true; $('done').hidden = false;
     $('score').textContent = 'You got ' + right + ' of ' + P.length + ' right' + (cant ? ', and could not tell on ' + cant : '') + '.';
   });

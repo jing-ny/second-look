@@ -5,66 +5,188 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>second-look: check a paper you are reviewing or reading</title>
 <meta name="description" content="Take a measured look at the figures of a paper you are reviewing or reading, and know what to do with what you find.">
+<meta property="og:title" content="second-look: check a paper you are reviewing or reading">
+<meta property="og:description" content="Take a measured look at the figures of a paper you are reviewing or reading, and know what to do with what you find.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://jing-ny.github.io/second-look/img/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0b1030">
+<link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/Archivo.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<main>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-arrow" viewBox="0 0 16 16"><path d="M2 8h11M9 3.5 13.5 8 9 12.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-out" viewBox="0 0 16 16"><path d="M5 11 11.5 4.5M6 4h6v6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-check" viewBox="0 0 16 16"><path d="M2.5 8.5 6.2 12 13.5 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-mark" viewBox="0 0 24 24"><rect x="1" y="1" width="15" height="15" rx="2" style="fill:#e6007e"/><rect x="8" y="8" width="15" height="15" rx="2" style="fill:var(--pair)"/><rect x="8" y="8" width="8" height="8" style="fill:var(--mark-ab, var(--ink))"/></symbol>
+</svg>
 
-<header>
-  <p class="name"><a href="index.html">second-look</a></p>
-  <h1>Check a paper you are reviewing or reading</h1>
-  <p class="lead">Get measurements instead of an impression, rule out the ordinary explanations, then decide what to say.</p>
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="index.html"><svg class="mark"><use href="#i-mark"/></svg>second-look</a>
+    <nav aria-label="Main">
+      <a class="opt" href="index.html#how">How it works</a>
+      <a href="authors.html">Authors</a>
+      <a href="readers.html" aria-current="page">Reviewers and readers</a>
+      <a href="practice.html">Practice</a>
+      <a class="opt" href="https://github.com/jing-ny/second-look">GitHub<svg><use href="#i-out"/></svg></a>
+    </nav>
+  </div>
 </header>
 
-<section>
-  <h2>What to do</h2>
-  <p>You need a terminal, Python and poppler. <a href="https://github.com/jing-ny/second-look#quick-start">Install it once</a> (macOS, Linux, or Windows with WSL), then run this from the project folder:</p>
-  <pre><code>scripts/run_local.sh ~/Downloads/paper.pdf</code></pre>
-  <p>The scan runs on your computer and uses no network. Download the PDF the way you normally would. If there is a supplement, put both files in one folder and give it the folder, so that their figures are compared with each other.</p>
-  <div class="accountable">
-    <p><b>Reviewing an unpublished manuscript?</b> It is confidential. Do not paste its figures into a chat model or any online service, and read the labels yourself. Check the journal's rules on software before you start.</p>
+<main>
+<section class="ghead">
+  <div class="wrap">
+    <div class="txt">
+      <p class="kicker">Guide for reviewers and readers</p>
+      <h1>Check a paper you are reviewing or reading</h1>
+      <p class="lead">Get measurements instead of an impression, rule out the ordinary explanations, then decide what to say.</p>
+      <ul class="chips"><li>Runs on your computer</li><li>No network, no account, no AI model</li><li>You decide what to say</li></ul>
+    </div>
+    <div class="note">
+      <p><b>Reviewing an unpublished manuscript?</b> It is confidential. Do not paste its figures into a chat model or any online service, and read the labels yourself. Check the journal's rules on software before you start.</p>
+    </div>
   </div>
 </section>
+<nav class="toc" aria-label="Steps"><div class="wrap"><a href="#install"><b>1</b>Install</a><a href="#run"><b>2</b>Run</a><a href="#read"><b>3</b>Five checks</a><a href="#next"><b>4</b>What to say</a></div></nav>
 
-<section>
-  <h2>How to read the result</h2>
-  <p>Open <code>report.html</code>, at the place the last line of the run prints. For each pair:</p>
-  <ol class="steps">
-    <li><b>Read both printed labels.</b> The same sample and condition is an ordinary repeat.</li>
-    <li><b>Read the legend and methods.</b> A shared control, an inset or one animal over time is often explained there.</li>
-    <li><b>Look for a correction</b> on the journal's page. It may be settled already.</li>
-    <li><b>Open the full-size figure</b> and compare by eye. Do not rely on the report's pictures alone.</li>
-    <li><b>Ask one more person</b> only this: "Are these the same picture?" For a confidential manuscript, ask the editor first.</li>
-  </ol>
-  <p>An empty report does not mean the figures are fine. The scan misses repeats, above all in gels, blots and very small panels.</p>
-</section>
+<div class="wrap">
 
-<section>
-  <h2>Next step</h2>
-  <ul>
-    <li><b>Reviewing:</b> put it in your report to the editor. Name the two panels, say where they match, and ask for the original images.</li>
-    <li><b>Reading a published paper:</b> write to the authors or the journal, or comment on PubPeer. You decide, and you answer for what you write.</li>
-    <li><b>In every case:</b> describe, do not accuse. Say what looks alike and what you checked, and leave out guesses about why. Many repeats turn out to be honest mix-ups.</li>
-    <li><b>If you were wrong:</b> say so in the same place, just as visibly.</li>
-  </ul>
-  <p>The longer version is in <a href="https://github.com/jing-ny/second-look/blob/main/docs/WHY.md#before-you-raise-anything">Before you raise anything</a>.</p>
-</section>
+  <section class="gstep" id="install">
+    <div>
+      <h2><span class="n">1</span>Install it once</h2>
+      <p>You need a terminal, Git and Python 3.12 or newer. It runs on macOS, on Linux, and on Windows with WSL.</p>
+      <p>poppler reads the pictures out of a PDF. The last block downloads the code and puts what it needs into one folder; nothing is installed system-wide.</p>
+    </div>
+    <div>
+      <div class="term"><div class="bar"><span>macOS</span></div><pre><span class="p">$ </span><span class="c">brew install poppler</span></pre></div>
+      <div class="term"><div class="bar"><span>Debian, Ubuntu, Windows with WSL</span></div><pre><span class="p">$ </span><span class="c">sudo apt install poppler-utils</span></pre></div>
+      <div class="term"><div class="bar"><span>Then, on any of them</span></div><pre><span class="p">$ </span><span class="c">git clone https://github.com/jing-ny/second-look.git</span>
+<span class="p">$ </span><span class="c">cd second-look</span>
+<span class="p">$ </span><span class="c">python3 -m venv .venv &amp;&amp; .venv/bin/pip install -r requirements.txt</span></pre></div>
+    </div>
+  </section>
 
-<section>
-  <h2>This project needs more eyes</h2>
-  <p>Scripts can measure, but only people can say whether two panels show the same picture. It takes a minute a pair, and you do not need to know biology.</p>
-  <div class="actions">
-    <a class="button" href="https://github.com/jing-ny/second-look/blob/main/docs/HELP.md">Check a pair</a>
-    <a class="button secondary" href="practice.html">Just practise</a>
+  <section class="gstep" id="run">
+    <div>
+      <h2><span class="n">2</span>Run it on the paper</h2>
+      <p>Download the PDF the way you normally would. If there is a supplement, put both files in one folder and give it the folder, so that their figures are compared with each other.</p>
+      <p>The scan runs on your computer and uses no network.</p>
+    </div>
+    <div>
+      <div class="term"><div class="bar"><span>One PDF</span></div><pre><span class="p">$ </span><span class="c">scripts/run_local.sh ~/Downloads/paper.pdf</span></pre></div>
+      <div class="term"><div class="bar"><span>A folder with the paper and its supplement</span></div><pre><span class="p">$ </span><span class="c">scripts/run_local.sh ~/Downloads/paper-and-supplement</span></pre></div>
+      <div class="term"><div class="bar"><span>Try it on the example figure</span></div><pre><span class="p">$ </span><span class="c">scripts/run_local.sh site/img/example-figure.jpg</span>
+<span class="o">1 file, 1 picture
+Comparing panels; this can take a few minutes.</span>
+<span class="k">1 pair to look at</span>
+<span class="o">Report: work/local/example-figure/report.html</span></pre></div>
+    </div>
+  </section>
+
+  <section class="gstep" id="read">
+    <div>
+      <h2><span class="n">3</span>Five checks for each pair</h2>
+      <p>Open <code>report.html</code>, at the place the last line of the run prints. A pair in the report is a place to look, and most have an ordinary explanation.</p>
+      <p class="note calm">An empty report does not mean the figures are fine. The scan misses repeats, above all in gels, blots and very small panels.</p>
+    </div>
+    <div>
+      <ol class="rows num">
+        <li><b>Read both printed labels</b><p>The same sample and condition is an ordinary repeat.</p></li>
+        <li><b>Read the legend and methods</b><p>A shared control, an inset or one animal over time is often explained there.</p></li>
+        <li><b>Look for a correction</b><p>Check the journal's page. It may be settled already.</p></li>
+        <li><b>Open the full-size figure</b><p>Compare by eye. Do not rely on the report's pictures alone.</p></li>
+        <li><b>Ask one more person</b><p>Only this: "Are these the same picture?" For a confidential manuscript, ask the editor first.</p></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="gstep" id="next">
+    <div>
+      <h2><span class="n">4</span>Decide what to say</h2>
+      <p>Describe, do not accuse. Many repeats turn out to be honest mix-ups.</p>
+      <div class="saydont">
+        <div><h3>Say</h3><ul><li>which two panels look alike</li><li>where they match</li><li>what you checked</li></ul></div>
+        <div><h3>Leave out</h3><ul><li>guesses about why</li><li>words about the people</li><li>what you did not check</li></ul></div>
+      </div>
+    </div>
+    <div>
+      <div class="rows">
+        <div><b>Reviewing</b><p>Put it in your report to the editor. Name the two panels, say where they match, and ask for the original images.</p></div>
+        <div><b>Reading a published paper</b><p>Write to the authors or the journal, or comment on PubPeer. You decide, and you answer for what you write.</p></div>
+        <div><b>If you were wrong</b><p>Say so in the same place, just as visibly.</p></div>
+      </div>
+      <p>The longer version is in <a href="https://github.com/jing-ny/second-look/blob/main/docs/WHY.md#before-you-raise-anything">Before you raise anything</a>.</p>
+    </div>
+  </section>
+</div>
+
+<section class="eyes sec" style="margin-top:clamp(3rem,7vw,5rem)">
+  <div class="wrap">
+    <div>
+      <h2>This project needs more eyes</h2>
+      <p>Scripts can measure, but only people can say whether two panels show the same picture. It takes a minute a pair, and you do not need to know biology.</p>
+      <div class="btn-row">
+        <a class="btn white" href="https://github.com/jing-ny/second-look/blob/main/docs/HELP.md">Check a pair</a>
+        <a class="btn white line" href="practice.html">Just practise</a>
+      </div>
+      <p class="small">Check a pair needs a GitHub account. Do it before the practice page, which shows the answers to the same pairs.</p>
+    </div>
+    <p class="chart" aria-hidden="true"><span>S</span><span>A M</span><span>E O R</span><span>N O T ?</span></p>
   </div>
-  <p class="note">Check a pair needs a GitHub account. Do it before the practice page, which shows the answers to the same pairs.</p>
 </section>
+</main>
 
-<footer>
-  <p>Early work: thresholds are provisional and the tests so far are small.
-  <a href="index.html">How the tool works</a>. <a href="https://github.com/jing-ny/second-look">Code and documents on GitHub</a>.</p>
+<footer class="foot">
+  <div class="wrap">
+    <div class="cols">
+      <div>
+        <a class="brand" href="index.html"><svg class="mark"><use href="#i-mark"/></svg>second-look</a>
+        <p style="margin-top:.8rem;max-width:26rem">An open tool that finds figure panels that look alike, so that a person can check them.</p>
+      </div>
+      <div>
+        <h2>Use it</h2>
+        <ul>
+          <li><a href="authors.html">For authors</a></li>
+          <li><a href="readers.html">For reviewers and readers</a></li>
+          <li><a href="practice.html">Practice</a></li>
+          <li><a href="example-report.html">Example report</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2>Project</h2>
+        <ul>
+          <li><a href="https://github.com/jing-ny/second-look">Code on GitHub</a></li>
+          <li><a href="https://github.com/jing-ny/second-look/blob/main/docs/WHY.md">Why it exists</a></li>
+          <li><a href="https://github.com/jing-ny/second-look/blob/main/docs/METHOD.md">Method</a></li>
+          <li><a href="https://github.com/jing-ny/second-look/blob/main/docs/STATUS.md">What works today</a></li>
+        </ul>
+      </div>
+    </div>
+    <p class="fine">Early work: thresholds are provisional and the tests so far are small. Open source under the MIT licence. This site sets no cookies, counts no visits and loads nothing from other servers. Every picture on it is computer-made; none comes from a paper.</p>
+  </div>
 </footer>
 
-</main>
+<script>
+// Copy buttons for the command blocks. Nothing is sent or stored.
+(function () {
+  var blocks = document.querySelectorAll('.term'), i;
+  if (!navigator.clipboard) return;
+  for (i = 0; i < blocks.length; i++) (function (t) {
+    var lines = t.querySelectorAll('.c'), bar = t.querySelector('.bar'), b, text = [];
+    if (!lines.length || !bar) return;
+    Array.prototype.forEach.call(lines, function (l) { text.push(l.textContent); });
+    b = document.createElement('button'); b.type = 'button'; b.className = 'copy'; b.textContent = 'Copy';
+    b.addEventListener('click', function () {
+      navigator.clipboard.writeText(text.join('\n')).then(function () {
+        b.textContent = 'Copied'; setTimeout(function () { b.textContent = 'Copy'; }, 1600);
+      }, function () { b.textContent = 'Select and copy'; });
+    });
+    bar.appendChild(b);
+  })(blocks[i]);
+})();
+</script>
 </body>
 </html>
