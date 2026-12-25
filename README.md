@@ -37,6 +37,15 @@ Replace `PMC0000000` with the PMCID of an article in the PMC Open Access subset.
 through one real run, step by step, with what each command printed. `run_paper.sh` downloads the article's files from the
 public PMC Open Access bucket on AWS, so it needs a network connection; nothing else does.
 
+**Your own files.** For a manuscript, a downloaded PDF or a folder of figures (PDF, PNG, JPEG, TIFF, BMP):
+
+```sh
+scripts/run_local.sh ~/my-manuscript/figures        # or one PDF, or one picture
+```
+
+It uses no network and no model, and writes one page to open in a browser: `work/local/<name>/report.html`. Running it again
+replaces that report. Short guides: [before you submit](site/authors.html), [reviewing or reading](site/readers.html).
+
 **What the output means**
 
 | You see | It means |
@@ -46,7 +55,7 @@ public PMC Open Access bucket on AWS, so it needs a network connection; nothing 
 | `N images, skipped as too large for this pass` | The article has more than 45 figure images. This pass skips it to keep run time short; see METHOD.md for the limits. |
 | `already done` | `work/<PMCID>/triage/triage.json` exists. Delete `work/<PMCID>` to run it again. |
 
-**Reading the labels on the cards.** Each card shows the two matched panels inside their figures. The next step is narrow:
+**Reading the labels on the cards.** Do not send unpublished or confidential figures to a chat model; read those labels yourself. Each card shows the two matched panels inside their figures. The next step is narrow:
 someone reads only the printed labels and says whether the two panels are presented as the same thing or as different things.
 
 1. Open a fresh conversation with a chat model that can read images, with no notes about the paper.

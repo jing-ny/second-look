@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>second-look: check a paper you are reviewing or reading</title>
+<meta name="description" content="Take a measured look at the figures of a paper you are reviewing or reading, and know what to do with what you find.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+
+<header>
+  <p class="name"><a href="index.html">second-look</a></p>
+  <h1>Check a paper you are reviewing or reading</h1>
+  <p class="lead">Get measurements instead of an impression, rule out the ordinary explanations, then decide what to say.</p>
+</header>
+
+<section>
+  <h2>What to do</h2>
+  <p>You need a terminal, Python and poppler. <a href="https://github.com/jing-ny/second-look#quick-start">Install it once</a> (macOS, Linux, or Windows with WSL), then run this from the project folder:</p>
+  <pre><code>scripts/run_local.sh ~/Downloads/paper.pdf</code></pre>
+  <p>The scan runs on your computer and uses no network. Download the PDF the way you normally would. If there is a supplement, put both files in one folder and give it the folder, so that their figures are compared with each other.</p>
+  <div class="accountable">
+    <p><b>Reviewing an unpublished manuscript?</b> It is confidential. Do not paste its figures into a chat model or any online service, and read the labels yourself. Check the journal's rules on software before you start.</p>
+  </div>
+</section>
+
+<section>
+  <h2>How to read the result</h2>
+  <p>Open <code>report.html</code>, at the place the last line of the run prints. For each pair:</p>
+  <ol class="steps">
+    <li><b>Read both printed labels.</b> The same sample and condition is an ordinary repeat.</li>
+    <li><b>Read the legend and methods.</b> A shared control, an inset or one animal over time is often explained there.</li>
+    <li><b>Look for a correction</b> on the journal's page. It may be settled already.</li>
+    <li><b>Open the full-size figure</b> and compare by eye. Do not rely on the report's pictures alone.</li>
+    <li><b>Ask one more person</b> only this: "Are these the same picture?" For a confidential manuscript, ask the editor first.</li>
+  </ol>
+  <p>An empty report does not mean the figures are fine. The scan misses repeats, above all in gels, blots and very small panels.</p>
+</section>
+
+<section>
+  <h2>Next step</h2>
+  <ul>
+    <li><b>Reviewing:</b> put it in your report to the editor. Name the two panels, say where they match, and ask for the original images.</li>
+    <li><b>Reading a published paper:</b> write to the authors or the journal, or comment on PubPeer. You decide, and you answer for what you write.</li>
+    <li><b>In every case:</b> describe, do not accuse. Say what looks alike and what you checked, and leave out guesses about why. Many repeats turn out to be honest mix-ups.</li>
+    <li><b>If you were wrong:</b> say so in the same place, just as visibly.</li>
+  </ul>
+  <p>The longer version is in <a href="https://github.com/jing-ny/second-look/blob/main/docs/WHY.md#before-you-raise-anything">Before you raise anything</a>.</p>
+</section>
+
+<section>
+  <h2>This project needs more eyes</h2>
+  <p>Scripts can measure, but only people can say whether two panels show the same picture. It takes a minute a pair, and you do not need to know biology.</p>
+  <div class="actions">
+    <a class="button" href="https://github.com/jing-ny/second-look/blob/main/docs/HELP.md">Check a pair</a>
+    <a class="button secondary" href="practice.html">Just practise</a>
+  </div>
+  <p class="note">Check a pair needs a GitHub account. Do it before the practice page, which shows the answers to the same pairs.</p>
+</section>
+
+<footer>
+  <p>Early work: thresholds are provisional and the tests so far are small.
+  <a href="index.html">How the tool works</a>. <a href="https://github.com/jing-ny/second-look">Code and documents on GitHub</a>.</p>
+</footer>
+
+</main>
+</body>
+</html>
