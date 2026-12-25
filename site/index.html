@@ -42,6 +42,7 @@
 <!-- In this order a phone shows the headline, the two ways in and the figure on its first screen.
      A wide window puts the paragraph back under the headline (style.css, "hero"). -->
 <section class="hero">
+  <p class="kicker">An open tool for research figures</p>
   <h1>Find the picture that appears <span class="twice" data-text="twice.">twice.</span></h1>
   <div class="btn-row hero-cta">
     <a class="btn hit" href="authors.html">Check my figures<svg><use href="#i-arrow"/></svg></a>
@@ -50,7 +51,7 @@
 
   <div class="hero-fig">
     <figure class="fig demo" data-state="idle">
-      <p class="ask">Two of these six panels show the same cells. <span>Which two?</span></p>
+      <p class="ask">Two of these panels show some of the same cells. <span>Which two?</span></p>
       <div class="plate" role="group" aria-label="A made-up figure with six panels">
         <span></span><span class="col">Vehicle</span><span class="col">10 nM</span><span class="col">100 nM</span>
         <span class="row">Day 1</span>
@@ -70,14 +71,18 @@
           <span class="shared"></span>
         </div>
         <div class="readout">
-          <div aria-live="polite">
-            <p class="say">Pick any two panels.</p>
-            <p class="nums">Six panels make 15 pairs. One pair is a repeat.</p>
+          <!-- One box holds the message that shows and, unseen, a copy of every message, so the box is always as tall as
+               the longest one and the page does not move when the message changes. The script takes its wording from the copies. -->
+          <div class="msgs">
+            <div class="msg" aria-live="polite"><p class="say">Pick any two panels.</p><p class="nums">Six panels make 15 pairs. One pair is a repeat.</p></div>
+            <div class="msg" data-for="idle" aria-hidden="true"><p class="say">Pick any two panels.</p><p class="nums">Six panels make 15 pairs. One pair is a repeat.</p></div>
+            <div class="msg" data-for="one" aria-hidden="true"><p class="say">Panel <span data-pick="0">D</span>. Now a second one.</p><p class="nums">Laid together: one magenta, one green.</p></div>
+            <div class="msg" data-for="nofit" aria-hidden="true"><p class="say"><span data-pick="0">D</span> and <span data-pick="1">B</span>: nothing lines up.</p><p class="nums">The colours stay apart. Try another pair.</p></div>
+            <div class="msg" data-for="match" aria-hidden="true"><p class="say">B and F overlap.</p><p class="nums">Same cells, two labels. 935 matched points.</p></div>
           </div>
-          <div class="btn-row">
-            <button class="btn white line small" type="button" data-do="show">Show me</button>
-            <a class="btn white small" href="example-report.html" data-do="report" hidden>Open the report</a>
-            <button class="btn white line small" type="button" data-do="again" hidden>Start over</button>
+          <div class="acts">
+            <div class="btn-row" data-for="pick"><button class="btn white line small" type="button" data-do="show">Show me</button></div>
+            <div class="btn-row" data-for="match"><a class="btn white small" href="example-report.html" data-do="report">Open the report</a><button class="btn white line small" type="button" data-do="again">Again</button></div>
           </div>
         </div>
       </div>
@@ -86,7 +91,7 @@
     </figure>
   </div>
 
-  <p class="lead">second-look scans the figures of a research paper and lists the panels that look alike, even when one is turned, mirrored, cropped or resized. It runs on your own computer. A person checks the list and decides.</p>
+  <p class="lead">second-look scans the figures of a research paper and lists the panels that look alike, even when one is turned, mirrored, cropped or resized. A person checks the list and decides.</p>
   <ul class="trust">
     <li><svg><use href="#i-check"/></svg>Nothing is uploaded</li>
     <li><svg><use href="#i-check"/></svg>No account</li>
@@ -108,17 +113,17 @@
     <div class="fact">
       <p class="num">20<small>of 29</small></p>
       <p class="lbl">randomly chosen papers showed some picture twice. Those looked at had ordinary reasons, such as an inset or a panel shown again in the supplement.</p>
-      <p class="src">our first run</p>
+      <p class="src"><a href="https://github.com/jing-ny/second-look/blob/main/docs/LESSONS.md">our first run</a></p>
     </div>
     <div class="fact">
       <p class="num">96%</p>
       <p class="lbl">of raw matches were tables, icons, scale bars and the like. Sorting drops them before a person looks.</p>
-      <p class="src">our first run: about 5,300 matches; 96% is rounded</p>
+      <p class="src"><a href="https://github.com/jing-ny/second-look/blob/main/docs/LESSONS.md">our first run</a>: about 5,300 matches; 96% is rounded</p>
     </div>
     <div class="fact">
-      <p class="num">0</p>
-      <p class="lbl">files leave your computer. The scan uses no network, no account and no AI model.</p>
-      <p class="src"><a href="https://github.com/jing-ny/second-look/blob/main/scripts/run_local.sh">scripts/run_local.sh</a></p>
+      <p class="num">2</p>
+      <p class="lbl">papers whose authors, asked about a pair from this tool, confirmed that a picture was placed by mistake. Both said the figure would be corrected.</p>
+      <p class="src">not named here until the corrections are published</p>
     </div>
   </div>
 </section>
@@ -141,7 +146,7 @@
             <g class="g-node g-hit" stroke-width="3"><rect x="193" y="48" width="28" height="22" rx="2"/><rect x="59" y="110" width="28" height="22" rx="2"/></g>
           </svg>
         </div>
-        <h3><b>A</b>Compare</h3>
+        <h3><b>1</b>Compare</h3>
         <p>Scripts cut each figure into panels and compare every pair, even when one is turned, mirrored or resized.</p>
         <span class="who">Script</span>
       </li>
@@ -153,7 +158,7 @@
             <p class="leg"><i></i>4% kept for the next step</p>
           </div>
         </div>
-        <h3><b>B</b>Sort</h3>
+        <h3><b>2</b>Sort</h3>
         <p>Ordinary matches are dropped first: tables, icons, scale bars, one panel cut twice.</p>
         <span class="who">Script</span>
       </li>
@@ -165,9 +170,9 @@
             <div><img src="img/hero-f.webp" width="420" height="336" alt="" loading="lazy"><span>100 nM, day 3</span></div>
           </div>
         </div>
-        <h3><b>C</b>Read the labels</h3>
-        <p>Same label on both: an ordinary repeat, like an inset or a shared control. Different labels: it stays on the list.</p>
-        <span class="who you">You, or a model for a published paper</span>
+        <h3><b>3</b>Read the labels</h3>
+        <p>Same label on both: an ordinary repeat, like an inset or a shared control. Different labels: it stays on the list. An AI model may help, for published papers only.</p>
+        <span class="who you">You</span>
       </li>
       <li class="st">
         <div class="art">
@@ -179,7 +184,7 @@
             <path d="M184 82 208 106" stroke="#d5006d" stroke-width="7" stroke-linecap="round"/>
           </svg>
         </div>
-        <h3><b>D</b>Decide</h3>
+        <h3><b>4</b>Decide</h3>
         <p>A person opens the journal's own full-size figure, reads the legend and methods, and decides what it means, if anything.</p>
         <span class="who you">You</span>
       </li>
@@ -213,7 +218,7 @@
           <div class="cols"><span>A laid onto B</span><span>B</span><span>difference (white = same)</span></div>
         </div>
       </div>
-      <figcaption><b>Fig. 3</b>Part of the report for the figure at the top of this page, as the tool wrote it.</figcaption>
+      <figcaption><b>Fig. 3</b>Part of the report for the figure at the top of this page, as the tool wrote it. In a report, A and B are the two panels of a pair: here, panels B and F of the figure.</figcaption>
     </figure>
   </div>
 </section>
@@ -232,6 +237,7 @@
         <li><svg><use href="#i-check"/></svg>Compares across every figure, supplement included</li>
         <li><svg><use href="#i-check"/></svg>What to do when a pair turns up</li>
       </ul>
+      <p class="need">You need a terminal and Python 3.12 or newer.</p>
       <a class="btn" href="authors.html">Guide for authors<svg><use href="#i-arrow"/></svg></a>
     </div>
     <div class="path b">
@@ -243,6 +249,7 @@
         <li><svg><use href="#i-check"/></svg>A manuscript under review stays on your computer</li>
         <li><svg><use href="#i-check"/></svg>Five checks, then what to say and to whom</li>
       </ul>
+      <p class="need">You need a terminal and Python 3.12 or newer.</p>
       <a class="btn" href="readers.html">Guide for reviewers and readers<svg><use href="#i-arrow"/></svg></a>
     </div>
   </div>
@@ -318,19 +325,22 @@
   var q = function (s) { return demo.querySelector(s); };
   var panels = [].slice.call(demo.querySelectorAll('.pn')), by = {};
   panels.forEach(function (p) { by[p.dataset.k] = p; });
-  var bench = q('.bench'), say = q('.say'), nums = q('.nums'), m = q('.ov.m img'), g = q('.ov.g img');
+  var bench = q('.bench'), live = q('.msg[aria-live]'), say = live.querySelector('.say'), nums = live.querySelector('.nums');
+  var m = q('.ov.m img'), g = q('.ov.g img');
   var show = q('[data-do=show]'), report = q('[data-do=report]'), again = q('[data-do=again]'), picked = [];
+  // The wording is in the page: the unseen copy for this state, with the letters of the panels picked.
+  function tell(state) {
+    var c = q('.msg[data-for="' + state + '"]').cloneNode(true);
+    [].forEach.call(c.querySelectorAll('[data-pick]'), function (s) { s.textContent = picked[+s.getAttribute('data-pick')]; });
+    say.textContent = c.querySelector('.say').textContent; nums.textContent = c.querySelector('.nums').textContent;
+  }
   function draw() {
     var n = picked.length, hit = n === 2 && picked.slice().sort().join('') === 'BF';
     panels.forEach(function (p) { p.setAttribute('aria-pressed', picked.indexOf(p.dataset.k) >= 0 ? 'true' : 'false'); });
     if (n) m.src = by[hit ? 'B' : picked[0]].querySelector('img').src;
     if (n === 2) g.src = by[hit ? 'F' : picked[1]].querySelector('img').src;
     demo.dataset.state = n === 0 ? 'idle' : n === 1 ? 'one' : hit ? 'match' : 'nofit';
-    show.hidden = hit; report.hidden = again.hidden = !hit;
-    if (n === 0) { say.textContent = 'Pick any two panels.'; nums.textContent = 'Six panels make 15 pairs. One pair is a repeat.'; }
-    else if (n === 1) { say.textContent = 'Panel ' + picked[0] + '. Now pick a second one.'; nums.textContent = 'The two are laid onto each other, one in magenta and one in green.'; }
-    else if (hit) { say.textContent = 'B and F: the same cells, under two labels.'; nums.textContent = 'The scan: 935 matched points, correlation 1.00.'; }
-    else { say.textContent = picked[0] + ' and ' + picked[1] + ': nothing lines up.'; nums.textContent = 'Different cells stay magenta and green. Try another pair.'; }
+    tell(demo.dataset.state);
   }
   // On a small screen the two picks are laid together below the panels: scroll there if it is out of view.
   function reveal() {
@@ -345,7 +355,7 @@
       draw(); if (picked.length === 2) reveal();
     });
   });
-  show.addEventListener('click', function () { picked = ['B', 'F']; draw(); reveal(); });
+  show.addEventListener('click', function () { picked = ['B', 'F']; draw(); reveal(); report.focus({preventScroll: true}); });
   again.addEventListener('click', function () { picked = []; draw(); by.A.focus(); });
 })();
 </script>

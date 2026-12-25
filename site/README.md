@@ -24,7 +24,7 @@ Every picture is computer-made. None comes from a paper.
 assembles them into `img/example-figure.jpg`. Panels B and F are cut from one made-up field of cells, so that 45% of each
 shows the same cells. It then runs the tool on that figure and writes `example-report.html`, the two pictures of the report
 preview, and `img/example.json` with the numbers the home page quotes. If those numbers change, change them in `index.html`
-too, in the report preview and in the script at the end; `tests/test_site.py` compares them.
+too, in the report preview and in the words the top figure shows for a match; `tests/test_site.py` compares them.
 
 `img/og.jpg` is the picture shown when someone shares a link to the site (1200 by 630 pixels). It is a screenshot: the
 headline beside panels B and F laid onto each other. Redo it by hand if the headline changes.
@@ -34,6 +34,10 @@ Do not redraw `pairs/img/`. Experiments E2 and E3 measure answers on exactly tho
 `practice.html` holds a copy of the pair data so that it works from a plain file; `tests/test_practice.py` checks that the
 copy matches `pairs/pairs.json` and `pairs/answers.json`. The page asks people to send their answers to the check-a-pair
 form first, because it shows the answers.
+
+The page shows parts of those pictures: two strips one above the other, and of the answer picture only the last tile, the
+difference. Its script cuts them where `pairs/make_pairs.py` puts the tiles; `tests/test_site.py` checks that the pictures
+still have that layout. A picture of another size is shown whole.
 
 ## Look
 

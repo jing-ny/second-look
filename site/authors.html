@@ -45,7 +45,7 @@
       <p class="lead">A figure with twenty panels is easy to assemble wrongly: one file saved in the wrong folder is enough. Look once before a reader does.</p>
       <ul class="chips"><li>Your files stay on your computer</li><li>No network, no account, no AI model</li><li>PDF, PNG, JPEG, TIFF, BMP</li></ul>
     </div>
-    <div class="term"><div class="bar"><span>Try it on the example figure</span></div><pre><span class="p">$ </span><span class="c">scripts/run_local.sh site/img/example-figure.jpg</span>
+    <div class="term"><div class="bar"><span>A run on the example figure</span></div><pre><span class="p">$ </span><span>scripts/run_local.sh site/img/example-figure.jpg</span>
 <span class="o">1 file, 1 picture
 Comparing panels; this can take a few minutes.</span>
 <span class="k">1 pair to look at</span>
@@ -75,11 +75,16 @@ Comparing panels; this can take a few minutes.</span>
     <div>
       <h2><span class="n">2</span>Run it on your figures</h2>
       <p>Give it your manuscript PDF or a folder of figures. Use the assembled figures at the highest resolution you have: panels are compared across all of them, supplement included.</p>
-      <p>New here? Run the example figure first, as in the block at the top of this page. It ships with the code and should say <code>1 pair to look at</code>.</p>
+      <p>New here? Run the example figure first: it is the last block here. It ships with the code and should say <code>1 pair to look at</code>.</p>
     </div>
     <div>
       <div class="term"><div class="bar"><span>A folder of figures</span></div><pre><span class="p">$ </span><span class="c">scripts/run_local.sh ~/my-manuscript/figures</span></pre></div>
       <div class="term"><div class="bar"><span>Or one PDF</span></div><pre><span class="p">$ </span><span class="c">scripts/run_local.sh ~/my-manuscript/manuscript.pdf</span></pre></div>
+      <div class="term"><div class="bar"><span>Try it on the example figure</span></div><pre><span class="p">$ </span><span class="c">scripts/run_local.sh site/img/example-figure.jpg</span>
+<span class="o">1 file, 1 picture
+Comparing panels; this can take a few minutes.</span>
+<span class="k">1 pair to look at</span>
+<span class="o">Report: work/local/example-figure/report.html</span></pre></div>
       <p class="note calm"><b>Your files stay on your computer.</b> The scan uses no network, no account and no AI model.</p>
     </div>
   </section>
@@ -87,7 +92,7 @@ Comparing panels; this can take a few minutes.</span>
   <section class="gstep" id="read">
     <div>
       <h2><span class="n">3</span>Read the report</h2>
-      <p>Open <code>report.html</code>, at the place the last line of the run prints. Each pair shows two panels that look alike, where they sit in your figures, and how closely they match.</p>
+      <p>Open <code>report.html</code>. The last line of the run says where it is. Each pair shows two panels that look alike, where they sit in your figures, and how closely they match.</p>
       <p><a href="example-report.html">Open the example report</a> to see one.</p>
       <figure class="shot"><img src="img/report-card.jpg" width="1200" height="345" loading="lazy" alt="Part of a report: a made-up figure shown twice, with one panel boxed in red and another boxed in blue."></figure>
     </div>

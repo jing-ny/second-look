@@ -5,6 +5,8 @@
 4. The four pages link to each other, and their tags are closed in order.
 5. The example is real: scanning site/img/example-figure.jpg again gives one pair, panels B and F, and the numbers the pages
    quote are the ones in site/img/example.json, which site/make_figures.py wrote from that scan.
+6. The practice page shows parts of its pictures (one panel, or the difference alone). It cuts them where
+   site/pairs/make_pairs.py puts the tiles, so the pictures must still have that layout.
 run: python tests/test_site.py"""
 import json, os, re, subprocess, sys, tempfile
 from html.parser import HTMLParser
@@ -76,6 +78,15 @@ def main():
     assert n['shared_percent'] == 45 and n['shift_percent'] == 55 and 'width: 45%' in css and 'translateX(22.5%)' in css, \
         'style.css lays B onto F for panels that share 45%: change both together'
     assert '<script' not in report and '://' not in re.sub(r'data:[^"]+', '', report), 'the example report loads nothing'
+
+    from PIL import Image
+    practice = read('practice.html')
+    for q in json.loads(re.search(r'<script id="pairs" type="application/json">(.*?)</script>', practice, re.S).group(1)):
+        pair, answer = (Image.open(os.path.join(SITE, q[k])).convert('L') for k in ('img', 'fit_img'))
+        (w, h), (w2, h2) = pair.size, answer.size; t = (w - 30) // 2            # two tiles, 10 px apart, 20 px after the last
+        assert 2 * t + 30 == w and w2 == 3 * t + 40 and (h2 - h - 9) % 21 == 0, f"{q['id']}: not the layout practice.html cuts by"
+        assert min(pair.getpixel((t + 5, y)) for y in range(h)) > 240, f"{q['id']}: no white gap between the two tiles"
+    assert '(W - 30) / 2' in practice and '3 * t + 40' in practice, 'practice.html no longer cuts by these numbers: change this check too'
 
     try: import cv2  # noqa: F401
     except ImportError: print('skipped the rescan: OpenCV is not installed'); return
