@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>second-look: practice spotting a repeated picture</title>
+<meta name="description" content="Nine practice pairs made from computer-generated pictures. Say whether two panels show the same picture, then see the answer.">
+<link rel="stylesheet" href="style.css">
+<style>
+.pair img { display: block; max-width: 100%; height: auto; border: 1px solid var(--line); border-radius: 4px; background: #fff; }
+.choices { display: flex; flex-wrap: wrap; gap: .6rem; margin: 1rem 0; }
+.choices button { font: inherit; cursor: pointer; }
+.choices button[disabled] { opacity: .5; cursor: default; }
+.result { background: var(--panel); border-left: 4px solid var(--accent); padding: .4rem 1.1rem .8rem; border-radius: 0 6px 6px 0; }
+.progress { color: var(--muted); font-size: .95rem; }
+</style>
+</head>
+<body>
+<main>
+
+<header>
+  <p class="name"><a href="index.html" style="text-decoration:none">second-look</a></p>
+  <h1>Practice: is it the same picture?</h1>
+  <p class="lead">Nine pairs of panels. Some are one picture shown twice, cropped, mirrored, resized or blurred. Some are two different pictures that only look alike. Say which, then see the answer.</p>
+  <p class="note">Every picture here is computer-generated, not from any paper. Your answers stay in this page: nothing is sent or stored.</p>
+  <p class="note"><b>Want your answers to count?</b> These are the same nine pairs as the project's
+  <a href="https://github.com/jing-ny/second-look/blob/main/docs/HELP.md">check-a-pair form</a>, which measures how often people agree.
+  Send your answers there first, before you see the answers here. This page shows them.</p>
+</header>
+
+<noscript><p>This practice page needs JavaScript. The same pairs, with answers, are in the
+<a href="https://github.com/jing-ny/second-look/tree/main/site/pairs">repository</a>.</p></noscript>
+
+<section id="quiz" hidden>
+  <p class="progress" id="progress"></p>
+  <figure class="pair"><img id="pic" alt="" width="462" height="233"></figure>
+  <div class="choices" id="choices">
+    <button class="button" data-a="same">Same picture</button>
+    <button class="button" data-a="different">Different pictures</button>
+    <button class="button secondary" data-a="cant">Can't tell</button>
+  </div>
+  <div class="result" id="result" hidden>
+    <p id="verdict"></p>
+    <figure><img id="fit" alt="" width="688" height="284"><figcaption id="fitcap"></figcaption></figure>
+    <div class="choices"><button class="button" id="next">Next pair</button></div>
+  </div>
+</section>
+
+<section id="done" hidden>
+  <h2>Done</h2>
+  <p id="score"></p>
+  <p>"Can't tell" is a fair answer: when a person cannot decide, the scripts' overlay and the journal's full-size figure decide. Telling an ordinary repeat from a repeat worth checking is the step only a person can do, and it is where help counts most.</p>
+  <p>Now that you have seen the answers, please do not send these pairs to the form: it counts first looks only.
+  The open experiments are another way to help; none needs a wet lab.</p>
+  <div class="actions">
+    <a class="button" href="https://github.com/jing-ny/second-look/blob/main/EXPERIMENTS.md">Open experiments</a>
+    <a class="button secondary" href="index.html">How the tool works</a>
+  </div>
+</section>
+
+<footer>Early work. Open source under the MIT licence. <a href="https://github.com/jing-ny/second-look">Code and documents on GitHub</a>.</footer>
+</main>
+<script id="pairs" type="application/json">
+[
+ {
+  "id": "P01",
+  "kind": "microscopy",
+  "img": "pairs/img/P01.jpg",
+  "answer": "same",
+  "how": "two crops of one picture, shifted",
+  "fit": "116 points agree; scale 1.00, turned -0 deg; overlap 58% of the right panel",
+  "fit_img": "pairs/img/P01_fit.jpg"
+ },
+ {
+  "id": "P02",
+  "kind": "microscopy",
+  "img": "pairs/img/P02.jpg",
+  "answer": "different",
+  "how": "two pictures drawn the same way from different random seeds",
+  "fit": "no fit found",
+  "fit_img": "pairs/img/P02_fit.jpg"
+ },
+ {
+  "id": "P03",
+  "kind": "microscopy",
+  "img": "pairs/img/P03.jpg",
+  "answer": "same",
+  "how": "one picture mirrored and made lighter with less contrast",
+  "fit": "248 points agree; scale 1.00, turned 0 deg, mirrored; overlap 100% of the right panel",
+  "fit_img": "pairs/img/P03_fit.jpg"
+ },
+ {
+  "id": "P04",
+  "kind": "blot",
+  "img": "pairs/img/P04.jpg",
+  "answer": "same",
+  "how": "one strip enlarged 1.1x",
+  "fit": "18 points agree; scale 1.10, turned -0 deg; overlap 100% of the right panel",
+  "fit_img": "pairs/img/P04_fit.jpg"
+ },
+ {
+  "id": "P05",
+  "kind": "blot",
+  "img": "pairs/img/P05.jpg",
+  "answer": "different",
+  "how": "two strips with the same band strengths but separately drawn bands and noise",
+  "fit": "no fit found",
+  "fit_img": "pairs/img/P05_fit.jpg"
+ },
+ {
+  "id": "P06",
+  "kind": "microscopy",
+  "img": "pairs/img/P06.jpg",
+  "answer": "same",
+  "how": "one picture shrunk to 70 px, saved as a poor JPEG and blown up again",
+  "fit": "102 points agree; scale 1.00, turned -0 deg; overlap 100% of the right panel",
+  "fit_img": "pairs/img/P06_fit.jpg"
+ },
+ {
+  "id": "P07",
+  "kind": "blot",
+  "img": "pairs/img/P07.jpg",
+  "answer": "different",
+  "how": "two separately drawn strips",
+  "fit": "no fit found",
+  "fit_img": "pairs/img/P07_fit.jpg"
+ },
+ {
+  "id": "P08",
+  "kind": "microscopy",
+  "img": "pairs/img/P08.jpg",
+  "answer": "same",
+  "how": "two neighbouring parts of one picture that share a 40 px strip",
+  "fit": "30 points agree; scale 1.00, turned -0 deg; overlap 29% of the right panel",
+  "fit_img": "pairs/img/P08_fit.jpg"
+ },
+ {
+  "id": "P09",
+  "kind": "microscopy",
+  "img": "pairs/img/P09.jpg",
+  "answer": "different",
+  "how": "two neighbouring fields of one picture that do not overlap (15 px apart), each with three large dark cells drawn separately at about the same places",
+  "fit": "no fit found",
+  "fit_img": "pairs/img/P09_fit.jpg"
+ }
+]
+</script>
+<script>
+(function () {
+  var P = JSON.parse(document.getElementById('pairs').textContent), i = 0, right = 0, cant = 0;
+  var $ = function (id) { return document.getElementById(id); };
+  var word = { same: 'the same picture', different: 'two different pictures' };
+  function show() {
+    var p = P[i];
+    $('progress').textContent = 'Pair ' + (i + 1) + ' of ' + P.length + ' (' + p.kind + ')';
+    $('pic').src = p.img; $('pic').alt = 'Pair ' + p.id + ': two ' + p.kind + ' panels side by side';
+    $('result').hidden = true;
+    Array.prototype.forEach.call($('choices').children, function (b) { b.disabled = false; });
+  }
+  function answer(a) {
+    var p = P[i];
+    Array.prototype.forEach.call($('choices').children, function (b) { b.disabled = true; });
+    if (a === p.answer) right++; if (a === 'cant') cant++;
+    var lead = a === 'cant' ? 'You could not tell.' : (a === p.answer ? 'Right.' : 'Not this time.');
+    $('verdict').innerHTML = '<b>' + lead + '</b> These are ' + word[p.answer] + ': ' + p.how + '.';
+    $('fit').src = p.fit_img; $('fit').alt = 'The left panel fitted onto the right, with the difference';
+    $('fitcap').textContent = 'What the scripts found: ' + p.fit + '. Right tile: difference where they overlap.';
+    $('next').textContent = i + 1 < P.length ? 'Next pair' : 'See how you did';
+    $('result').hidden = false; $('next').focus();
+  }
+  Array.prototype.forEach.call($('choices').children, function (b) {
+    b.addEventListener('click', function () { answer(b.getAttribute('data-a')); });
+  });
+  $('next').addEventListener('click', function () {
+    i++;
+    if (i < P.length) return show();
+    $('quiz').hidden = true; $('done').hidden = false;
+    $('score').textContent = 'You got ' + right + ' of ' + P.length + ' right' + (cant ? ', and could not tell on ' + cant : '') + '.';
+  });
+  $('quiz').hidden = false; show();
+})();
+</script>
+</body>
+</html>
