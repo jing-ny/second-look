@@ -1,4 +1,4 @@
-/* second-look public page. No web fonts, no scripts, no tracking. */
+/* second-look public pages. No web fonts, no tracking; only practice.html has a script. */
 :root {
   --text: #1c1d1f; --muted: #5b5f66; --line: #dcdfe3; --accent: #245cc8; --panel: #f4f6f8;
   color-scheme: light dark;
