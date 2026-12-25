@@ -144,6 +144,8 @@ a:hover { text-decoration-color: var(--hit); }
 .pn:hover img { transform: scale(1.04); }
 .pn[aria-pressed="true"] { outline-color: #fff; }
 .pn:focus-visible { outline: 3px solid var(--glow); border-radius: 2px; }
+/* picked and under the keyboard: the white ring of a pick stays, with the focus colour around it */
+.pn[aria-pressed="true"]:focus-visible { outline-color: #fff; box-shadow: 0 0 0 8px var(--glow); z-index: 1; }
 .pn i { position: absolute; top: 0; bottom: 0; width: 45%; border: 3px solid var(--glow); opacity: 0; transition: opacity .3s .5s; pointer-events: none; }
 .pn[data-k="B"] i { right: 0; } .pn[data-k="F"] i { left: 0; }
 
