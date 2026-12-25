@@ -1,6 +1,8 @@
 """Fit A onto B (SIFT + RANSAC similarity), then measure and draw the overlap.
 
-usage: overlay.py <panels.json> <nameA> <nameB> <out.png>
+usage: overlay.py <panels.json> <nameA> <nameB> <out.png> [red|blue|orange|purple]
+The matching region has the same colour in A and B (default red). When one
+report shows several pairs, give each pair its own colour.
 Prints: transform, overlap as a share of each panel, ZNCC and mean absolute
 difference over the overlap, and ZNCC of B against the other-way null.
 """
@@ -9,6 +11,9 @@ import numpy as np, cv2
 sys.path.insert(0, __file__.rsplit("/", 1)[0])
 from panel_match import load, gray, UP
 
+COLOURS = {"red": (0, 0, 255), "blue": (255, 0, 0), "orange": (0, 140, 255), "purple": (160, 0, 160)}  # BGR
+colour = sys.argv[5] if len(sys.argv) > 5 else "red"
+if colour not in COLOURS: sys.exit(f"unknown colour {colour!r}; choose from: {', '.join(COLOURS)}")
 spec = json.load(open(sys.argv[1])); na, nb, out = sys.argv[2:5]
 a, b = load(spec[na]), load(spec[nb])
 sift = cv2.SIFT_create(nfeatures=6000, contrastThreshold=0.01, edgeThreshold=15)
@@ -43,8 +48,8 @@ Mi = cv2.invertAffineTransform(M)
 pa_out = big(a.copy()); pb_out = big(b.copy())
 cb = (cnt[0].astype(np.float32).reshape(-1, 2))
 ca = (cb @ Mi[:, :2].T + Mi[:, 2])
-cv2.polylines(pb_out, [(cb * S).astype(np.int32)], True, (0, 200, 0), 2)
-cv2.polylines(pa_out, [(ca * S).astype(np.int32)], True, (0, 0, 255), 2)
+cv2.polylines(pb_out, [(cb * S).astype(np.int32)], True, COLOURS[colour], 2)
+cv2.polylines(pa_out, [(ca * S).astype(np.int32)], True, COLOURS[colour], 2)
 wv = warped.copy(); wv[~mask] = 255
 diff = np.full_like(b, 255); d = np.abs(ga - gb).clip(0, 255).astype(np.uint8)
 diff[mask] = cv2.cvtColor(255 - d, cv2.COLOR_GRAY2BGR)[mask]

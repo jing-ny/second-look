@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>second-look: check your figures before you submit</title>
+<meta name="description" content="Check your own manuscript figures for a picture used twice, on your own computer, before you submit.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+
+<header>
+  <p class="name"><a href="index.html">second-look</a></p>
+  <h1>Check your figures before you submit</h1>
+  <p class="lead">A figure with twenty panels is easy to assemble wrongly: one file saved in the wrong folder is enough. Look once before a reader does.</p>
+</header>
+
+<section>
+  <h2>What to do</h2>
+  <p>You need a terminal, Python and poppler. <a href="https://github.com/jing-ny/second-look#quick-start">Install it once</a> (macOS, Linux, or Windows with WSL), then run this from the project folder:</p>
+  <pre><code>scripts/run_local.sh ~/my-manuscript/figures</code></pre>
+  <p>Give it your manuscript PDF or a folder of figures (PNG, JPEG, TIFF or BMP). Use the assembled figures at the highest resolution you have: panels are compared across all of them, supplement included.</p>
+  <p><b>Your files stay on your computer.</b> The scan uses no network, no account and no AI model.</p>
+</section>
+
+<section>
+  <h2>How to read the result</h2>
+  <p>Open <code>report.html</code>, at the place the last line of the run prints. Each pair shows two panels that look alike, where they sit in your figures, and how closely they match.</p>
+  <ul>
+    <li><b>Same sample, same condition?</b> An ordinary repeat, such as a shared control or an inset.</li>
+    <li><b>Different labels?</b> Open the original image files for both panels, not the assembled figure, and check which picture belongs where.</li>
+    <li><b>No pairs?</b> That does not prove the figures are fine. The scan misses repeats, above all in gels, blots and very small panels.</li>
+  </ul>
+</section>
+
+<section>
+  <h2>Next step</h2>
+  <ul>
+    <li><b>Wrong picture:</b> replace it from the original file. Then check whether any count or measurement used the wrong file too.</li>
+    <li><b>Repeat on purpose:</b> say so in the legend, for example "the control panel is the same as in Fig. 2a".</li>
+    <li><b>Either way:</b> run it again on the final figures, and keep the original files where you can find them.</li>
+    <li><b>Already published?</b> Write to the journal and ask for a correction. Journals handle these regularly.</li>
+  </ul>
+</section>
+
+<footer>
+  <p>Early work: thresholds are provisional and the tests so far are small.
+  <a href="index.html">How the tool works</a>. <a href="https://github.com/jing-ny/second-look">Code and documents on GitHub</a>.</p>
+</footer>
+
+</main>
+</body>
+</html>

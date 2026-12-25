@@ -10,6 +10,7 @@ Updated 2026-12-20. Numbers behind this: [LESSONS.md](LESSONS.md). Open question
 | Part | Script | State | Tested on |
 |---|---|---|---|
 | Fetch an open-access paper | `fetch_pmc_oa.sh`, `run_paper.sh` | works; a failed download is reported as such | 138 real packages, one rerun of 26 |
+| Check files on your own computer | `run_local.sh`, `prep_local.py`, `local_report.py` | works offline; not compared with `run_paper.sh` on a sample | made-up figures and one real paper |
 | Panel scan and sorting | `panelscan.py`, `triage.py`, `tiers.py` | works; thresholds provisional | about 5,300 raw matches in 29 random papers, 96% sorted away by type |
 | Context cards with the legend | `context_card.py`, `pdf_legend.py` | works; reads the next page when a figure fills its page | 302 real cards; layouts compared in E4 (open) |
 | Label reading | `skills/read-labels.md` | works with any chat model that reads images | 23 cards scored; E3 (open) |
@@ -18,6 +19,7 @@ Updated 2026-12-20. Numbers behind this: [LESSONS.md](LESSONS.md). Open question
 | Random sample | `pick_sample.py` | works; fixed seed, resumes after an interruption | the 60-paper E1 sample |
 | Run record | `manifest.py` | written by every `run_paper.sh` run | tests only |
 | Blot strips | `stripscan.py` (PR #5) | **experimental, not merged** | 3 ordinary papers; recall not measured |
+| Practice page (no code) | `site/practice.html` | works; shows the answers, so it does not count towards E2 or E3 | 9 practice pairs |
 | Check a pair (no code) | issue form, `site/pairs/`, `tally_pairs.py` | open for answers | 9 practice pairs |
 
 ## What is measured and what is not
