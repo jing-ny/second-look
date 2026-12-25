@@ -26,12 +26,18 @@ def main():
         shutil.copy(os.path.join(src, 'Fig1.png'), os.path.join(src, 'Fig1_copy.png'))
         open(os.path.join(src, 'broken.tif'), 'w').write('not a picture')
         open(os.path.join(src, 'notes.txt'), 'w').write('not a figure')
+        cv2.imwrite(os.path.join(src, 'blank.png'), np.full((300, 300, 3), 255, np.uint8))
         r = run(src, out); assert r.returncode == 0, r.stdout + r.stderr
         t1 = json.load(open(os.path.join(out, 'scan', 'tiers.json')))['tier1']; assert len(t1) == 1 and t1[0]['a'] != t1[0]['b'], t1
         h = open(os.path.join(out, 'report.html'), encoding='utf-8').read()
         for s in ('1 pair to look at', 'turned 90 degrees', 'Fig1.png and Fig1_copy.png', 'broken.tif: could not be read', '&lt;b&gt;Fig2.png'): assert s in h, s
         for s in ('<b>Fig2', 'http://', 'https://', '<script', d): assert s not in h, s
         assert h.count('src="data:image/jpeg') == 2, 'card and comparison expected'
+
+        j = json.load(open(os.path.join(out, 'report.json'))); q = j['pairs'][0]
+        assert j['pairs_total'] == 1 and q['pair'] == 1 and all(os.path.exists(os.path.join(out, q[k])) for k in ('card', 'compare')), j
+        assert j['not_scanned'][0]['file'] == 'broken.tif' and j['no_panels_found'] == ['blank.png'] and 'blank.png' in h, j
+        assert d not in json.dumps(j)
 
         # running again replaces the old result; a folder that is not ours is left alone
         os.remove(os.path.join(src, 'sub', '<b>Fig2.png'))

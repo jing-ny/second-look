@@ -1,7 +1,8 @@
 """One HTML file with the result of run_local.sh. It holds its pictures itself, has no script, and loads nothing.
+Beside it, report.json holds the same result for programs and agents, and <cards dir>/compare_NNN.jpg the comparison pictures.
 usage: local_report.py <scan dir> <tiers json> <cards dir> <out.html>
 The report describes what matches what, with numbers. It draws no conclusion."""
-import sys, os, json, base64, html, datetime
+import sys, os, re, json, base64, html, datetime
 import numpy as np, cv2
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))   # python -I does not add the script's folder
 import triage, manifest
@@ -46,7 +47,9 @@ def pair(n, t, S, src, cards):
     card = os.path.join(cards, f'card_{n:03d}.jpg')
     if os.path.exists(card):
         with open(card, 'rb') as f: o.append(f'<img alt="Both panels boxed in their figures" src="data:image/jpeg;base64,{base64.b64encode(f.read()).decode()}">')
-    if c: o.append(f'<p><b>Shared area:</b> A laid onto B; B; their difference after matching brightness, times 3 (white = same). Mean difference {c[1]:.1f} on a 0 to 255 scale.</p><img alt="A laid onto B, B, and their difference" src="{jpg(c[0])}">')
+    if c:
+        cv2.imwrite(os.path.join(cards, f'compare_{n:03d}.jpg'), c[0], [cv2.IMWRITE_JPEG_QUALITY, 88]); t['mean_difference'] = round(c[1], 1)
+        o.append(f'<p><b>Shared area:</b> A laid onto B; B; their difference after matching brightness, times 3 (white = same). Mean difference {c[1]:.1f} on a 0 to 255 scale.</p><img alt="A laid onto B, B, and their difference" src="{jpg(c[0])}">')
     return '\n'.join(o + ['</section>'])
 
 def main():
@@ -55,6 +58,8 @@ def main():
     flips = {(t['a'], str(t['box_a']), t['b'], str(t['box_b'])): t.get('flip', False) for t in R['tier1']}
     for t in T: t['flip'] = flips[(t['a'], str(t['box_a']), t['b'], str(t['box_b']))]
     S = {p['png']: p for p in I['pictures']}; total = len(R['tier1']); rest = sum(R['total'].values()) - total; same = I['same']
+    with open(os.path.join(os.path.dirname(scan), 'log.txt'), encoding='utf-8', errors='replace') as f:
+        bare = [S[k]['name'] for k in re.findall(r'^(\S+\.png) 0 panels$', f.read(), re.M) if k in S]
     m = manifest.build(scan, sorted({p['path'] for p in I['pictures']}), None, dict(min_points=10), 'run_local.sh ' + I['input'])
     json.dump(m, open(os.path.join(scan, 'manifest.json'), 'w'), indent=1)
     o = ['<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">',
@@ -66,10 +71,20 @@ def main():
          '<p><b>An empty list does not mean the figures are fine.</b> The scan misses repeats, above all in gels and blots, very small panels and low-resolution pictures.</p></div>']
     if I['problems']: o.append('<h2>Not scanned</h2><ul>' + ''.join(f"<li>{E(p['file'])}: {E(p['why'])}</li>" for p in I['problems']) + '</ul>')
     if same: o.append('<h2>Same picture, pixel for pixel</h2><p>Scanned once. Check that each copy is meant to be there.</p><ul>' + ''.join(f'<li>{E(a)} and {E(b)}</li>' for a, b in same) + '</ul>')
+    if bare: o.append(f'<h2>No picture panels found</h2><p>Nothing in these was compared. That is normal for charts and text; if one holds photographs, check it by eye.</p><ul>' + ''.join(f'<li>{E(x)}</li>' for x in bare) + '</ul>')
     if total: o.append('<h2>For each pair</h2><ol><li>Read the two printed labels. Are they the same sample and condition?</li><li>If so, or if the legend or methods explain the repeat, it is ordinary.</li><li>If not, open the original image files (your own work) or the full-size figure (someone else\'s) and compare by eye.</li></ol>')
     if total > len(T): o.append(f'<p><b>Only the first {len(T)} of {total} pairs are shown.</b></p>')
     o += [pair(n, t, S, src, cards) for n, t in enumerate(T)] + ['</main></body></html>']
     with open(out, 'w', encoding='utf-8') as f: f.write('\n'.join(o))
+    here = os.path.dirname(os.path.abspath(out)); rel = lambda kind, n: os.path.relpath(p, here) if os.path.exists(p := os.path.join(os.path.abspath(cards), f'{kind}_{n:03d}.jpg')) else None
+    keep = ('box_a', 'box_b', 'inliers', 'scale', 'angle', 'flip', 'zncc', 'overlap_share', 'mean_difference')
+    json.dump(dict(note='Leads for a person to check, not conclusions. The scan misses repeats: an empty list does not mean the figures are fine. '
+                        'If the paper is unpublished or confidential, do not open its pictures with an online model.',
+                   input=I['input'], pictures_scanned=len(S), pairs_total=total, other_matches_sorted_away=rest,
+                   pairs=[dict(pair=n + 1, a=S[t['a']]['name'], b=S[t['b']]['name'], **{k: t[k] for k in keep if k in t},
+                               card=rel('card', n), compare=rel('compare', n)) for n, t in enumerate(T)],
+                   not_scanned=I['problems'], no_panels_found=bare, identical_files=same),
+              open(os.path.join(here, 'report.json'), 'w'), indent=1)
     print(f'{total} {"pair" if total == 1 else "pairs"} to look at')
 
 if __name__ == '__main__': main()

@@ -23,11 +23,23 @@ brew install poppler                 # macOS
 sudo apt install poppler-utils       # Debian, Ubuntu
 ```
 
-Then, from a clone of this repo:
+Then, from a clone of this repo, install once:
 
 ```sh
 python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 .venv/bin/python tests/test_synthetic.py                              # no network; should print "ok"
+```
+
+| You have | Run | Result |
+|---|---|---|
+| **A file**: a PDF, a picture or a folder of figures | `scripts/run_local.sh <file or folder>` | one report to open in a browser |
+| **A PMCID** of an open-access paper | `scripts/run_paper.sh <PMCID>`, then the two lines below | cards and contact sheets |
+
+**AI agents:** read [AGENTS.md](AGENTS.md) first.
+
+**A paper by PMCID:**
+
+```sh
 scripts/run_paper.sh PMC0000000                                       # any open-access PMCID: fetch, scan, sort
 .venv/bin/python scripts/tiers.py work work/out PMC0000000            # tier-1 pairs + contact sheets
 .venv/bin/python scripts/context_card.py work/out.json work work/cards
@@ -37,32 +49,35 @@ Replace `PMC0000000` with the PMCID of an article in the PMC Open Access subset.
 through one real run, step by step, with what each command printed. `run_paper.sh` downloads the article's files from the
 public PMC Open Access bucket on AWS, so it needs a network connection; nothing else does.
 
-**Your own files.** For a manuscript, a downloaded PDF or a folder of figures (PDF, PNG, JPEG, TIFF, BMP):
+**A file on your computer:** a manuscript, a downloaded PDF or a folder of figures (PDF, PNG, JPEG, TIFF, BMP):
 
 ```sh
 scripts/run_local.sh ~/my-manuscript/figures        # or one PDF, or one picture
 ```
 
-It uses no network and no model, and writes one page to open in a browser: `work/local/<name>/report.html`. Running it again
+It uses no network and no model, and writes one page to open in a browser: `work/local/<name>/report.html`
+under the current folder. `report.json` beside it holds the same result for programs. PDF pages are drawn whole here, so the numbers
+differ slightly from a `run_paper.sh` run of the same paper. Running it again
 replaces that report. Short guides: [before you submit](site/authors.html), [reviewing or reading](site/readers.html).
 
 **What the output means**
 
 | You see | It means |
 |---|---|
+| `0 pairs to look at` from `run_local.sh` | Nothing reached the short list. The report says what was not scanned or held no picture panels. |
 | `0 cards` from `context_card.py`, `tier1 per paper: [0]` from `tiers.py` | Nothing reached tier 1. The run worked; no pair is left for a person to check. This is the usual result. |
 | `no PDF in the open-access bucket` | The article is not in the PMC Open Access subset, or its package holds no PDF, so it cannot be scanned this way. |
 | `N images, skipped as too large for this pass` | The article has more than 45 figure images. This pass skips it to keep run time short; see METHOD.md for the limits. |
 | `already done` | `work/<PMCID>/triage/triage.json` exists. Delete `work/<PMCID>` to run it again. |
 
-**Reading the labels on the cards.** Do not send unpublished or confidential figures to a chat model; read those labels yourself. Each card shows the two matched panels inside their figures. The next step is narrow:
+**Reading the labels on the cards.** A model may read the labels of a published paper. Do not send unpublished or confidential figures to one; read those labels yourself. Each card shows the two matched panels inside their figures. The next step is narrow:
 someone reads only the printed labels and says whether the two panels are presented as the same thing or as different things.
 
 1. Open a fresh conversation with a chat model that can read images, with no notes about the paper.
-2. Paste the text of [`skills/read-labels.md`](skills/read-labels.md), then attach the card images (`work/cards/card_001.jpg`, ...).
+2. Paste the text of [`skills/read-labels.md`](skills/read-labels.md), then attach the card images (`work/cards/card_000.jpg`, ...).
    Send a few cards per message if the model limits attachments.
 3. The model answers with one JSON line per card, for example:
-   `{"card": 1, "label_a": "Fig 3C, control", "label_b": "Fig 3D, treated", "kind": "different_label", "confidence": "high", "note": "two different groups"}`
+   `{"card": 0, "label_a": "Fig 3C, control", "label_b": "Fig 3D, treated", "kind": "different_label", "confidence": "high", "note": "two different groups"}`
 4. Cards marked `different_label` or `cannot_tell` are the ones a person checks by eye on the journal's own figure.
    Read [docs/WHY.md](docs/WHY.md#before-you-raise-anything) before doing anything with a result.
 

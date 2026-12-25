@@ -14,4 +14,5 @@ The page asks people to send their answers to the check-a-pair form first, becau
 `authors.html` and `readers.html` are the two guides behind the main buttons: what to do, how to read the result, next step.
 Neither has a script. The report they describe is written by `scripts/run_local.sh`.
 
-Publishing the page is the owner's step.
+Publishing the page is the owner's step: set Settings > Pages > Source to "GitHub Actions" once, then start the "publish site"
+workflow from the Actions tab. Nothing is published on a push.
