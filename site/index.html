@@ -39,19 +39,13 @@
 
 <main>
 
+<!-- In this order a phone shows the headline, the two ways in and the figure on its first screen.
+     A wide window puts the paragraph back under the headline (style.css, "hero"). -->
 <section class="hero">
-  <div class="hero-text">
-    <h1>Find the picture that appears <span class="twice" data-text="twice.">twice.</span></h1>
-    <p class="lead">second-look scans the figures of a research paper and lists the panels that look alike, even when one is turned, mirrored, cropped or resized. It runs on your own computer. A person checks the list and decides.</p>
-    <div class="btn-row">
-      <a class="btn hit" href="authors.html">Check my figures<svg><use href="#i-arrow"/></svg></a>
-      <a class="btn line" href="readers.html">Check a paper</a>
-    </div>
-    <ul class="trust">
-      <li><svg><use href="#i-check"/></svg>Nothing is uploaded</li>
-      <li><svg><use href="#i-check"/></svg>No account</li>
-      <li><svg><use href="#i-check"/></svg>Free and open source</li>
-    </ul>
+  <h1>Find the picture that appears <span class="twice" data-text="twice.">twice.</span></h1>
+  <div class="btn-row hero-cta">
+    <a class="btn hit" href="authors.html">Check my figures<svg><use href="#i-arrow"/></svg></a>
+    <a class="btn line" href="readers.html">Check a paper</a>
   </div>
 
   <div class="hero-fig">
@@ -91,6 +85,13 @@
         <noscript>Without scripts the panels cannot be picked. The answer: B and F. The right part of B and the left part of F show the same cells.</noscript></figcaption>
     </figure>
   </div>
+
+  <p class="lead">second-look scans the figures of a research paper and lists the panels that look alike, even when one is turned, mirrored, cropped or resized. It runs on your own computer. A person checks the list and decides.</p>
+  <ul class="trust">
+    <li><svg><use href="#i-check"/></svg>Nothing is uploaded</li>
+    <li><svg><use href="#i-check"/></svg>No account</li>
+    <li><svg><use href="#i-check"/></svg>Free and open source</li>
+  </ul>
 </section>
 
 <section class="wrap sec why" id="why">
@@ -317,7 +318,7 @@
   var q = function (s) { return demo.querySelector(s); };
   var panels = [].slice.call(demo.querySelectorAll('.pn')), by = {};
   panels.forEach(function (p) { by[p.dataset.k] = p; });
-  var say = q('.say'), nums = q('.nums'), m = q('.ov.m img'), g = q('.ov.g img');
+  var bench = q('.bench'), say = q('.say'), nums = q('.nums'), m = q('.ov.m img'), g = q('.ov.g img');
   var show = q('[data-do=show]'), report = q('[data-do=report]'), again = q('[data-do=again]'), picked = [];
   function draw() {
     var n = picked.length, hit = n === 2 && picked.slice().sort().join('') === 'BF';
@@ -331,14 +332,20 @@
     else if (hit) { say.textContent = 'B and F: the same cells, under two labels.'; nums.textContent = 'The scan: 935 matched points, correlation 1.00.'; }
     else { say.textContent = picked[0] + ' and ' + picked[1] + ': nothing lines up.'; nums.textContent = 'Different cells stay magenta and green. Try another pair.'; }
   }
+  // On a small screen the two picks are laid together below the panels: scroll there if it is out of view.
+  function reveal() {
+    var r = bench.getBoundingClientRect(); if (r.top >= 0 && r.bottom <= window.innerHeight) return;
+    var calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    bench.scrollIntoView({block: r.bottom > window.innerHeight ? 'end' : 'nearest', behavior: calm ? 'auto' : 'smooth'});
+  }
   panels.forEach(function (p) {
     p.addEventListener('click', function () {
       var k = p.dataset.k, i = picked.indexOf(k);
       if (picked.length === 2) picked = [k]; else if (i >= 0) picked.splice(i, 1); else picked.push(k);
-      draw();
+      draw(); if (picked.length === 2) reveal();
     });
   });
-  show.addEventListener('click', function () { picked = ['B', 'F']; draw(); });
+  show.addEventListener('click', function () { picked = ['B', 'F']; draw(); reveal(); });
   again.addEventListener('click', function () { picked = []; draw(); by.A.focus(); });
 })();
 </script>
