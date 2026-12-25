@@ -1,0 +1,55 @@
+# For AI agents
+
+You were probably asked to check the figures of a paper with this tool. This page is enough to do that.
+
+## Before you look at any figure
+
+**Ask whether the paper is published**, unless the user has said so or it is plainly a public article. The scan runs on this
+computer and is always fine. What matters is you: figures you open are sent to the service you run on.
+
+- **Published:** you may open the pictures and read the printed labels.
+- **Unpublished, under review, or you do not know:** do not open the figures, the report's pictures or the PDF's text. Give the user
+  the numbers from `report.json` and the path of `report.html`, and let them read the labels.
+
+## Run it
+
+Needs Python 3.12 or newer and poppler (`brew install poppler`, or `sudo apt install poppler-utils`). From a clone of this repository:
+
+```sh
+python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
+scripts/run_local.sh /path/to/paper.pdf        # a PDF, a picture, or a folder of them; no network
+```
+
+For a paper in the PMC Open Access subset with no file at hand, use `scripts/run_paper.sh <PMCID>` instead (see README.md).
+
+The last lines printed say where the results are. By default, in `work/local/<name>/` under the current folder:
+
+| File | What it is |
+|---|---|
+| `report.json` | Read this one. The pairs with their numbers, what was not scanned, and the paths of the pictures below |
+| `report.html` | The same for a person, in a browser. Large, because the pictures are inside it |
+| `scan/cards/card_000.jpg` | Pair 1: both panels boxed in their figures, with the printed labels |
+| `scan/cards/compare_000.jpg` | Pair 1: A laid onto B, B, and their difference (white = same) |
+
+If you cannot run commands, say so, and point the user to `site/readers.html` or `site/authors.html`.
+
+## Read the labels (published papers only)
+
+For each pair, follow [skills/read-labels.md](skills/read-labels.md): are the two panels presented as the same thing or as different
+things? It asks for a fresh model. If you ran the scan yourself, you may still read the labels, but say that you did both.
+Then read the legend and methods for an ordinary explanation, such as a shared control or an inset.
+
+## What to tell the user
+
+- Each pair: where the two panels are, their printed labels, how well they match, and any explanation the paper gives.
+- That this is a lead, not a conclusion, and that a person must compare the journal's full-size figure by eye.
+- That the scan misses repeats, so an empty list does not mean the figures are fine. Name anything listed as not scanned.
+
+## Do not
+
+- Guess at reasons or intent, or say that anyone did something wrong.
+- Write, draft or send a comment, report or message about a paper to anyone else. The person does that, in their own words
+  ([docs/WHY.md](docs/WHY.md#before-you-raise-anything)). Telling your own user what the tool found is fine.
+- Name a paper, author or lab in this repository's issues or pull requests.
+
+Changing the code? Read [CONTRIBUTING.md](CONTRIBUTING.md) first.

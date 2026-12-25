@@ -17,7 +17,7 @@ Each step names who acts. "Model" means a language model reading images; "human"
 | 11 | Decide what, if anything, to do | **human only** | outside this project |
 
 For files on your own computer (a manuscript, a PDF under review), `run_local.sh` does steps 2 to 4 and the measurements of
-step 6 without a network and writes one report. Read the labels yourself (step 5): unpublished figures do not go to a model.
+step 6 without a network and writes one report. For step 5, a model may read the labels of a published paper; for an unpublished or confidential one, read them yourself.
 
 Rules that hold at every step: describe what matches what, with numbers; do not guess at reasons or intent; if labels or
 legends give an ordinary explanation, drop the pair and write down why.
