@@ -2,7 +2,7 @@
 Covers: the positioned (-bbox-layout) route picking the caption nearest the panel; that call failing (as poppler
 26.04 does on some PDFs: std::out_of_range, empty output) and the plain -layout route taking over; a page with no
 caption; "no text layer" only when both calls are empty; and a caption taken from the top of the next page when the
-panel's page has none (#22).
+panel's page has none, or only a pointer such as "(See legend on next page.)" (#22).
 run: python tests/test_legend.py"""
 import os, importlib.util
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -104,4 +104,40 @@ def next_page():
     assert pl.legend('x.pdf', 5) == ('legend: page 5 has no text layer', '') and len(calls) == 2, calls
     print('ok: no caption on the page takes a caption from the top of the next page, on both routes, and nothing lower')
 
-if __name__ == '__main__': main(); next_page()
+STUB_PAGE = FIG_ONLY.replace('</flow>', '''<block xMin="50" yMin="740" xMax="500" yMax="750"><line><word>Figure</word><word>4.</word><word>(See</word><word>legend</word><word>on</word><word>next</word><word>page.)</word></line></block>
+</flow>''')
+
+def stub_caption():
+    page_stub({5: ((0, STUB_PAGE, ''), None), 6: ((0, NEXT_TOP_CAP, ''), None)})  # pointer on the page: next page read
+    h, t = pl.legend('x.pdf', 5, y_frac=0.9)
+    assert t == 'Figure 4. Next page legend' and 'top of next page 6' in h and 'page 5 points there' in h, (h, t)
+    page_stub({5: ((0, STUB_PAGE, ''), None), 6: ((0, NEXT_LOW_CAP, ''), None)})  # next page has none on top: pointer kept
+    assert pl.legend('x.pdf', 5) == ('legend, page 5 (PDF text layer)', 'Figure 4. (See legend on next page.)')
+    page_stub({5: ((0, STUB_PAGE, ''), None)})                                    # no next page: pointer kept
+    assert pl.legend('x.pdf', 5)[1] == 'Figure 4. (See legend on next page.)'
+    plain = 'Journal header\n\nFig. 6 Legend continued overleaf.\n\nBody.\n'                # plain route, other wording
+    top = 'Journal header\n\nFig. 6 Full legend. (A) Blot.\n\n' + 'Body text.\n' * 10
+    page_stub({5: (FAIL, (0, plain, '')), 6: (FAIL, (0, top, ''))})
+    h, t = pl.legend('x.pdf', 5)
+    assert t == 'Fig. 6 Full legend. (A) Blot.' and 'page 5 points there' in h and 'plain route' in h, (h, t)
+    long_cap = 'Figure 2. ' + 'Cells were treated as in the next experiment and imaged. ' * 3        # long caption that mentions "next"
+    page_stub({5: (FAIL, (0, 'Journal header\n\n' + long_cap + '\n', '')), 6: (FAIL, (0, top, ''))})
+    assert pl.legend('x.pdf', 5)[1] == long_cap.strip() and len(calls) == 2, calls     # a real caption: next page not read
+    page_stub({5: ((0, BBOX, ''), None)})                                        # ordinary caption: unchanged
+    assert pl.legend('x.pdf', 5)[1] == 'Figure 2. Upper legend' and calls == [('-bbox-layout', 5)], calls
+    # BMC layout: the next page starts with the running header, then "(See figure on previous page.)" and the legend in
+    # one block (bbox route) or one line (plain route). The back-pointer is dropped and the legend taken.
+    bmc = NEXT_TOP_CAP.replace('<word>Figure</word><word>4.</word>', '<word>(See</word><word>figure</word><word>on</word>'
+                               '<word>previous</word><word>page.)</word><word>Fig.</word><word>4</word>')
+    page_stub({5: ((0, STUB_PAGE, ''), None), 6: ((0, bmc, ''), None)})
+    h, t = pl.legend('x.pdf', 5)
+    assert t == 'Fig. 4 Next page legend' and 'page 5 points there' in h, (h, t)
+    page_stub({5: (FAIL, (0, plain, '')), 6: (FAIL, (0, 'Journal header\n\n(Figure on previous page.) Fig. 6 Full legend.\n(A) Blot.\n\n' + 'Body text.\n' * 10, ''))})
+    assert pl.legend('x.pdf', 5)[1] == 'Fig. 6 Full legend. (A) Blot.'
+    assert pl.unback('(See figure on previous page.) Fig. 3 X') == 'Fig. 3 X' and pl.unback('Fig. 3 see previous page') == 'Fig. 3 see previous page'
+    page_stub({5: ((0, FIG_ONLY, ''), None), 6: ((0, bmc.replace('Fig.</word><word>4', 'Body</word><word>text'), ''), None)})
+    assert 'no caption found' in pl.legend('x.pdf', 5)[0]                            # back-pointer alone is no caption
+    print('ok: a pointer caption ("see legend on next page", "overleaf") takes the caption from the top of the next page,'
+          ' and is kept when there is none; a leading "(See figure on previous page.)" on the next page is dropped')
+
+if __name__ == '__main__': main(); next_page(); stub_caption()
