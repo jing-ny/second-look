@@ -71,6 +71,7 @@ def main():
     quoted = (f"{n['matched_points']} matched points", f"about {n['matched_area_percent']}% of the smaller panel",
               f"correlation there {n['correlation']:.2f}")
     for s in quoted: assert s in index and s in report, f'pages and example-report.html disagree on: {s}'
+    assert 'href="index.html"' in report, 'example-report.html has no link back to the site'
     assert index.count(f"{n['matched_points']} matched points") == 2, 'the figure at the top and the report preview quote the same count'
     assert n['shared_percent'] == 45 and n['shift_percent'] == 55 and 'width: 45%' in css and 'translateX(22.5%)' in css, \
         'style.css lays B onto F for panels that share 45%: change both together'

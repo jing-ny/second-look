@@ -8,7 +8,8 @@ Writes into site/img/:
                                 each shows the same cells; the other four are separate fields.
   example-figure.jpg            the same six panels assembled as a labelled figure, to try the tool on.
 Then it runs scripts/run_local.sh on example-figure.jpg and writes
-  site/example-report.html      the report the tool gives for that figure, unchanged
+  site/example-report.html      the report the tool gives for that figure, with one line added at its top: a link
+                                back to the site, which says that it was added
   img/report-card.jpg, img/report-compare.jpg   the two pictures inside that report (the first cut to its top half)
   img/example.json              the numbers the pages quote (tests/test_site.py compares them with the pages)
 """
@@ -19,6 +20,10 @@ HERE = os.path.dirname(os.path.abspath(__file__)); IMG = os.path.join(HERE, 'img
 PW, PH, SHARE = 420, 336, 0.45                      # panel size in pixels; share of a panel that B and F have in common
 COLS, ROWS = ('Vehicle', '10 nM', '100 nM'), ('Day 1', 'Day 3')
 PAIR = ('B', 'F')
+# The report is shown as the tool wrote it. This one line goes on top, so that a visitor can get back to the site.
+BACK = ('<p class="m" style="margin:0 0 1.6rem;padding-bottom:.9rem;border-bottom:1px solid var(--l)">'
+        '<a href="index.html" style="color:var(--a);font-weight:600">&larr; Back to second-look</a><br>'
+        'Below is the report the tool wrote for the made-up figure on the home page. Only this line was added.</p>\n')
 
 def noise(rng, shape, sigma):
     n = cv2.GaussianBlur(rng.standard_normal(shape).astype(np.float32), (0, 0), sigma)
@@ -102,7 +107,8 @@ def main():
         assert J['pairs_total'] == 1, f"expected one pair, got {J['pairs_total']}"
         q = J['pairs'][0]; inside = lambda b, k: abs(b[0] - boxes[k][0]) < 12 and abs(b[1] - boxes[k][1]) < 12
         assert {k for k in boxes for b in (q['box_a'], q['box_b']) if inside(b, k)} == set(PAIR), 'the pair found is not B and F'
-        shutil.copy(os.path.join(out, 'report.html'), os.path.join(HERE, 'example-report.html'))
+        html = open(os.path.join(out, 'report.html'), encoding='utf-8').read(); assert html.count('<body><main>\n') == 1
+        open(os.path.join(HERE, 'example-report.html'), 'w', encoding='utf-8').write(html.replace('<body><main>\n', '<body><main>\n' + BACK))
         card = Image.open(os.path.join(out, q['card'])); w = card.width                 # the top half: both panels boxed in the figure
         card.crop((0, round(w * .0232), w, round(w * .311))).resize((1200, 345), Image.LANCZOS).save(os.path.join(IMG, 'report-card.jpg'), quality=82)
         shutil.copy(os.path.join(out, q['compare']), os.path.join(IMG, 'report-compare.jpg'))
