@@ -2,6 +2,7 @@
 
 Four static pages that explain the project in plain words and send each reader to the right guide (issue #13).
 No build step, no tracking, no forms, and nothing loads from another server. To preview, open `index.html` in a browser.
+Opened as a file, the browser's console shows one blocked font preload; the fonts still load, and a web server does not show it.
 
 | Page | What it is | Script in the page |
 |---|---|---|
