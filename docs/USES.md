@@ -2,7 +2,7 @@
 
 **Use it**
 
-- **Check your own work.** Run it on your manuscript's figures before submission; assembling multi-panel figures by hand is where most mix-ups happen.
+- **Check your own work.** Run it (`scripts/run_local.sh`, nothing leaves your computer) on your manuscript's figures before submission; assembling multi-panel figures by hand is where most mix-ups happen.
 - **Take a documented look at a paper you are reviewing, editing or reading.** You get numbers and overlays instead of an impression, and the human-accountability rules below apply.
 - **Support a formal review.** Research-integrity staff and others can use the output as one input among many.
 - **Teach with it.** Journal clubs and research-practice courses can rerun a publicly corrected example and discuss what an ordinary repeat looks like next to one a journal corrected.

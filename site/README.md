@@ -11,4 +11,7 @@ It is the only page with a script (inline, no network, nothing stored). Its pair
 from a plain file; `tests/test_practice.py` checks that the copy matches `pairs/pairs.json` and `pairs/answers.json`.
 The page asks people to send their answers to the check-a-pair form first, because it shows the answers.
 
+`authors.html` and `readers.html` are the two guides behind the main buttons: what to do, how to read the result, next step.
+Neither has a script. The report they describe is written by `scripts/run_local.sh`.
+
 Publishing the page is the owner's step.
