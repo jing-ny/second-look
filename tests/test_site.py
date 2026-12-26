@@ -115,8 +115,8 @@ def main():
         assert said in testing, f'testing.html no longer says: {said}'
         assert source in notes[name], f'docs/{name} no longer says "{source}": bring testing.html ("{said}") in step, then this list'
 
-    assert 'So far: 13 papers raised, 2 confirmed as a mix-up by the authors' in read('index.html') and \
-        '| Papers raised with the authors or in public (one comment each; a few cover more than one pair) | 13 |' in open(os.path.join(ROOT, 'docs', 'OUTCOMES.md'), encoding='utf-8').read() and \
+    assert 'So far: 14 papers raised, 2 confirmed as a mix-up by the authors' in read('index.html') and \
+        '| Papers raised with the authors or in public (one comment each; a few cover more than one pair) | 14 |' in open(os.path.join(ROOT, 'docs', 'OUTCOMES.md'), encoding='utf-8').read() and \
         '| The authors replied that a picture had been placed by mistake | 2 |' in open(os.path.join(ROOT, 'docs', 'OUTCOMES.md'), encoding='utf-8').read(), \
         'the home page and docs/OUTCOMES.md no longer give the same count: change both'
 
