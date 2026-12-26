@@ -141,6 +141,12 @@ def main():
     assert q['inliers'] > .5 * n['matched_points'] and q['zncc'] > .95, q            # other OpenCV builds find other points
     xs = sorted((q['box_a'][0], q['box_b'][0])); ys = sorted((q['box_a'][1], q['box_b'][1]))
     assert xs[1] - xs[0] > 300 and ys[1] - ys[0] > 300, 'the pair is not B (top row, middle) and F (bottom row, right)'
+    # The message for an AI assistant names the repository and AGENTS.md; the one for a draft tells it not to open the figures.
+    for name in ('authors.html', 'readers.html'):
+        msg = re.search(r'id="agent".*?<span class="c">(.*?)</span>', open(os.path.join(SITE, name)).read(), re.S).group(1)
+        assert 'github.com/jing-ny/second-look' in msg and 'AGENTS.md' in msg, f'{name}: the message names the repository and AGENTS.md'
+        if name == 'authors.html': assert 'not published: do not open the figures' in msg, 'the draft message keeps the figures closed'
+    assert os.path.exists(os.path.join(ROOT, 'AGENTS.md'))
     print(f"ok: {len(PAGES)} pages load nothing from elsewhere; scripts send and store nothing; {len(MEASURED)} numbers on testing.html match the notes; "
           f"the example figure gives 1 pair ({q['inliers']} matched points here, {n['matched_points']} quoted)")
 
