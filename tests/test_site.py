@@ -4,7 +4,8 @@
 3. Each font the stylesheet names is there, with its licence text.
 4. The four pages link to each other, start with a link that skips to the content, and close their tags in order.
 5. The example is real: scanning site/img/example-figure.jpg again gives one pair, panels B and F, and the numbers the pages
-   quote are the ones in site/img/example.json, which site/make_figures.py wrote from that scan.
+   quote are the ones in site/img/example.json, which site/make_figures.py wrote from that scan. The lines of the report
+   that the home page shows are in the example report word for word.
 6. The practice page shows parts of its pictures (one panel, or the difference alone). It cuts them where
    site/pairs/make_pairs.py puts the tiles, so the pictures must still have that layout.
 run: python tests/test_site.py"""
@@ -72,7 +73,9 @@ def main():
 
     n = json.loads(read('img', 'example.json')); index = read('index.html'); report = read('example-report.html')
     quoted = (f"{n['matched_points']} matched points", f"about {n['matched_area_percent']}% of the smaller panel",
-              f"correlation there {n['correlation']:.2f}")
+              f"correlation there {n['correlation']:.2f}", '<b>First panel (red box):</b> example-figure.jpg',
+              '<b>Second panel (blue box):</b> example-figure.jpg',
+              'To lay the first onto the second it is only shifted, not turned, mirrored or resized.')
     for s in quoted: assert s in index and s in report, f'pages and example-report.html disagree on: {s}'
     for back in ('index.html', 'authors.html', 'readers.html'):
         assert f'href="{back}"' in report, f'example-report.html has no link to {back}'

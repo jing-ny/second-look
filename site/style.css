@@ -275,6 +275,7 @@ main:focus { outline: none; }
 .sheet .tab i { width: .55rem; height: .55rem; border-radius: 50%; background: #c9c7d6; }
 .sheet .in { padding: clamp(1rem, 3vw, 1.6rem); display: grid; gap: .8rem; font: 400 .9375rem/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
 .sheet h3 { font: 700 1.25rem/1.2 system-ui, -apple-system, "Segoe UI", sans-serif; color: #1c1d1f; }
+.sheet h4 { margin: .3rem 0 0; font: 700 1.0625rem/1.2 system-ui, -apple-system, "Segoe UI", sans-serif; color: #1c1d1f; }
 .sheet .note { background: #f4f6f8; border-left: 4px solid #245cc8; padding: .6rem .9rem; border-radius: 0 6px 6px 0; }
 .band .sheet p { color: #1c1d1f; }
 .band .sheet .cols { color: #5b5f66; }
@@ -378,9 +379,6 @@ ol.rows > li > * { grid-column: 2; }
 .saydont h3 { font-size: 1rem; margin-bottom: .5rem; }
 .saydont ul { list-style: none; padding: 0; gap: .3rem; font-size: 1rem; line-height: 1.4; }
 .band figcaption, .hero-fig figcaption { color: var(--band-muted); }
-/* a line above the report preview: what its A and B stand for */
-.fig .pre { margin-bottom: .8rem; font-size: .9375rem; line-height: 1.45; color: var(--band-muted); }
-.fig .pre b { font-family: var(--display); color: #fff; }
 .next { display: grid; gap: 1.5rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); padding-block: clamp(2.5rem, 5vw, 4rem); }
 .next .strip { margin: 0; }
 

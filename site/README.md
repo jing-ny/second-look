@@ -10,7 +10,7 @@ Opened as a file, the browser's console shows two blocked font preloads; the fon
 | `authors.html` | Guide: check your own figures before you submit | Copy buttons for the commands |
 | `readers.html` | Guide: check a paper you are reviewing or reading | Copy buttons for the commands |
 | `practice.html` | Nine practice pairs, one at a time, with the answer after each | the quiz |
-| `example-report.html` | The report `scripts/run_local.sh` wrote for `img/example-figure.jpg`, with a box added on top: links back to the site and the guides, and what A and B stand for | none |
+| `example-report.html` | The report `scripts/run_local.sh` wrote for `img/example-figure.jpg`, with a box added on top: links back to the site and the guides, and which printed panels its pair is | none |
 
 Each script is written into its page, sends nothing and stores nothing. `tests/test_site.py` checks this, and that every
 picture, font and stylesheet a page uses is a file in this folder. The header and footer are repeated in the four pages:
