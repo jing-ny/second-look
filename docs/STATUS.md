@@ -3,7 +3,7 @@
 **Early, usable, not validated.** Every part below runs and has tests that need no network. None of the thresholds is
 validated, and recall on real published problems is barely measured. Treat every output as a lead for a person to check.
 
-Updated 2026-12-20. Numbers behind this: [LESSONS.md](LESSONS.md). Open questions: [../EXPERIMENTS.md](../EXPERIMENTS.md).
+Updated 2026-12-26. Numbers behind this: [LESSONS.md](LESSONS.md). Open questions: [../EXPERIMENTS.md](../EXPERIMENTS.md).
 
 ## Parts
 
@@ -30,5 +30,6 @@ Updated 2026-12-20. Numbers behind this: [LESSONS.md](LESSONS.md). Open question
 - **Recall on published problems (E2):** a first, coarse pass on 24 papers whose correction notice names a repeated image
   panel: of 44 named figures, 8 had a tier-1 pair on their page. That is figure level, not panel level, and the panel-level
   count is still open. Retracted papers mostly keep no figures in the open-access bucket, which limits this test.
-- **Label reading (E3):** too few cards to give an agreement rate.
+- **Label reading (E3):** too few cards to give an agreement rate. The 23 scored cards were drawn before the two panels of
+  a pair were renamed from A and B to first and second, on the cards and in the skill.
 - **Data tables (E10):** hits on 14 papers sorted by hand (see METHOD.md); a random sample of 30 is still open.

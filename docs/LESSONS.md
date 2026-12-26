@@ -24,3 +24,8 @@ Aggregate observations only. No paper names. Add yours by PR or by a "lesson" is
 - Two groups of authors, each asked about a pair that these scripts listed, replied that a picture had been used by mistake.
   One wrote that the journal had been asked for a correction, the other that it would be. Neither paper is named here until
   a correction is published, and two replies say nothing about how often a listed pair is a mistake.
+- Do not name the two panels of a pair with letters. The report and the cards said A and B, and figures print those letters
+  on their own panels: in the site's example "A" was the panel printed B, and two independent reviews of the site (by
+  models) both stumbled there. They are now the first and the second panel; the field names (`a`, `b`, `box_a`, `box_b`,
+  `label_a`, `label_b`) are unchanged. Cards drawn before the change, among them the 23 scored for E3, carry the old title
+  and were read with the old wording of the skill, so score them apart from cards drawn since, or draw them again.

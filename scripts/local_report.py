@@ -17,7 +17,8 @@ h1{font-size:1.5rem}h2{font-size:1.2rem;margin-top:2.2rem}.m{color:var(--m)}li,p
 def jpg(im, q=88): return 'data:image/jpeg;base64,' + base64.b64encode(cv2.imencode('.jpg', im, [cv2.IMWRITE_JPEG_QUALITY, q])[1]).decode()
 
 def compare(a, b, flip):
-    """A laid onto B, B, and their difference, cut to the shared area. None when the fit cannot be repeated."""
+    """The first panel laid onto the second, the second, and their difference, cut to the shared area.
+    None when the fit cannot be repeated."""
     r = triage.fit(a, b, flip)
     if r is None: return None
     bb = cv2.flip(b, 1) if flip else b; h, w = bb.shape[:2]
@@ -41,15 +42,15 @@ def pair(n, t, S, src, cards):
     crop = lambda name, x: cv2.imread(os.path.join(src, name))[x[1]:x[3], x[0]:x[2]]
     c = compare(crop(t['a'], t['box_a']), crop(t['b'], t['box_b']), t.get('flip', False))
     o = [f'<section class="pair"><h2>Pair {n + 1}</h2>',
-         f"<p><b>A (red box):</b> {E(a['name'])}<br><b>B (blue box):</b> {E(b['name'])}</p>",
-         f"<p>To lay A onto B it is {E(' and '.join(how)) if how else 'only shifted, not turned, mirrored or resized'}. "
+         f"<p><b>First panel (red box):</b> {E(a['name'])}<br><b>Second panel (blue box):</b> {E(b['name'])}</p>",
+         f"<p>To lay the first onto the second it is {E(' and '.join(how)) if how else 'only shifted, not turned, mirrored or resized'}. "
          f"{t['inliers']} matched points; the matched area covers about {t['overlap_share'] * 100:.0f}% of the smaller panel; correlation there {t['zncc']:.2f} (1 = same).</p>"]
     card = os.path.join(cards, f'card_{n:03d}.jpg')
     if os.path.exists(card):
         with open(card, 'rb') as f: o.append(f'<img alt="Both panels boxed in their figures" src="data:image/jpeg;base64,{base64.b64encode(f.read()).decode()}">')
     if c:
         cv2.imwrite(os.path.join(cards, f'compare_{n:03d}.jpg'), c[0], [cv2.IMWRITE_JPEG_QUALITY, 88]); t['mean_difference'] = round(c[1], 1)
-        o.append(f'<p><b>Shared area:</b> A laid onto B; B; their difference after matching brightness, times 3 (white = same). Mean difference {c[1]:.1f} on a 0 to 255 scale.</p><img alt="A laid onto B, B, and their difference" src="{jpg(c[0])}">')
+        o.append(f'<p><b>Shared area:</b> the first laid onto the second; the second; their difference after matching brightness, times 3 (white = same). Mean difference {c[1]:.1f} on a 0 to 255 scale.</p><img alt="The first panel laid onto the second, the second, and their difference" src="{jpg(c[0])}">')
     return '\n'.join(o + ['</section>'])
 
 def main():
@@ -79,7 +80,8 @@ def main():
     here = os.path.dirname(os.path.abspath(out)); rel = lambda kind, n: os.path.relpath(p, here) if os.path.exists(p := os.path.join(os.path.abspath(cards), f'{kind}_{n:03d}.jpg')) else None
     keep = ('box_a', 'box_b', 'inliers', 'scale', 'angle', 'flip', 'zncc', 'overlap_share', 'mean_difference')
     json.dump(dict(note='Leads for a person to check, not conclusions. The scan misses repeats: an empty list does not mean the figures are fine. '
-                        'If the paper is unpublished or confidential, do not open its pictures with an online model.',
+                        'If the paper is unpublished or confidential, do not open its pictures with an online model. '
+                        'In each pair, a and box_a are the first panel (red box in the pictures), b and box_b the second (blue box).',
                    input=I['input'], pictures_scanned=len(S), pairs_total=total, other_matches_sorted_away=rest,
                    pairs=[dict(pair=n + 1, a=S[t['a']]['name'], b=S[t['b']]['name'], **{k: t[k] for k in keep if k in t},
                                card=rel('card', n), compare=rel('compare', n)) for n, t in enumerate(T)],

@@ -33,11 +33,14 @@ def main():
         for s in ('1 pair to look at', 'turned 90 degrees', 'Fig1.png and Fig1_copy.png', 'broken.tif: could not be read', '&lt;b&gt;Fig2.png'): assert s in h, s
         for s in ('<b>Fig2', 'http://', 'https://', '<script', d): assert s not in h, s
         assert h.count('src="data:image/jpeg') == 2, 'card and comparison expected'
+        # the two panels of a pair are "first" and "second", never A and B: figures print those letters on their own panels
+        for s in ('First panel (red box):', 'Second panel (blue box):', 'To lay the first onto the second it is ', 'the first laid onto the second; the second;'): assert s in h, s
+        for s in ('A (red box)', 'B (blue box)', 'A onto B', 'laid onto B'): assert s not in h, s
 
         j = json.load(open(os.path.join(out, 'report.json'))); q = j['pairs'][0]
         assert j['pairs_total'] == 1 and q['pair'] == 1 and all(os.path.exists(os.path.join(out, q[k])) for k in ('card', 'compare')), j
         assert j['not_scanned'][0]['file'] == 'broken.tif' and j['no_panels_found'] == ['blank.png'] and 'blank.png' in h, j
-        assert d not in json.dumps(j)
+        assert d not in json.dumps(j) and 'a and box_a are the first panel' in j['note'], j['note']
 
         # running again replaces the old result; a folder that is not ours is left alone
         os.remove(os.path.join(src, 'sub', '<b>Fig2.png'))
