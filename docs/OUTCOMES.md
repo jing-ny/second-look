@@ -7,11 +7,13 @@ the journal, or commented in public, and something came back.
 
 | Outcome | Count |
 |---|---|
+| Pairs raised with the authors or in public | 6 |
 | The authors replied that a picture had been placed by mistake | 2 |
-| An ordinary explanation was given (shared control, inset, panel shown again) | not counted yet |
-| No answer | not counted yet |
+| An ordinary explanation was given (shared control, inset, panel shown again) | 0 |
+| No reply from the authors yet | 4 |
 
-As of 2026-12-26. Two replies are not a rate: they say nothing about how often a listed pair is a mistake.
+As of 2026-12-26. Six pairs are not a rate: they say nothing about how often a listed pair is a mistake, and the pairs raised were
+chosen by a person, not drawn at random.
 
 ## Add yours
 
