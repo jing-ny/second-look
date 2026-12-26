@@ -37,7 +37,7 @@ def run(out, seed, n):
         return (IMAGING if url.split('.1/')[0].endswith('01') else T['T3']).encode()
     def scan(pid, o, top):
         scanned.append(pid); d = f'{o}/cards/{pid}'; os.makedirs(d, exist_ok=True)
-        json.dump([dict(card=f'{d}/card_000.jpg', inliers=40, scale=1.0, angle=0.0, moved=False)], open(d + '/cards.json', 'w'))
+        json.dump([dict(card=0, a='p0-001.png', b='p0-002.png', zncc=0.9, overlap_share=0.5, inliers=40, scale=1.0, angle=0.0, moved=False)], open(d + '/cards.json', 'w'))
         return 1
     real = rb.get, rb.scan, rb.PAUSE
     rb.get, rb.scan, rb.PAUSE = get, scan, 0
@@ -57,6 +57,7 @@ def check_runs():
         assert c['seen'] == len(rows) == 6 and c['scanned'] == len(sa) == 3 and c['with_tier1_pair'] == 3 and c['cards'] == 3, c
         assert c['skipped'] == {'few mentions of imaging or blots': 3} and c['errors'] == 0, c
         assert s['seed'] == 7 and s['ids'] == '40000-95000' and len(s['cards']) == 3
+        assert all(x['card'].endswith('/card_000.jpg') and x['paper'] in x['card'] and x['zncc'] == 0.9 for x in s['cards'])
         assert all(r['id'].endswith(('01', '02')) for r in rows), 'the article with one figure is never taken'
         d2, s2 = run(a, 7, 6)                                    # same folder, same seed: nothing is scanned twice
         assert not set(s2) & set(sa) and len({json.loads(l)['id'] for l in open(a + '/papers.jsonl')}) == 12

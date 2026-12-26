@@ -99,8 +99,9 @@ def summary(out, settings):
         cj = f'{out}/cards/{r["id"]}/cards.json'
         if os.path.exists(cj):
             for c in json.load(open(cj)):
-                cards.append(dict(card=f'{out}/cards/{r["id"]}/{os.path.basename(c["card"])}', paper=r['id'],
-                                  inliers=c.get('inliers'), scale=c.get('scale'), angle=c.get('angle'), moved=c.get('moved')))
+                cards.append(dict(card=f'{out}/cards/{r["id"]}/card_{c["card"]:03d}.jpg', paper=r['id'], a=c.get('a'), b=c.get('b'),
+                                  inliers=c.get('inliers'), scale=c.get('scale'), angle=c.get('angle'), zncc=c.get('zncc'),
+                                  overlap_share=c.get('overlap_share'), moved=c.get('moved')))
     return dict(tool='run_batch.py', utc=datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'), **settings,
                 counts=dict(seen=len(rs), skipped=skipped, scanned=len(scanned), with_tier1_pair=sum(r['tier1'] > 0 for r in scanned),
                             errors=sum('error' in r for r in rs), cards=len(cards)),
