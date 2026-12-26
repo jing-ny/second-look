@@ -3,7 +3,7 @@ usage: run_batch.py [--minutes 30] [--seed 1] [--out work/batch] [--ids 40000-95
 
 What it does, until the minutes are used up:
   1. Draws a random five-digit number from --ids and lists the articles in the PMC Open Access bucket whose number begins
-     with it (PMC40000.. to PMC94999.. is roughly 2014 to 2022). Takes up to three of them at random.
+     with it (numbers beginning 40000 to 94999 are roughly 2014 to 2022). Takes up to three of them at random.
   2. Keeps an article that has 4 to 45 picture files, a text file and a PDF, under 120 MB in all.
   3. Reads its text. Skips it when the text begins as a correction or retraction notice, or mentions imaging or blots
      fewer than three times.

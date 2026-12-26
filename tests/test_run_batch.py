@@ -65,7 +65,7 @@ def check_runs():
 def check_errors_are_counted():
     with tempfile.TemporaryDirectory() as a:
         def get(url):
-            if 'prefix=' in url: return listing({'PMC5000001': full('PMC5000001')}).encode()
+            if 'prefix=' in url: return listing({'P1': full('P1')}).encode()
             raise OSError('no route')
         real = rb.get, rb.PAUSE; rb.get, rb.PAUSE = get, 0
         try: rb.main(['--minutes', '5', '--out', a, '--jobs', '1', '--max-papers', '1'])
