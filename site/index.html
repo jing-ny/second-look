@@ -353,15 +353,26 @@
     var calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     bench.scrollIntoView({block: r.bottom > window.innerHeight ? 'end' : 'nearest', behavior: calm ? 'auto' : 'smooth'});
   }
+  // The second click of a double click must not undo the first. When two panels have been laid together, and after
+  // "Show me" or "Again", other controls come under the pointer, so no click in the figure counts for 0.4 s. After a
+  // first pick only that panel is held, so that two panels can still be picked quickly.
+  var until = 0, only = null;
+  function hold(el) { until = Date.now() + 400; only = el || null; }
+  function held(el) { return Date.now() < until && (!only || only === el); }
   panels.forEach(function (p) {
     p.addEventListener('click', function () {
+      if (held(p)) return;
       var k = p.dataset.k, i = picked.indexOf(k);
       if (picked.length === 2) picked = [k]; else if (i >= 0) picked.splice(i, 1); else picked.push(k);
-      draw(); if (picked.length === 2) reveal();
+      draw(); if (picked.length === 2) { hold(); reveal(); } else hold(p);
     });
   });
-  show.addEventListener('click', function () { picked = ['B', 'F']; draw(); reveal(); report.focus({preventScroll: true}); });
-  again.addEventListener('click', function () { picked = []; draw(); by.A.focus(); });
+  show.addEventListener('click', function () {
+    if (held(show)) return;
+    picked = ['B', 'F']; draw(); hold(); reveal(); report.focus({preventScroll: true});
+  });
+  again.addEventListener('click', function () { if (held(again)) return; picked = []; draw(); hold(); by.A.focus(); });
+  report.addEventListener('click', function (e) { if (held(report)) e.preventDefault(); });
 })();
 </script>
 </body>
