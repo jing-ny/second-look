@@ -29,7 +29,7 @@ The tools here produce leads, never conclusions. A match says two regions look a
 
 If, after checking the journal's own full-size figure, you still think a pair needs an explanation:
 
-- **Raise it yourself, under your own name or your own PubPeer account.** Nobody posts for you, and nothing in this repository writes the post. You read the figure, you decide, you answer for it.
+- **Raise it yourself, under your own name or your own PubPeer account.** Nobody posts for you, and nothing in this repository writes the post. An assistant may write a first draft if you ask for one after checking the figure yourself; you revise it and post it. You read the figure, you decide, you answer for it.
 - **Describe, do not accuse.** Say which panels look alike, where, and what you checked (legend, Methods, supplement, existing corrections). Leave out guesses about why it happened. Read [PubPeer's FAQ and commenting rules](https://pubpeer.com/static/faq) before you post.
 - **Box a matching region in one colour.** Use the same colour in both panels, and a new colour for each further pair (`overlay.py` takes the colour as its last argument). On PubPeer, write "no. 1" rather than "#1", which turns into a link to comment 1.
 - **Know the usual routes.** Journals and institutions handle concerns under [COPE](https://publicationethics.org/) guidance. COPE's [flowchart for image concerns about a published article](https://publicationethics.org/resources/flowcharts/image-manipulation-published-article) shows the steps an editor is expected to take when a reader raises one. Writing to the journal or the authors is often the better first step.

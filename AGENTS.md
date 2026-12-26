@@ -51,7 +51,8 @@ Then read the legend and methods for an ordinary explanation, such as a shared c
 ## Do not
 
 - Guess at reasons or intent, or say that anyone did something wrong.
-- Write, draft or send a comment, report or message about a paper to anyone else. The person does that, in their own words
+- Send or post a comment, report or message about a paper to anyone else, or draft one unasked. If your user asks, and has
+  checked the journal's figure themselves, you may write a first draft; they revise it, post it and answer for it
   ([docs/WHY.md](docs/WHY.md#before-you-raise-anything)). Telling your own user what the tool found is fine.
 - Name a paper, author or lab in this repository's issues or pull requests.
 
