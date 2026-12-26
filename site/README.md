@@ -10,7 +10,6 @@ Opened as a file, the browser's console shows two blocked font preloads; the fon
 | `index.html` | Home page. The figure at the top is a small exercise: pick the two panels that show the same cells | lays the two picked panels onto each other |
 | `authors.html` | Guide: check your own figures before you submit | Copy buttons for the commands |
 | `readers.html` | Guide: check a paper you are reviewing or reading | Copy buttons for the commands |
-| `practice.html` | Nine practice pairs, one at a time, with the answer after each | the quiz |
 | `testing.html` | How the tool is tested: five questions, each with how it is asked, the numbers so far and what they do not show; then what is defined but not finished, and ideas nobody has started | none |
 | `example-report.html` | The report `scripts/run_local.sh` wrote for `img/example-figure.jpg`, with a box added on top: links back to the site and the guides, and which printed panels its pair is | none |
 
@@ -26,7 +25,7 @@ an idea that someone takes up moves to `EXPERIMENTS.md` and to the list above it
 Every page starts with a "Skip to main content" link, which shows when the Tab key reaches it. A link that leaves the site
 carries a small arrow. The links at the top and the step bar of a guide wrap onto a second row when they do not fit: a
 row that scrolls sideways would cut off the ring that a focused link draws around itself. A window narrower than 640 pixels
-shows three links at the top (the two guides and the practice page); the footer links to the testing page and to the code.
+shows the two guides at the top; the footer links to the testing page and to the code.
 
 ## Pictures
 
@@ -44,15 +43,9 @@ headline beside panels B and F laid onto each other. Redo it by hand if the head
 `img/favicon.svg` is the mark in the browser's tab. `img/favicon-32.png` is the same mark for a browser that does not take
 an SVG there, and `img/apple-touch-icon.png` (180 by 180 pixels, on white) is for a phone's home screen.
 
-Do not redraw `pairs/img/`. Experiments E2 and E3 measure answers on exactly those pictures.
-
-`practice.html` holds a copy of the pair data so that it works from a plain file; `tests/test_practice.py` checks that the
-copy matches `pairs/pairs.json` and `pairs/answers.json`. The page asks people to send their answers to the check-a-pair
-form first, because it shows the answers.
-
-The page shows parts of those pictures: two strips one above the other, and of the answer picture only the last tile, the
-difference. Its script cuts them where `pairs/make_pairs.py` puts the tiles; `tests/test_site.py` checks that the pictures
-still have that layout. A picture of another size is shown whole.
+`img/looks-*.jpg` are three made-up pairs shown on the readers' guide: the same picture mirrored, two parts that share a
+strip, and two pictures that are only alike. A script drew them for a practice page that has been removed (it is in the
+Git history as `site/pairs/make_pairs.py`).
 
 After an answer, the verdict and the Next button take the place of the three answer buttons, so nothing above them moves.
 Because they share one place, a click within 0.4 s of the last one is ignored: a double click neither skips an answer nor

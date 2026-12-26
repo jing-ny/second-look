@@ -108,7 +108,6 @@ purpose; [docs/METHOD.md](docs/METHOD.md#data-tables-datarepeatspy) says what co
 | How matching and sorting work, and the known limits | [docs/METHOD.md](docs/METHOD.md) |
 | What we have learned so far, in numbers | [docs/LESSONS.md](docs/LESSONS.md) |
 | How far along it is | [docs/STATUS.md](docs/STATUS.md) |
-| Help without writing code: look at a pair and say what you see | [docs/HELP.md](docs/HELP.md) |
 | Open experiments you can pick up | [EXPERIMENTS.md](EXPERIMENTS.md) |
 | How to contribute | [CONTRIBUTING.md](CONTRIBUTING.md) |
 
