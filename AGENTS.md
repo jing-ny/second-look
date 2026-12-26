@@ -36,6 +36,23 @@ Say "first panel" and "second panel", not A and B: figures print those letters o
 
 If you cannot run commands, say so, and point the user to `site/readers.html` or `site/authors.html`.
 
+## Scan a random batch of open-access papers
+
+If the user asks you to look for new pairs, and not to check one paper:
+
+```sh
+.venv/bin/python scripts/run_batch.py --minutes 30 --seed 1      # another seed draws other papers; needs network
+```
+
+It draws published open-access articles at random from the PMC bucket, scans those whose text mentions imaging or blots, and
+writes `work/batch/summary.json`: the counts, and one card per pair to read. These papers are published, so you may open the
+cards. Then, for each card, do the two steps below (labels, then legend and methods), and give the user a short list.
+
+- Most cards have an ordinary reason. Expect to set aside nearly all of them, and say how many you set aside and why.
+- Check Europe PMC or the journal page for a correction, retraction or expression of concern before you list a pair.
+- Tell the user counts and the short list only. Do not publish a list of the papers scanned, and keep `work/` out of commits.
+- Before anything is raised, the user compares the journal's full-size figure themselves.
+
 ## Read the labels (published papers only)
 
 For each pair, follow [skills/read-labels.md](skills/read-labels.md): are the two panels presented as the same thing or as different

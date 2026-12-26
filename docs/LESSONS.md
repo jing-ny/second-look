@@ -16,7 +16,7 @@ Aggregate observations only. No paper names. Add yours by PR or by a "lesson" is
   text file and a PDF, under 120 MB. Skipped (960): text that mentions imaging or blots fewer than three times, or that begins
   as a correction or retraction notice. A fresh model read the labels of up to 8 pairs per paper; after that, a reading of
   legends and methods and a second fresh reading, 13 pairs in 10 papers were left for a person. These are counts for imaging
-  papers, not for papers in general, and the script that drew the sample is not in the repository yet.
+  papers, not for papers in general. `scripts/run_batch.py` draws a batch the same way.
 - On 5 pairs with a published answer, the scan plus label reading dismissed none. Five is too few to call a sensitivity.
 - Data tables repeat by design far more often than by mistake. In the Source Data of 14 papers, 136 of 172 matching column
   pairs came from one sheet that repeats every figure's own sheet. Grouping pairs by sheet turned that paper's 133 lines into 11.

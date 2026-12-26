@@ -33,6 +33,7 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 | You have | Run | Result |
 |---|---|---|
 | **A file**: a PDF, a picture or a folder of figures | `scripts/run_local.sh <file or folder>` | one report to open in a browser |
+| **Nothing yet**: you want to look for new pairs | `.venv/bin/python scripts/run_batch.py --minutes 30 --seed 1` | counts and cards for a random batch of open-access papers |
 | **A PMCID** of an open-access paper | `scripts/run_paper.sh <PMCID>`, then the two lines below | cards and contact sheets |
 
 **AI agents:** read [AGENTS.md](AGENTS.md) first.
