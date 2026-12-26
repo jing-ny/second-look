@@ -184,7 +184,7 @@ def build():
         ('P08', 'microscopy', t2.crop((0, 0, 260, 130)), t2.crop((0, 90, 260, 220)), 'same',
          'two neighbouring parts of one picture that share a 40 px strip'),
         ('P09', 'microscopy', n1, n2, 'different',
-         'two neighbouring fields of one picture that do not overlap (15 px apart), each with three large dark cells '
+         'two neighbouring fields that do not overlap (15 px apart), each with three large dark cells '
          'drawn separately at about the same places'),
     ]
     os.makedirs(OUT, exist_ok=True)

@@ -5,50 +5,185 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>second-look: check your figures before you submit</title>
 <meta name="description" content="Check your own manuscript figures for a picture used twice, on your own computer, before you submit.">
+<meta property="og:title" content="second-look: check your figures before you submit">
+<meta property="og:description" content="Check your own manuscript figures for a picture used twice, on your own computer, before you submit.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://jing-ny.github.io/second-look/img/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0b1030">
+<link rel="icon" href="img/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<link rel="preload" href="fonts/Archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/SourceSerif4.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<main>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-arrow" viewBox="0 0 16 16"><path d="M2 8h11M9 3.5 13.5 8 9 12.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-out" viewBox="0 0 16 16"><path d="M5 11 11.5 4.5M6 4h6v6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-check" viewBox="0 0 16 16"><path d="M2.5 8.5 6.2 12 13.5 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-mark" viewBox="0 0 24 24"><rect x="1" y="1" width="15" height="15" rx="2" style="fill:#e6007e"/><rect x="8" y="8" width="15" height="15" rx="2" style="fill:var(--pair)"/><rect x="8" y="8" width="8" height="8" style="fill:var(--mark-ab, var(--ink))"/></symbol>
+</svg>
+<a class="skip" href="#main">Skip to main content</a>
 
-<header>
-  <p class="name"><a href="index.html">second-look</a></p>
-  <h1>Check your figures before you submit</h1>
-  <p class="lead">A figure with twenty panels is easy to assemble wrongly: one file saved in the wrong folder is enough. Look once before a reader does.</p>
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="index.html"><svg class="mark"><use href="#i-mark"/></svg>second-look</a>
+    <nav aria-label="Main">
+      <a class="opt" href="index.html#how">How it works</a>
+      <a href="authors.html" aria-current="page">Authors</a>
+      <a href="readers.html">Reviewers and readers</a>
+      <a href="practice.html">Practice</a>
+      <a href="testing.html" class="opt">Testing</a>
+      <a class="opt" href="https://github.com/jing-ny/second-look">GitHub<svg><use href="#i-out"/></svg></a>
+    </nav>
+  </div>
 </header>
 
-<section>
-  <h2>What to do</h2>
-  <p>You need a terminal, Python and poppler. <a href="https://github.com/jing-ny/second-look#quick-start">Install it once</a> (macOS, Linux, or Windows with WSL), then run this from the project folder:</p>
-  <pre><code>scripts/run_local.sh ~/my-manuscript/figures</code></pre>
-  <p>Give it your manuscript PDF or a folder of figures (PNG, JPEG, TIFF or BMP). Use the assembled figures at the highest resolution you have: panels are compared across all of them, supplement included.</p>
-  <p><b>Your files stay on your computer.</b> The scan uses no network, no account and no AI model.</p>
+<main id="main" tabindex="-1">
+<section class="ghead">
+  <div class="wrap">
+    <div class="txt">
+      <p class="kicker">Guide for authors</p>
+      <h1>Check your figures before you submit</h1>
+      <p class="lead">A figure with twenty panels is easy to assemble wrongly: one file saved in the wrong folder is enough. Look once before a reader does.</p>
+      <ul class="chips"><li>Your files stay on your computer</li><li>No network, no account, no AI model</li><li>PDF, PNG, JPEG, TIFF, BMP</li></ul>
+    </div>
+    <div class="term"><div class="bar"><span>A run on the example figure</span></div><pre><span class="p">$ </span><span>scripts/run_local.sh site/img/example-figure.jpg</span>
+<span class="o">1 file, 1 picture
+Comparing panels; this can take a few minutes.</span>
+<span class="k">1 pair to look at</span>
+<span class="o">Report: work/local/example-figure/report.html</span></pre></div>
+  </div>
 </section>
+<nav class="toc" aria-label="Steps"><div class="wrap"><a href="#install"><b>1</b>Install</a><a href="#run"><b>2</b>Run</a><a href="#read"><b>3</b>Read the report</a><a href="#next"><b>4</b>Next step</a></div></nav>
 
-<section>
-  <h2>How to read the result</h2>
-  <p>Open <code>report.html</code>, at the place the last line of the run prints. Each pair shows two panels that look alike, where they sit in your figures, and how closely they match.</p>
-  <ul>
-    <li><b>Same sample, same condition?</b> An ordinary repeat, such as a shared control or an inset.</li>
-    <li><b>Different labels?</b> Open the original image files for both panels, not the assembled figure, and check which picture belongs where.</li>
-    <li><b>No pairs?</b> That does not prove the figures are fine. The scan misses repeats, above all in gels, blots and very small panels.</li>
-  </ul>
+<div class="wrap">
+
+  <section class="gstep" id="install">
+    <div>
+      <h2><span class="n">1</span>Install it once</h2>
+      <p>You need a terminal, Git and Python 3.12 or newer. It runs on macOS, on Linux, and on Windows with WSL.</p>
+      <p>To see which Python you have, run <code>python3 --version</code> first. If it is older than 3.12, install a newer one before the last block (on macOS, <code>brew install python</code> does it).</p>
+      <p>poppler reads the pictures out of a PDF. On macOS, <code>brew</code> is Homebrew, a package manager you may have to install first. The last block downloads the code and installs its Python packages into that one folder.</p>
+    </div>
+    <div>
+      <div class="term"><div class="bar"><span>macOS</span></div><pre><span class="p">$ </span><span class="c">brew install poppler</span></pre></div>
+      <div class="term"><div class="bar"><span>Debian, Ubuntu, Windows with WSL</span></div><pre><span class="p">$ </span><span class="c">sudo apt install poppler-utils</span></pre></div>
+      <div class="term"><div class="bar"><span>Then, on any of them</span></div><pre><span class="p">$ </span><span class="c">git clone https://github.com/jing-ny/second-look.git</span>
+<span class="p">$ </span><span class="c">cd second-look</span>
+<span class="p">$ </span><span class="c">python3 -m venv .venv &amp;&amp; .venv/bin/pip install -r requirements.txt</span></pre></div>
+    </div>
+  </section>
+
+  <section class="gstep" id="run">
+    <div>
+      <h2><span class="n">2</span>Run it on your figures</h2>
+      <p>Give it your manuscript PDF or a folder of figures. Use the assembled figures at the highest resolution you have: panels are compared across all of them, supplement included.</p>
+      <p>New here? Run the example figure first, with the block marked "Try it on the example figure". It ships with the code, and the run should end with <code>1 pair to look at</code> and the path of the report.</p>
+    </div>
+    <div>
+      <div class="term"><div class="bar"><span>A folder of figures</span></div><pre><span class="p">$ </span><span class="c">scripts/run_local.sh ~/my-manuscript/figures</span></pre></div>
+      <div class="term"><div class="bar"><span>Or one PDF</span></div><pre><span class="p">$ </span><span class="c">scripts/run_local.sh ~/my-manuscript/manuscript.pdf</span></pre></div>
+      <div class="term"><div class="bar"><span>Try it on the example figure</span></div><pre><span class="p">$ </span><span class="c">scripts/run_local.sh site/img/example-figure.jpg</span>
+<span class="o">1 file, 1 picture
+Comparing panels; this can take a few minutes.</span>
+<span class="k">1 pair to look at</span>
+<span class="o">Report: work/local/example-figure/report.html</span></pre></div>
+      <p class="note calm"><b>Your files stay on your computer.</b> The scan uses no network, no account and no AI model.</p>
+    </div>
+  </section>
+
+  <section class="gstep" id="read">
+    <div>
+      <h2><span class="n">3</span>Read the report</h2>
+      <p>Open <code>report.html</code> in a browser; the last line of the run says where it is. Each pair shows two panels that look alike, where they sit in your figures, and how closely they match.</p>
+      <p><a href="example-report.html">Open the example report</a> to see one.</p>
+      <figure class="shot"><img src="img/report-card.jpg" width="1200" height="345" loading="lazy" alt="Part of a report: a made-up figure shown twice, with one panel boxed in red and another boxed in blue."></figure>
+    </div>
+    <div>
+      <div class="rows">
+        <div><b>Same sample, same condition</b><p>An ordinary repeat, such as a shared control or an inset.</p></div>
+        <div><b>Different labels</b><p>Open the original image files for both panels, not the assembled figure, and check which picture belongs where.</p></div>
+        <div><b>No pairs</b><p>That does not prove the figures are fine. The scan misses repeats, above all in gels, blots and very small panels. <a href="testing.html">What the tests show so far</a>.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="gstep" id="next">
+    <div>
+      <h2><span class="n">4</span>Next step</h2>
+      <p>A mix-up is easiest to fix while the paper is still a draft.</p>
+    </div>
+    <div>
+      <div class="rows">
+        <div><b>Wrong picture</b><p>Replace it from the original file. Then check whether any count or measurement used the wrong file too.</p></div>
+        <div><b>Repeat on purpose</b><p>Say so in the legend, for example "the control panel is the same as in Fig. 2a".</p></div>
+        <div><b>Either way</b><p>Run it again on the final figures, and keep the original files where you can find them.</p></div>
+        <div><b>Already published</b><p>Write to the journal and ask for a correction. Journals handle these regularly.</p></div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<section class="wrap">
+  <div class="next">
+    <a class="strip" href="readers.html"><b>Reviewing or reading someone else's paper?</b><span>Guide for reviewers and readers<svg><use href="#i-arrow"/></svg></span></a>
+    <a class="strip" href="practice.html"><b>Practise spotting a repeat on nine pairs.</b><span>Open the practice page<svg><use href="#i-arrow"/></svg></span></a>
+  </div>
 </section>
+</main>
 
-<section>
-  <h2>Next step</h2>
-  <ul>
-    <li><b>Wrong picture:</b> replace it from the original file. Then check whether any count or measurement used the wrong file too.</li>
-    <li><b>Repeat on purpose:</b> say so in the legend, for example "the control panel is the same as in Fig. 2a".</li>
-    <li><b>Either way:</b> run it again on the final figures, and keep the original files where you can find them.</li>
-    <li><b>Already published?</b> Write to the journal and ask for a correction. Journals handle these regularly.</li>
-  </ul>
-</section>
-
-<footer>
-  <p>Early work: thresholds are provisional and the tests so far are small.
-  <a href="index.html">How the tool works</a>. <a href="https://github.com/jing-ny/second-look">Code and documents on GitHub</a>.</p>
+<footer class="foot">
+  <div class="wrap">
+    <div class="cols">
+      <div>
+        <a class="brand" href="index.html"><svg class="mark"><use href="#i-mark"/></svg>second-look</a>
+        <p style="margin-top:.8rem;max-width:26rem">An open tool that finds figure panels that look alike, so that a person can check them.</p>
+      </div>
+      <div>
+        <h2>Use it</h2>
+        <ul>
+          <li><a href="authors.html">For authors</a></li>
+          <li><a href="readers.html">For reviewers and readers</a></li>
+          <li><a href="practice.html">Practice</a></li>
+          <li><a href="example-report.html">Example report</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2>Project</h2>
+        <ul>
+          <li><a href="testing.html">How it is tested</a></li>
+          <li><a href="https://github.com/jing-ny/second-look">Code on GitHub<svg class="out" aria-hidden="true"><use href="#i-out"/></svg></a></li>
+          <li><a href="https://github.com/jing-ny/second-look/blob/main/docs/WHY.md">Why it exists<svg class="out" aria-hidden="true"><use href="#i-out"/></svg></a></li>
+          <li><a href="https://github.com/jing-ny/second-look/blob/main/docs/METHOD.md">Method<svg class="out" aria-hidden="true"><use href="#i-out"/></svg></a></li>
+          <li><a href="https://github.com/jing-ny/second-look/blob/main/docs/STATUS.md">What works today<svg class="out" aria-hidden="true"><use href="#i-out"/></svg></a></li>
+        </ul>
+      </div>
+    </div>
+    <p class="fine">Early work: thresholds are provisional and the tests so far are small. Open source under the MIT licence. This site sets no cookies, counts no visits and loads nothing from other servers. Every picture on it is computer-made; none comes from a paper.</p>
+  </div>
 </footer>
 
-</main>
+<script>
+// Copy buttons for the command blocks. Nothing is sent or stored.
+(function () {
+  var blocks = document.querySelectorAll('.term'), i;
+  if (!navigator.clipboard) return;
+  for (i = 0; i < blocks.length; i++) (function (t) {
+    var lines = t.querySelectorAll('.c'), bar = t.querySelector('.bar'), b, text = [];
+    if (!lines.length || !bar) return;
+    Array.prototype.forEach.call(lines, function (l) { text.push(l.textContent); });
+    b = document.createElement('button'); b.type = 'button'; b.className = 'copy'; b.textContent = 'Copy';
+    b.addEventListener('click', function () {
+      navigator.clipboard.writeText(text.join('\n')).then(function () {
+        b.textContent = 'Copied'; setTimeout(function () { b.textContent = 'Copy'; }, 1600);
+      }, function () { b.textContent = 'Select and copy'; });
+    });
+    bar.appendChild(b);
+  })(blocks[i]);
+})();
+</script>
 </body>
 </html>

@@ -3,7 +3,7 @@
 **Early, usable, not validated.** Every part below runs and has tests that need no network. None of the thresholds is
 validated, and recall on real published problems is barely measured. Treat every output as a lead for a person to check.
 
-Updated 2026-12-20. Numbers behind this: [LESSONS.md](LESSONS.md). Open questions: [../EXPERIMENTS.md](../EXPERIMENTS.md).
+Updated 2026-12-26. Numbers behind this: [LESSONS.md](LESSONS.md). Open questions: [../EXPERIMENTS.md](../EXPERIMENTS.md).
 
 ## Parts
 
@@ -19,6 +19,7 @@ Updated 2026-12-20. Numbers behind this: [LESSONS.md](LESSONS.md). Open question
 | Random sample | `pick_sample.py` | works; fixed seed, resumes after an interruption | the 60-paper E1 sample |
 | Run record | `manifest.py` | written by every `run_paper.sh` run | tests only |
 | Blot strips | `stripscan.py` (PR #5) | **experimental, not merged** | 3 ordinary papers; recall not measured |
+| Public site (no code) | `site/` | five static pages; not published yet | `tests/test_site.py`; looked at from 320 to 1920 pixels wide, light and dark, in one browser (Chromium) |
 | Practice page (no code) | `site/practice.html` | works; shows the answers, so it does not count towards E2 or E3 | 9 practice pairs |
 | Check a pair (no code) | issue form, `site/pairs/`, `tally_pairs.py` | open for answers | 9 practice pairs |
 
@@ -29,5 +30,6 @@ Updated 2026-12-20. Numbers behind this: [LESSONS.md](LESSONS.md). Open question
 - **Recall on published problems (E2):** a first, coarse pass on 24 papers whose correction notice names a repeated image
   panel: of 44 named figures, 8 had a tier-1 pair on their page. That is figure level, not panel level, and the panel-level
   count is still open. Retracted papers mostly keep no figures in the open-access bucket, which limits this test.
-- **Label reading (E3):** too few cards to give an agreement rate.
+- **Label reading (E3):** too few cards to give an agreement rate. The 23 scored cards were drawn before the two panels of
+  a pair were renamed from A and B to first and second, on the cards and in the skill.
 - **Data tables (E10):** hits on 14 papers sorted by hand (see METHOD.md); a random sample of 30 is still open.

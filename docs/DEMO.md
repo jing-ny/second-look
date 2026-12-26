@@ -41,7 +41,7 @@ input file. Someone else can check that they ran on the same files.
 
 ## The hit
 
-| | Panel A (red box) | Panel B (blue box) |
+| | First panel (red box) | Second panel (blue box) |
 |---|---|---|
 | Page image | `p0-002.png` (Fig 3) | `p0-002.png` (Fig 3) |
 | Box, px | 263, 513 – 473, 675 | 1243, 513 – 1454, 675 |
@@ -51,20 +51,24 @@ input file. Someone else can check that they ran on the same files.
 - About 29% of each panel is shared: the two photos overlap in a vertical strip, the left edge of one and the right edge of the
   other.
 
+The count of matched points can differ by a few between systems. A second run on 2026-12-26 (Linux, Python 3.13, OpenCV 5.1,
+poppler 24.02) printed the same three lines and gave the same boxes, scale, correlation and shared area, with 179 matched points.
+
 ![Context card for the one tier-1 pair](img/demo_card.jpg)
 
-*Context card as the pipeline draws it. Upper half: whole page with the box; lower half: closer view. From Liu et al.,
-Mol Cancer 2013, [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/); boxes and layout added.*
+*Context card as the pipeline draws it, from that second run. Upper half: whole page with the box; lower half: closer view.
+From Liu et al., Mol Cancer 2013, [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/); boxes and layout added.*
 
 ## Label reading
 
 In normal use, the card goes to a fresh model with [`skills/read-labels.md`](../skills/read-labels.md), which reads only the printed labels. For this demo a person read the labels from the card:
 
-- A: Fig 3C, row SUNE-1, column miR-451 (the migration assay, per the legend)
-- B: Fig 3D, row SUNE-1, column miR-451 (the invasion assay, per the legend)
+- First panel: Fig 3C, row SUNE-1, column miR-451 (the migration assay, per the legend)
+- Second panel: Fig 3D, row SUNE-1, column miR-451 (the invasion assay, per the legend)
 - So the kind is `different_label`: two different assays.
 
-A fresh model (Claude, one run on 2026-12-16), given only the skill and this card, gave the same kind:
+A fresh model (Claude, one run on 2026-12-16), given only the skill and this card as they were then (both called the two
+panels A and B), gave the same kind:
 
 ```json
 {"card": 0, "label_a": "Figure 3C, migration, SUNE-1, miR-451", "label_b": "Figure 3D, invasion, SUNE-1, miR-451", "kind": "different_label", "confidence": "high", "note": "Same cell line and treatment; panel C is labelled migration, panel D invasion."}

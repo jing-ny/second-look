@@ -29,7 +29,10 @@ The last lines printed say where the results are. By default, in `work/local/<na
 | `report.json` | Read this one. The pairs with their numbers, what was not scanned, and the paths of the pictures below |
 | `report.html` | The same for a person, in a browser. Large, because the pictures are inside it |
 | `scan/cards/card_000.jpg` | Pair 1: both panels boxed in their figures, with the printed labels |
-| `scan/cards/compare_000.jpg` | Pair 1: A laid onto B, B, and their difference (white = same) |
+| `scan/cards/compare_000.jpg` | Pair 1: the first panel laid onto the second, the second, and their difference (white = same) |
+
+In `report.json`, `a` and `box_a` are a pair's first panel (red box in the pictures), `b` and `box_b` its second (blue box).
+Say "first panel" and "second panel", not A and B: figures print those letters on their own panels.
 
 If you cannot run commands, say so, and point the user to `site/readers.html` or `site/authors.html`.
 
@@ -48,7 +51,8 @@ Then read the legend and methods for an ordinary explanation, such as a shared c
 ## Do not
 
 - Guess at reasons or intent, or say that anyone did something wrong.
-- Write, draft or send a comment, report or message about a paper to anyone else. The person does that, in their own words
+- Send or post a comment, report or message about a paper to anyone else, or draft one unasked. If your user asks, and has
+  checked the journal's figure themselves, you may write a first draft; they revise it, post it and answer for it
   ([docs/WHY.md](docs/WHY.md#before-you-raise-anything)). Telling your own user what the tool found is fine.
 - Name a paper, author or lab in this repository's issues or pull requests.
 

@@ -77,7 +77,8 @@ def main():
     json.dump(dict(input=os.path.basename(src), files=len(files), pictures=pics, problems=problems, same=same),
               open(os.path.join(os.path.dirname(os.path.abspath(out)), 'sources.json'), 'w'), indent=1)
     for p in problems: print(f"warning: {p['file']}: {p['why']}", file=sys.stderr)
-    print(f'{len(files)} files, {len(pics)} pictures')
+    n = lambda k, word: f'{k} {word}' + ('' if k == 1 else 's')
+    print(f"{n(len(files), 'file')}, {n(len(pics), 'picture')}")
     if not pics: sys.exit('No pictures to scan: give a PDF, a picture (PNG, JPEG, TIFF, BMP) or a folder of them.')
 
 if __name__ == '__main__': main()
