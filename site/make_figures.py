@@ -1,102 +1,127 @@
-"""Draw the three example pictures for site/index.html from computer-generated textures. No real paper is used.
+"""Draw the pictures of the public site. Everything is computer-made: no real cells, no real paper.
 
-The made-up figure has four panels. Panel D is panel A turned 90 degrees and enlarged 1.18x, printed under a different
-label. The figure is saved once as JPEG, like a published figure, before anything is measured.
+usage: python site/make_figures.py          (needs numpy, opencv and Pillow; uses no network)
 
-usage: python site/make_figures.py            (writes site/img/*.jpg and prints the numbers quoted on the page)
-needs: numpy, Pillow
+Writes into site/img/:
+  hero-a.webp ... hero-f.webp   six panels that look like fluorescence micrographs of a cell layer (actin in grey,
+                                nuclei in blue). Panels B and F are cut from ONE exposure of ONE field, so that 45% of
+                                each shows the same cells; the other four are separate fields.
+  example-figure.jpg            the same six panels assembled as a labelled figure, to try the tool on.
+Then it runs scripts/run_local.sh on example-figure.jpg and writes
+  site/example-report.html      the report the tool gives for that figure, with a box added at its top: links back to
+                                the site and its two guides, which printed panels the pair is, and that the box was added
+  img/report-card.jpg, img/report-compare.jpg   the two pictures inside that report (the first cut to its top half)
+  img/example.json              the numbers the pages quote (tests/test_site.py compares them with the pages)
 """
-import io, os
-import numpy as np
-from PIL import Image, ImageDraw, ImageFilter, ImageFont
+import json, os, shutil, subprocess, sys, tempfile, time
+import numpy as np, cv2
+from PIL import Image, ImageDraw, ImageFont
+HERE = os.path.dirname(os.path.abspath(__file__)); IMG = os.path.join(HERE, 'img')
+PW, PH, SHARE = 420, 336, 0.45                      # panel size in pixels; share of a panel that B and F have in common
+COLS, ROWS = ('Vehicle', '10 nM', '100 nM'), ('Day 1', 'Day 3')
+PAIR = ('B', 'F')
+# The report is shown as the tool wrote it. This box goes on top: the way back to the site and to the two guides, and
+# which printed panels the pair is, because a report names the file a panel is in, not the letter printed on it.
+_LINK = 'display:inline-flex;align-items:center;min-height:44px;color:var(--a);font-weight:600'
+BACK = ('<div style="margin:0 0 1.6rem;padding-bottom:.9rem;border-bottom:1px solid var(--l)">'
+        '<p style="display:flex;flex-wrap:wrap;gap:0 1.5rem;margin:0;max-width:none">'
+        f'<a href="index.html" style="{_LINK}">&larr; second-look</a>'
+        f'<a href="authors.html" style="{_LINK}">Guide for authors</a>'
+        f'<a href="readers.html" style="{_LINK}">Guide for reviewers and readers</a></p>'
+        '<p class="m" style="margin:.3rem 0 0">Below is the report the tool wrote for the made-up figure on the home page. '
+        f'Only this box was added. The pair it lists is that figure\'s panels {PAIR[0]} (red box) and {PAIR[1]} (blue box).</p></div>\n')
 
-OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'img')
-N, BIG = 200, 236                      # panel size; D is enlarged to 236 px (1.18x)
-RED, BLUE = (214, 40, 40), (36, 92, 200)
+def noise(rng, shape, sigma):
+    n = cv2.GaussianBlur(rng.standard_normal(shape).astype(np.float32), (0, 0), sigma)
+    return n / (n.std() + 1e-6)
 
+def field(seed, H, W, spacing=96, photons=70):
+    """One exposure of one field, RGB 0..255. Cells are the regions around jittered grid points, with wavy borders."""
+    rng = np.random.default_rng(seed); P = 2 * spacing; HH, WW = H + 2 * P, W + 2 * P
+    pts = []
+    for r, y in enumerate(np.arange(spacing / 2, HH, spacing * 0.866)):
+        for x in np.arange(spacing / 2, WW, spacing):
+            if rng.random() < 0.06: continue
+            pts.append((x + (spacing / 2 if r % 2 else 0) + rng.normal(0, spacing * 0.2), y + rng.normal(0, spacing * 0.2)))
+    pts = np.clip(np.array(pts), 1, [WW - 2, HH - 2]).astype(int)
+    seeds = np.full((HH, WW), 255, np.uint8); seeds[pts[:, 1], pts[:, 0]] = 0
+    _, lab = cv2.distanceTransformWithLabels(seeds, cv2.DIST_L2, 5, labelType=cv2.DIST_LABEL_PIXEL)
+    yy, xx = np.mgrid[0:HH, 0:WW].astype(np.float32); a = spacing * 0.16
+    mx, my = xx + a * noise(rng, (HH, WW), spacing * 0.33), yy + a * noise(rng, (HH, WW), spacing * 0.33)
+    lab = cv2.remap(lab.astype(np.float32), mx, my, cv2.INTER_NEAREST, borderMode=cv2.BORDER_REFLECT).astype(np.int32)
+    n = int(lab.max()) + 1
+    edge = np.zeros((HH, WW), np.float32)
+    edge[:, 1:] += lab[:, 1:] != lab[:, :-1]; edge[1:, :] += lab[1:, :] != lab[:-1, :]; edge = np.minimum(edge, 1)
+    inside = cv2.distanceTransform((edge == 0).astype(np.uint8), cv2.DIST_L2, 3)
+    gain = rng.uniform(0.6, 1.3, n).astype(np.float32); theta = rng.uniform(0, np.pi, n).astype(np.float32)
+    cx = np.zeros(n, np.float32); cy = np.zeros(n, np.float32)
+    for x, y in pts: cx[lab[y, x]] = x; cy[lab[y, x]] = y
+    nuc = np.zeros((HH, WW), np.float32)                                    # nuclei: mottled ellipses
+    for x, y in pts:
+        if inside[y, x] < spacing * 0.13: continue
+        ax = rng.uniform(0.17, 0.25) * spacing, rng.uniform(0.12, 0.17) * spacing
+        cv2.ellipse(nuc, ((float(x), float(y)), (2 * ax[0], 2 * ax[1]), float(rng.uniform(0, 180))), float(rng.uniform(0.55, 1.0)), -1, cv2.LINE_AA)
+    nmask = cv2.GaussianBlur(np.minimum(nuc * 3, 1), (0, 0), 2.0)
+    nuc = cv2.GaussianBlur(nuc, (0, 0), 1.6) * (0.78 + 0.22 * noise(rng, (HH, WW), 2.2)) * (0.9 + 0.1 * noise(rng, (HH, WW), 6))
+    t = theta[lab]; dx, dy = xx - cx[lab], yy - cy[lab]                     # actin: parallel fibres in each cell ...
+    u = -dx * np.sin(t) + dy * np.cos(t) + 2.5 * np.sin((dx * np.cos(t) + dy * np.sin(t)) / (spacing * 0.3) + gain[lab] * 9)
+    table = rng.random((n, 256)).astype(np.float32) ** 4
+    k = u / 2.6; k0 = np.floor(k).astype(np.int32); f = (k - k0).astype(np.float32)
+    fib = table[lab, k0 & 255] * (1 - f) + table[lab, (k0 + 1) & 255] * f
+    fib *= np.clip(0.55 + 0.6 * noise(rng, (HH, WW), spacing * 0.2), 0, 1.6) * np.clip(inside / 5, 0, 1) * (1 - 0.75 * nmask)
+    junction = cv2.GaussianBlur(edge, (0, 0), 1.3) * np.clip(1.0 + 0.45 * noise(rng, (HH, WW), spacing * 0.25), 0.25, 2)   # ... bright borders ...
+    haze = 0.06 + 0.08 * np.clip(inside / (spacing * 0.3), 0, 1)                                                      # ... and a weak haze
+    act = cv2.GaussianBlur((2.0 * junction + 1.35 * fib + haze) * gain[lab], (0, 0), 0.9)
+    y0, x0 = yy[P:P + H, P:P + W] - P, xx[P:P + H, P:P + W] - P
+    vig = 1 - 0.2 * (((x0 / W - 0.5) ** 2 + (y0 / H - 0.5) ** 2) / 0.5)   # uneven light, then photon noise
+    shot = lambda c: rng.poisson(np.clip(c, 0, 4) * photons).astype(np.float32) / photons + rng.normal(0, 0.012, c.shape).astype(np.float32)
+    act, nuc = shot(0.55 * act[P:P + H, P:P + W] * vig), shot(0.8 * nuc[P:P + H, P:P + W] * vig)
+    rgb = np.dstack([0.20 * nuc + 0.95 * act, 0.42 * nuc + 0.97 * act, 1.0 * nuc + 0.93 * act])
+    return (np.clip(rgb, 0, 1) ** (1 / 1.15) * 255 + 0.5).astype(np.uint8)
 
-def font(size):
-    try:
-        return ImageFont.load_default(size=size)
-    except TypeError:                  # Pillow < 10.1
-        return ImageFont.load_default()
+def panels():
+    """Six panels, A to F. B and F come from one exposure, shifted sideways by (1 - SHARE) of a panel width."""
+    shift = round(PW * (1 - SHARE)); shared = field(11, PH + 80, PW + shift + 80)
+    out = {k: field(s, PH, PW) for k, s in zip('ACDE', (21, 22, 23, 24))}
+    out[PAIR[0]] = shared[40:40 + PH, 40:40 + PW]; out[PAIR[1]] = shared[40:40 + PH, 40 + shift:40 + shift + PW]
+    return dict(sorted(out.items())), shift
 
-
-def texture(seed, n=N):
-    """Blurry coloured dots on grey, with a little noise: looks like a stained tissue section, carries no meaning."""
-    r = np.random.default_rng(seed)
-    im = Image.new('RGB', (n, n), (205, 205, 205)); d = ImageDraw.Draw(im)
-    for _ in range(130):
-        c = tuple(int(v) for v in r.integers(40, 230, 3)); x, y = (int(v) for v in r.integers(0, n, 2)); s = int(r.integers(3, 13))
-        d.ellipse((x - s, y - s, x + s, y + s), fill=c)
-    a = np.asarray(im.filter(ImageFilter.GaussianBlur(1.2)), float) + r.normal(0, 4, (n, n, 3))
-    return Image.fromarray(np.clip(a, 0, 255).astype(np.uint8))
-
-
-def build_figure():
-    a = texture(11)
-    d = a.transpose(Image.Transpose.ROTATE_270).resize((BIG, BIG), Image.Resampling.BICUBIC)   # 90 degrees clockwise, enlarged
-    panels = {'A': (a, 'Group 1, day 0'), 'B': (texture(12), 'Group 1, day 7'),
-              'C': (texture(13), 'Group 2, day 0'), 'D': (d, 'Group 2, day 7')}
-    fig = Image.new('RGB', (600, 640), 'white'); dr = ImageDraw.Draw(fig); boxes = {}
-    spots = {'A': (40, 40), 'B': (330, 40), 'C': (40, 360), 'D': (330, 342)}
-    for k, (im, label) in panels.items():
-        x, y = spots[k]; fig.paste(im, (x, y)); w = im.size[0]; boxes[k] = (x, y, x + w, y + w)
-        dr.text((x, y - 28), k, fill='black', font=font(22))
-        dr.text((x, y + w + 6), label, fill='black', font=font(17))
-    buf = io.BytesIO(); fig.save(buf, 'JPEG', quality=80)                                         # as published
-    return Image.open(io.BytesIO(buf.getvalue())).convert('RGB'), boxes, {k: v[1] for k, v in panels.items()}
-
-
-def boxed(fig, boxes, width=4):
-    f = fig.copy(); dr = ImageDraw.Draw(f)
-    dr.rectangle(boxes['A'], outline=RED, width=width); dr.rectangle(boxes['D'], outline=BLUE, width=width)
-    return f
-
-
-def tile(im, title, w):
-    t = Image.new('RGB', (w, im.size[1] + 40), 'white'); t.paste(im, ((w - im.size[0]) // 2, 36))
-    ImageDraw.Draw(t).text((8, 6), title, fill='black', font=font(18)); return t
-
+def sheet(P):
+    """The six panels as one labelled figure on white. Returns the picture and each panel's box."""
+    gap, left, top, pad = 26, 96, 74, 36
+    W = left + 3 * PW + 2 * gap + pad; H = top + 2 * PH + gap + 34 + pad
+    im = Image.new('RGB', (W, H), 'white'); d = ImageDraw.Draw(im); F = lambda s: ImageFont.load_default(size=s); boxes = {}
+    for c, name in enumerate(COLS): d.text((left + c * (PW + gap) + PW / 2, 26), name, font=F(30), fill='black', anchor='ma')
+    for i, k in enumerate(P):
+        r, c = divmod(i, 3); x, y = left + c * (PW + gap), top + r * (PH + gap + 34)
+        im.paste(Image.fromarray(P[k]), (x, y + 34)); boxes[k] = [x, y + 34, x + PW, y + 34 + PH]
+        d.text((x, y - 4), k, font=F(32), fill='black')
+        if c == 0: d.text((30, y + 34 + PH / 2), ROWS[r].replace(' ', '\n'), font=F(26), fill='black', anchor='mm', align='center')
+    return im, boxes
 
 def main():
-    os.makedirs(OUT, exist_ok=True)
-    fig, boxes, labels = build_figure()
+    os.makedirs(IMG, exist_ok=True); P, shift = panels()
+    for k, a in P.items(): Image.fromarray(a).save(os.path.join(IMG, f'hero-{k.lower()}.webp'), quality=82, method=6)
+    im, boxes = sheet(P); fig = os.path.join(IMG, 'example-figure.jpg'); im.save(fig, quality=92, subsampling=0)
+    with tempfile.TemporaryDirectory() as tmp:                               # the tool's own answer for this figure
+        out = os.path.join(tmp, 'out'); t = time.time()
+        r = subprocess.run(['sh', os.path.join(HERE, '..', 'scripts', 'run_local.sh'), fig, out], capture_output=True, text=True,
+                           env={**os.environ, 'PYTHON': sys.executable})
+        secs = time.time() - t
+        if r.returncode: sys.exit(r.stdout + r.stderr)
+        J = json.load(open(os.path.join(out, 'report.json')))
+        assert J['pairs_total'] == 1, f"expected one pair, got {J['pairs_total']}"
+        q = J['pairs'][0]; inside = lambda b, k: abs(b[0] - boxes[k][0]) < 12 and abs(b[1] - boxes[k][1]) < 12
+        assert {k for k in boxes for b in (q['box_a'], q['box_b']) if inside(b, k)} == set(PAIR), 'the pair found is not B and F'
+        html = open(os.path.join(out, 'report.html'), encoding='utf-8').read(); assert html.count('<body><main>\n') == 1
+        open(os.path.join(HERE, 'example-report.html'), 'w', encoding='utf-8').write(html.replace('<body><main>\n', '<body><main>\n' + BACK))
+        card = Image.open(os.path.join(out, q['card'])); w = card.width                 # the top half: both panels boxed in the figure
+        card.crop((0, round(w * .0232), w, round(w * .311))).resize((1200, 345), Image.LANCZOS).save(os.path.join(IMG, 'report-card.jpg'), quality=82)
+        shutil.copy(os.path.join(out, q['compare']), os.path.join(IMG, 'report-compare.jpg'))
+    n = dict(panels=6, pairs_compared=15, pair=list(PAIR), shared_percent=round(SHARE * 100), shift_percent=round(100 * shift / PW),
+             matched_points=q['inliers'], scale=q['scale'], angle=abs(q['angle']), correlation=round(q['zncc'], 2),
+             matched_area_percent=round(q['overlap_share'] * 100), mean_difference=q['mean_difference'], other_matches=J['other_matches_sorted_away'])
+    json.dump(n, open(os.path.join(IMG, 'example.json'), 'w'), indent=1)
+    print(json.dumps(n, indent=1)); print(f'scan took {secs:.0f} s on this computer')
 
-    # 1. the match the scripts report
-    boxed(fig, boxes).save(os.path.join(OUT, 'match.jpg'), quality=82, optimize=True)
-
-    # 2. overlay: A turned and enlarged onto D, D itself, and their difference
-    a, d = fig.crop(boxes['A']), fig.crop(boxes['D'])
-    a_on_d = a.transpose(Image.Transpose.ROTATE_270).resize(d.size, Image.Resampling.BICUBIC)
-    m = 6                                                       # leave out the panel edges, where JPEG blurs into the white page
-    x = np.asarray(a_on_d.convert('L'), float)[m:-m, m:-m]; y = np.asarray(d.convert('L'), float)[m:-m, m:-m]
-    zncc = float(((x - x.mean()) * (y - y.mean())).mean() / (x.std() * y.std())); mad = float(np.abs(x - y).mean())
-    diff = np.full(np.asarray(d.convert('L')).shape, 255, np.uint8)
-    diff[m:-m, m:-m] = np.clip(255 - 4 * np.abs(x - y), 0, 255).astype(np.uint8)   # darkened 4x so small differences show
-    w = BIG + 16
-    row = [tile(a_on_d, 'A, turned and enlarged', w), tile(d, 'D as printed', w),
-           tile(Image.fromarray(diff).convert('RGB'), 'Difference (white = same)', w)]
-    ov = Image.new('RGB', (sum(t.size[0] for t in row) + 20, row[0].size[1]), 'white'); xo = 0
-    for t in row: ov.paste(t, (xo, 0)); xo += t.size[0] + 10
-    ov.save(os.path.join(OUT, 'overlay.jpg'), quality=82, optimize=True)
-
-    # 3. context card: the whole figure, then a closer view of each panel with its printed label
-    whole = boxed(fig, boxes, 6); whole.thumbnail((420, 448))
-    def near(k, col):
-        x0, y0, x1, y1 = boxes[k]; c = fig.crop((max(0, x0 - 30), max(0, y0 - 34), min(fig.size[0], x1 + 30), min(fig.size[1], y1 + 32)))
-        ImageDraw.Draw(c).rectangle((x0 - max(0, x0 - 30), y0 - max(0, y0 - 34), x1 - max(0, x0 - 30), y1 - max(0, y0 - 34)), outline=col, width=4)
-        return c
-    na, nd = near('A', RED), near('D', BLUE)
-    card = Image.new('RGB', (na.size[0] + nd.size[0] + 30, whole.size[1] + max(na.size[1], nd.size[1]) + 30), 'white')
-    card.paste(whole, ((card.size[0] - whole.size[0]) // 2, 6))
-    card.paste(na, (6, whole.size[1] + 22)); card.paste(nd, (na.size[0] + 24, whole.size[1] + 22))
-    card.save(os.path.join(OUT, 'card.jpg'), quality=82, optimize=True)
-
-    print(f"panel D = panel A turned 90 degrees, enlarged {BIG / N:.2f}x")
-    print(f"correlation over the overlap {zncc:.3f}; mean grey difference {mad:.1f} of 255")
-    print(f"labels: A '{labels['A']}', D '{labels['D']}'")
-
-
-if __name__ == '__main__':
-    main()
+if __name__ == '__main__': main()

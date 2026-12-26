@@ -98,7 +98,7 @@ for n, t in enumerate(T):
     (a, la), (b, lb) = ctx(f"{src}/{t['a']}", t['box_a'], (0, 0, 255), t['paper']), ctx(f"{src}/{t['b']}", t['box_b'], (255, 0, 0), t['paper'])
     card = np.full((max(a.shape[0], b.shape[0]) + 34, a.shape[1] + b.shape[1] + 20, 3), 255, np.uint8)
     card[34:34 + a.shape[0], :a.shape[1]] = a; card[34:34 + b.shape[0], a.shape[1] + 20:] = b
-    cv2.putText(card, f"card {n:03d}   A (red box): {t['a']}        B (blue box): {t['b']}", (4, 22), cv2.FONT_HERSHEY_SIMPLEX, 0.6, (0, 0, 0), 1)
+    cv2.putText(card, f"card {n:03d}   first panel (red box): {t['a']}        second panel (blue box): {t['b']}", (4, 22), cv2.FONT_HERSHEY_SIMPLEX, 0.6, (0, 0, 0), 1)
     cv2.imwrite(f"{out}/card_{n:03d}.jpg", card, [cv2.IMWRITE_JPEG_QUALITY, 88])
     meta.append(dict(card=n, **{k: t[k] for k in ('paper', 'a', 'box_a', 'b', 'box_b', 'inliers', 'scale', 'angle', 'zncc', 'overlap_share', 'moved')}))
     if LAYOUT != 'page+crop': meta[-1]['layout'] = LAYOUT
