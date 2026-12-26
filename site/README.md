@@ -58,6 +58,12 @@ After an answer, the verdict and the Next button take the place of the three ans
 Because they share one place, a click within 0.4 s of the last one is ignored: a double click neither skips an answer nor
 answers the next pair. The page scrolls at most once, at the first answer that does not fit in the window.
 
+At the end the page draws a card ("I took a second look") on a canvas. It carries no score and no name, and the page
+sends it nowhere: "Save the picture" hands the visitor a PNG file.
+
+The home page gives one count of outcomes ("So far: 2 confirmed as a mix-up by the authors"). The number lives in
+`docs/OUTCOMES.md`, totals only and without names; `tests/test_site.py` fails when the two differ.
+
 ## Look
 
 `style.css` is the one stylesheet. The colours are variables at its top: the light set first, then the dark set twice, once

@@ -32,6 +32,7 @@ MEASURED = (
     ('<p class="num">23</p>', 'STATUS.md', '23 cards scored'),
     ('on 12 of 23 cards', 'LESSONS.md', 'for 12 of 23 cards'),
     ('on 2 of 23', 'LESSONS.md', 'it was 2 of 23'),
+    ('<p class="num">2</p>', 'OUTCOMES.md', '| The authors replied that a picture had been placed by mistake | 2 |'),
     ('<p class="num">2</p>', 'LESSONS.md', 'Two groups of authors, each asked about a pair that these scripts listed, replied'),
 )
 BAD = ('fetch(', 'XMLHttpRequest', 'localStorage', 'sessionStorage', 'indexedDB', 'document.cookie', 'sendBeacon', 'WebSocket',
@@ -110,6 +111,10 @@ def main():
         if name not in notes: notes[name] = ' '.join(open(os.path.join(ROOT, 'docs', name), encoding='utf-8').read().split())
         assert said in testing, f'testing.html no longer says: {said}'
         assert source in notes[name], f'docs/{name} no longer says "{source}": bring testing.html ("{said}") in step, then this list'
+
+    assert 'So far: 2 confirmed as a mix-up by the authors' in read('index.html') and \
+        '| The authors replied that a picture had been placed by mistake | 2 |' in open(os.path.join(ROOT, 'docs', 'OUTCOMES.md'), encoding='utf-8').read(), \
+        'the home page and docs/OUTCOMES.md no longer give the same count: change both'
 
     from PIL import Image
     practice = read('practice.html')

@@ -101,6 +101,13 @@
         <a class="btn line" href="readers.html">Check a paper</a>
         <button class="btn line" type="button" id="again">Start over</button>
       </div>
+      <div class="keep">
+        <canvas id="card" width="1200" height="630" role="img" aria-label="A card that reads: I took a second look. Nine pairs of figure panels, checked by eye."></canvas>
+        <div>
+          <p><b>A card to keep.</b> It is drawn in this page and sent nowhere. Save it, and share it if you like.</p>
+          <button class="btn line small" type="button" id="save">Save the picture</button>
+        </div>
+      </div>
       <p class="fine">Now that you have seen the answers, please do not send these nine pairs to the check-a-pair form: it counts first looks only. The <a href="https://github.com/jing-ny/second-look/blob/main/EXPERIMENTS.md">open experiments<svg class="out" aria-hidden="true"><use href="#i-out"/></svg></a> are another way to help; none needs a wet lab.</p>
     </div>
   </div>
@@ -331,13 +338,33 @@
     if (i < P.length) { show(); $('progress').focus({ preventScroll: true }); up($('quiz')); return; }
     $('quiz').hidden = true; $('done').hidden = false;
     $('count').hidden = true;                 // the end screen says the same in its own words
-    ended = Date.now();
+    ended = Date.now(); card();
     $('score').textContent = 'You got ' + right + ' of ' + P.length + ' right' + (cant ? ', and could not tell on ' + cant : '') + '.';
     $('score').focus({ preventScroll: true }); up($('done'));
   });
   // The end screen takes the place of the quiz, so the second click of a double click on "See how you did" lands on one
   // of its buttons or links. For 0.4 s none of them counts.
   $('done').addEventListener('click', function (e) { if (Date.now() - ended < 400) { e.preventDefault(); e.stopPropagation(); } }, true);
+  // The card: drawn here, kept by nobody. It says that someone looked, not how well they did.
+  function card() {
+    var c = $('card'), g = c.getContext('2d'), sans = 'Archivo, "Helvetica Neue", Arial, sans-serif';
+    g.fillStyle = '#0b1030'; g.fillRect(0, 0, 1200, 630);
+    g.fillStyle = '#e6007e'; g.fillRect(90, 90, 84, 84);
+    g.fillStyle = '#00a55a'; g.fillRect(132, 132, 84, 84);
+    g.fillStyle = '#0b1030'; g.fillRect(132, 132, 42, 42);
+    g.fillStyle = '#fff'; g.textBaseline = 'alphabetic';
+    g.font = '800 104px ' + sans; g.fillText('I took a', 90, 350); g.fillText('second look', 90, 462);
+    g.fillStyle = '#c9cbe6'; g.font = '500 36px ' + sans; g.fillText('Nine pairs of figure panels, checked by eye.', 90, 528);
+    g.fillStyle = '#ff5aa5'; g.font = '500 28px "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace';
+    g.fillText('github.com/jing-ny/second-look', 90, 580);
+  }
+  $('save').addEventListener('click', function () {
+    $('card').toBlob(function (b) {
+      var a = document.createElement('a'), u = URL.createObjectURL(b);
+      a.href = u; a.download = 'second-look-card.png'; document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function () { URL.revokeObjectURL(u); }, 1000);
+    });
+  });
   $('again').addEventListener('click', function () {
     i = 0; right = 0; cant = 0; $('done').hidden = true; $('quiz').hidden = false; show();
     $('progress').focus({ preventScroll: true }); up($('quiz'));

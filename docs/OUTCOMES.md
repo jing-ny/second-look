@@ -1,0 +1,23 @@
+# What became of the pairs people followed up
+
+Totals only. No paper, author, lab or journal is named here, and no person is credited by name.
+
+A pair on the tool's list is a lead. This page counts what happened when a person checked one, wrote to the authors or
+the journal, or commented in public, and something came back.
+
+| Outcome | Count |
+|---|---|
+| The authors replied that a picture had been placed by mistake | 2 |
+| An ordinary explanation was given (shared control, inset, panel shown again) | not counted yet |
+| No answer | not counted yet |
+
+As of 2026-12-26. Two replies are not a rate: they say nothing about how often a listed pair is a mistake.
+
+## Add yours
+
+Did you follow up a pair that this tool listed? Tell us how it ended, in a
+[lesson issue](https://github.com/jing-ny/second-look/issues/new?template=lesson.md): say only the kind of outcome (one of
+the rows above, or a new kind) and how many pairs. Do not name the paper, the authors or the journal, and do not link to
+your comment. An ordinary explanation or no answer counts as much as a mistake: without them the table says nothing.
+
+The owner adds to the table by hand. `tests/test_site.py` keeps the site's number in step with it.
