@@ -93,9 +93,9 @@ main:focus { outline: none; }
 .top nav a:hover { border-bottom-color: var(--line); color: var(--ink); }
 .top nav a[aria-current] { border-bottom-color: var(--hit); color: var(--ink); }
 .top nav svg { width: .85em; height: .85em; }
-@media (min-width: 860px) { .top { position: sticky; top: 0; z-index: 20; } html { scroll-padding-top: 5.5rem; } }
-@media (max-width: 859px) { .top nav { order: 3; width: 100%; margin-left: 0; gap: 0 1.25rem; border-top: 1px solid var(--line); } }
-@media (max-width: 559px) { .top nav .opt { display: none; } }
+@media (min-width: 920px) { .top { position: sticky; top: 0; z-index: 20; } html { scroll-padding-top: 5.5rem; } }
+@media (max-width: 919px) { .top nav { order: 3; width: 100%; margin-left: 0; gap: 0 1.25rem; border-top: 1px solid var(--line); } }
+@media (max-width: 639px) { .top nav .opt { display: none; } }
 @media (max-width: 359px) { .top nav { gap: 0 .75rem; justify-content: space-between; } .top nav a { font-size: .8125rem; } }
 
 /* hero: words on paper, the figure on ink. In the page's order the two buttons and the figure come before the
@@ -219,8 +219,8 @@ main:focus { outline: none; }
 /* key numbers */
 .facts { display: grid; gap: 2rem 0; padding-block: clamp(2.5rem, 5vw, 3.5rem); }
 .fact { padding-inline: 1.5rem; border-left: 1px solid var(--line); display: grid; gap: .5rem; align-content: start; }
-.fact .num { font: 800 clamp(2.75rem, 2rem + 2.4vw, 3.5rem)/1 var(--display); font-stretch: 125%; letter-spacing: -.03em; color: var(--ink); font-variant-numeric: tabular-nums; }
-.fact .num small { font-size: .45em; letter-spacing: 0; font-stretch: 112%; margin-left: .15em; }
+.fact .num, .stat .num { font: 800 clamp(2.75rem, 2rem + 2.4vw, 3.5rem)/1 var(--display); font-stretch: 125%; letter-spacing: -.03em; color: var(--ink); font-variant-numeric: tabular-nums; }
+.fact .num small, .stat .num small { font-size: .45em; letter-spacing: 0; font-stretch: 112%; margin-left: .15em; }
 .fact .lbl { font-size: 1rem; line-height: 1.45; max-width: 17rem; }
 .fact .src { font: 400 .8125rem/1.4 var(--mono); color: var(--muted); }
 
@@ -305,6 +305,7 @@ main:focus { outline: none; }
 .nots dt { font: 700 1.1875rem/1.25 var(--display); color: var(--ink); padding-top: .9rem; border-top: 2px solid var(--ink); }
 .nots dd { margin: .5rem 0 0; font-size: 1rem; line-height: 1.5; }
 .nots .sec-head { margin: 0; align-content: start; }
+.nots > .strip { grid-column: 1 / -1; margin-top: 0; }
 
 /* call for eyes, and the foot */
 .eyes { background: var(--btn); color: #fff; }
@@ -379,6 +380,14 @@ ol.rows > li > * { grid-column: 2; }
 .saydont h3 { font-size: 1rem; margin-bottom: .5rem; }
 .saydont ul { list-style: none; padding: 0; gap: .3rem; font-size: 1rem; line-height: 1.4; }
 .band figcaption, .hero-fig figcaption { color: var(--band-muted); }
+/* testing page: one number with what it counts beside each question, a five-line summary at the top,
+   and the lists of what is not done on a tinted ground */
+.stat { display: grid; gap: .55rem; padding: 1.2rem 1.4rem 1.1rem; background: var(--wash); border-left: 4px solid var(--ink); border-radius: 0 4px 4px 0; }
+.stat .lbl { font-size: 1.0625rem; line-height: 1.45; color: var(--ink); }
+.stat .src, .glance .src { font: 400 .8125rem/1.4 var(--mono); color: var(--muted); }
+@media (min-width: 940px) { .gstep.pin > div:first-child { position: sticky; top: 6.5rem; align-self: start; } }
+.glance { display: grid; gap: .8rem; }
+.tint { background: var(--wash); }
 .next { display: grid; gap: 1.5rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); padding-block: clamp(2.5rem, 5vw, 4rem); }
 .next .strip { margin: 0; }
 

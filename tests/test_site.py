@@ -2,17 +2,38 @@
 1. Nothing loads from another server: every picture, font, stylesheet and script a page uses is a file in site/ that exists.
 2. The scripts send nothing and store nothing, and none comes from a file.
 3. Each font the stylesheet names is there, with its licence text.
-4. The four pages link to each other, start with a link that skips to the content, and close their tags in order.
+4. The five pages link to each other, start with a link that skips to the content, and close their tags in order.
 5. The example is real: scanning site/img/example-figure.jpg again gives one pair, panels B and F, and the numbers the pages
    quote are the ones in site/img/example.json, which site/make_figures.py wrote from that scan. The lines of the report
    that the home page shows are in the example report word for word.
 6. The practice page shows parts of its pictures (one panel, or the difference alone). It cuts them where
    site/pairs/make_pairs.py puts the tiles, so the pictures must still have that layout.
+7. Every number on testing.html is in docs/STATUS.md, docs/LESSONS.md or docs/METHOD.md. When one of those changes,
+   this fails until the page says the same.
 run: python tests/test_site.py"""
 import json, os, re, subprocess, sys, tempfile
 from html.parser import HTMLParser
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'); SITE = os.path.join(ROOT, 'site')
-PAGES = ('index.html', 'authors.html', 'readers.html', 'practice.html')
+PAGES = ('index.html', 'authors.html', 'readers.html', 'practice.html', 'testing.html')
+# what testing.html says, and the words of the note it comes from (compared with runs of blanks made one)
+MEASURED = (
+    ('20<small>of 20</small>', 'METHOD.md', '20 planted copies rotated, rescaled, mirrored or partly overlapping): all 20 kept'),
+    ('a made-up set of 1,000 panels', 'METHOD.md', '1,000 panels'),
+    ('two lost nothing and three lost 2, 3 and 68 matches, one of which', 'METHOD.md', 'Two papers lost no hits; with the gap rule the other three lost 2, 3 and 68. Of those, one was tier 1'),
+    ('20<small>of 29</small>', 'LESSONS.md', '20 of those 29 papers had at least one such pair'),
+    ('The 29 papers gave about 5,300 raw matches', 'LESSONS.md', 'about 5,300 hits in 29 randomly chosen papers'),
+    ('removed about 96%', 'LESSONS.md', 'Type rules removed about 96%'),
+    ('A sample of 60 papers is drawn', 'STATUS.md', '60 random open-access papers picked'),
+    ('is not written up', 'STATUS.md', 'pairs per paper is not written yet'),
+    ('8<small>of 44</small>', 'STATUS.md', 'of 44 named figures, 8 had a tier-1 pair on their page'),
+    ('correction notices of 24 papers', 'STATUS.md', 'on 24 papers whose correction notice names a repeated image panel'),
+    ('This pass counts figures, not panels', 'STATUS.md', 'That is figure level, not panel level'),
+    ('On 5 pairs with a published answer', 'LESSONS.md', 'On 5 pairs with a published answer, the scan plus label reading dismissed none'),
+    ('<p class="num">23</p>', 'STATUS.md', '23 cards scored'),
+    ('on 12 of 23 cards', 'LESSONS.md', 'for 12 of 23 cards'),
+    ('on 2 of 23', 'LESSONS.md', 'it was 2 of 23'),
+    ('<p class="num">2</p>', 'LESSONS.md', 'Two groups of authors, each asked about a pair that these scripts listed, replied'),
+)
 BAD = ('fetch(', 'XMLHttpRequest', 'localStorage', 'sessionStorage', 'indexedDB', 'document.cookie', 'sendBeacon', 'WebSocket',
        'EventSource', 'import(', 'new Image', '.src = "http', ".src = 'http")
 VOID = {'area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta', 'source', 'track', 'wbr'}
@@ -84,6 +105,12 @@ def main():
         'style.css lays B onto F for panels that share 45%: change both together'
     assert '<script' not in report and '://' not in re.sub(r'data:[^"]+', '', report), 'the example report loads nothing'
 
+    testing = read('testing.html'); notes = {}
+    for said, name, source in MEASURED:
+        if name not in notes: notes[name] = ' '.join(open(os.path.join(ROOT, 'docs', name), encoding='utf-8').read().split())
+        assert said in testing, f'testing.html no longer says: {said}'
+        assert source in notes[name], f'docs/{name} no longer says "{source}": bring testing.html ("{said}") in step, then this list'
+
     from PIL import Image
     practice = read('practice.html')
     for q in json.loads(re.search(r'<script id="pairs" type="application/json">(.*?)</script>', practice, re.S).group(1)):
@@ -105,7 +132,7 @@ def main():
     assert q['inliers'] > .5 * n['matched_points'] and q['zncc'] > .95, q            # other OpenCV builds find other points
     xs = sorted((q['box_a'][0], q['box_b'][0])); ys = sorted((q['box_a'][1], q['box_b'][1]))
     assert xs[1] - xs[0] > 300 and ys[1] - ys[0] > 300, 'the pair is not B (top row, middle) and F (bottom row, right)'
-    print(f"ok: {len(PAGES)} pages load nothing from elsewhere; scripts send and store nothing; "
+    print(f"ok: {len(PAGES)} pages load nothing from elsewhere; scripts send and store nothing; {len(MEASURED)} numbers on testing.html match the notes; "
           f"the example figure gives 1 pair ({q['inliers']} matched points here, {n['matched_points']} quoted)")
 
 

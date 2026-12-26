@@ -1,6 +1,7 @@
 # Public site
 
-Four static pages that explain the project in plain words and send each reader to the right guide (issue #13).
+Five static pages that explain the project in plain words, send each reader to the right guide (issue #13), and say how
+the tool is tested.
 No build step, no tracking, no forms, and nothing loads from another server. To preview, open `index.html` in a browser.
 Opened as a file, the browser's console shows two blocked font preloads; the fonts still load, and a web server does not show them.
 
@@ -10,15 +11,22 @@ Opened as a file, the browser's console shows two blocked font preloads; the fon
 | `authors.html` | Guide: check your own figures before you submit | Copy buttons for the commands |
 | `readers.html` | Guide: check a paper you are reviewing or reading | Copy buttons for the commands |
 | `practice.html` | Nine practice pairs, one at a time, with the answer after each | the quiz |
+| `testing.html` | How the tool is tested: five questions, each with how it is asked, the numbers so far and what they do not show; then what is defined but not finished, and ideas nobody has started | none |
 | `example-report.html` | The report `scripts/run_local.sh` wrote for `img/example-figure.jpg`, with a box added on top: links back to the site and the guides, and which printed panels its pair is | none |
 
 Each script is written into its page, sends nothing and stores nothing. `tests/test_site.py` checks this, and that every
-picture, font and stylesheet a page uses is a file in this folder. The header and footer are repeated in the four pages:
-change them in all four.
+picture, font and stylesheet a page uses is a file in this folder. The header and footer are repeated in the five pages:
+change them in all five.
+
+`testing.html` states numbers. Each one comes from `docs/STATUS.md`, `docs/LESSONS.md` or `docs/METHOD.md`, and
+`tests/test_site.py` holds the list of what the page says beside the words of the note it comes from. When a note changes,
+the test fails until the page says the same. The list "Not started, and possibly useful" on that page is ideas only:
+an idea that someone takes up moves to `EXPERIMENTS.md` and to the list above it.
 
 Every page starts with a "Skip to main content" link, which shows when the Tab key reaches it. A link that leaves the site
 carries a small arrow. The links at the top and the step bar of a guide wrap onto a second row when they do not fit: a
-row that scrolls sideways would cut off the ring that a focused link draws around itself.
+row that scrolls sideways would cut off the ring that a focused link draws around itself. A window narrower than 640 pixels
+shows three links at the top (the two guides and the practice page); the footer links to the testing page and to the code.
 
 ## Pictures
 
@@ -60,5 +68,5 @@ is the second colour when two panels are laid onto each other, and the colour of
 ## Publishing
 
 Publishing is the owner's step: set Settings > Pages > Source to "GitHub Actions" once, then start the "publish site"
-workflow from the Actions tab. Nothing is published on a push. The link preview in the four pages names
+workflow from the Actions tab. Nothing is published on a push. The link preview in the five pages names
 `https://jing-ny.github.io/second-look/img/og.jpg`; change it there if the site moves to another address.

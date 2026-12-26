@@ -19,7 +19,7 @@ Updated 2026-12-26. Numbers behind this: [LESSONS.md](LESSONS.md). Open question
 | Random sample | `pick_sample.py` | works; fixed seed, resumes after an interruption | the 60-paper E1 sample |
 | Run record | `manifest.py` | written by every `run_paper.sh` run | tests only |
 | Blot strips | `stripscan.py` (PR #5) | **experimental, not merged** | 3 ordinary papers; recall not measured |
-| Public site (no code) | `site/` | four static pages; not published yet | `tests/test_site.py`; looked at from 320 to 1920 pixels wide, light and dark, in one browser (Chromium) |
+| Public site (no code) | `site/` | five static pages; not published yet | `tests/test_site.py`; looked at from 320 to 1920 pixels wide, light and dark, in one browser (Chromium) |
 | Practice page (no code) | `site/practice.html` | works; shows the answers, so it does not count towards E2 or E3 | 9 practice pairs |
 | Check a pair (no code) | issue form, `site/pairs/`, `tally_pairs.py` | open for answers | 9 practice pairs |
 
