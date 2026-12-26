@@ -11,6 +11,12 @@ Aggregate observations only. No paper names. Add yours by PR or by a "lesson" is
   with page-level cards it was 2 of 23.
 - Strong matches that are expected: one animal imaged at several time points; embedding plots coloured by different genes;
   imaging stages and holders; flow-plot axes; colocalization-plot axes.
+- A larger random run: 1,317 papers seen, 357 scanned, and 123 of the 357 had at least one tier-1 pair. Article numbers were drawn
+  at random, with fixed seeds, from the PMC open-access bucket (2014 to about 2022). Kept: papers with 4 to 45 figure files, a
+  text file and a PDF, under 120 MB. Skipped (960): text that mentions imaging or blots fewer than three times, or that begins
+  as a correction or retraction notice. A fresh model read the labels of up to 8 pairs per paper; after that, a reading of
+  legends and methods and a second fresh reading, 13 pairs in 10 papers were left for a person. These are counts for imaging
+  papers, not for papers in general, and the script that drew the sample is not in the repository yet.
 - On 5 pairs with a published answer, the scan plus label reading dismissed none. Five is too few to call a sensitivity.
 - Data tables repeat by design far more often than by mistake. In the Source Data of 14 papers, 136 of 172 matching column
   pairs came from one sheet that repeats every figure's own sheet. Grouping pairs by sheet turned that paper's 133 lines into 11.

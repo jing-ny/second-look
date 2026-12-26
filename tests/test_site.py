@@ -23,6 +23,9 @@ MEASURED = (
     ('20<small>of 29</small>', 'LESSONS.md', '20 of those 29 papers had at least one such pair'),
     ('The 29 papers gave about 5,300 raw matches', 'LESSONS.md', 'about 5,300 hits in 29 randomly chosen papers'),
     ('removed about 96%', 'LESSONS.md', 'Type rules removed about 96%'),
+    ('Of 1,317 papers drawn at random, 357', 'LESSONS.md', '1,317 papers seen, 357 scanned'),
+    ('123 of the 357 had at least one pair on the short list', 'LESSONS.md', '123 of the 357 had at least one tier-1 pair'),
+    ('13 pairs in 10 papers', 'LESSONS.md', '13 pairs in 10 papers were left for a person'),
     ('A sample of 60 papers is drawn', 'STATUS.md', '60 random open-access papers picked'),
     ('is not written up', 'STATUS.md', 'pairs per paper is not written yet'),
     ('8<small>of 44</small>', 'STATUS.md', 'of 44 named figures, 8 had a tier-1 pair on their page'),
@@ -112,8 +115,8 @@ def main():
         assert said in testing, f'testing.html no longer says: {said}'
         assert source in notes[name], f'docs/{name} no longer says "{source}": bring testing.html ("{said}") in step, then this list'
 
-    assert 'So far: 6 raised, 2 confirmed as a mix-up by the authors' in read('index.html') and \
-        '| Pairs raised with the authors or in public | 6 |' in open(os.path.join(ROOT, 'docs', 'OUTCOMES.md'), encoding='utf-8').read() and \
+    assert 'So far: 8 raised, 2 confirmed as a mix-up by the authors' in read('index.html') and \
+        '| Pairs raised with the authors or in public | 8 |' in open(os.path.join(ROOT, 'docs', 'OUTCOMES.md'), encoding='utf-8').read() and \
         '| The authors replied that a picture had been placed by mistake | 2 |' in open(os.path.join(ROOT, 'docs', 'OUTCOMES.md'), encoding='utf-8').read(), \
         'the home page and docs/OUTCOMES.md no longer give the same count: change both'
 
