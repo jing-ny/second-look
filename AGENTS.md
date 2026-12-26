@@ -48,6 +48,11 @@ It draws published open-access articles at random from the PMC bucket, scans tho
 writes `work/batch/summary.json`: the counts, and one card per pair to read. These papers are published, so you may open the
 cards. Then, for each card, do the two steps below (labels, then legend and methods), and give the user a short list.
 
+How long, and how much to draw: in one draw of 1317 papers, 357 were scanned, about 1 minute each at the median (1.6 on
+average) on a 4-core cloud machine, and 10 papers were left for a person. So `--max-papers 300 --minutes 240` is roughly 80
+scans and two hours one paper at a time (less with `--jobs`), and most often leaves one or two papers to read; sometimes none. That is one draw on one machine: your
+computer, your network and the papers you draw will change both numbers. Reading the cards afterwards is not counted.
+
 - Most cards have an ordinary reason. Expect to set aside nearly all of them, and say how many you set aside and why.
 - Check Europe PMC or the journal page for a correction, retraction or expression of concern before you list a pair.
 - Tell the user counts and the short list only. Do not publish a list of the papers scanned, and keep `work/` out of commits.
