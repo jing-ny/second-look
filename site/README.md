@@ -47,7 +47,8 @@ difference. Its script cuts them where `pairs/make_pairs.py` puts the tiles; `te
 still have that layout. A picture of another size is shown whole.
 
 After an answer, the verdict and the Next button take the place of the three answer buttons, so nothing above them moves.
-The page scrolls at most once, at the first answer that does not fit in the window.
+Because they share one place, a click within 0.4 s of the last one is ignored: a double click neither skips an answer nor
+answers the next pair. The page scrolls at most once, at the first answer that does not fit in the window.
 
 ## Look
 

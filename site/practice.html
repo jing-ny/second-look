@@ -225,7 +225,7 @@
 <script>
 // One pair at a time; the answer is shown after each. Nothing is sent or stored.
 (function () {
-  var P = JSON.parse(document.getElementById('pairs').textContent), i = 0, right = 0, cant = 0, told = 0;
+  var P = JSON.parse(document.getElementById('pairs').textContent), i = 0, right = 0, cant = 0, shown = 0, told = 0;
   var $ = function (id) { return document.getElementById(id); };
   var each = function (list, f) { Array.prototype.forEach.call(list, f); };
   var truth = { same: 'Same picture', different: 'Different pictures' };
@@ -257,7 +257,7 @@
   P.forEach(function () { $('dots').appendChild(document.createElement('i')); });
 
   function show() {
-    var p = P[i];
+    var p = P[i]; shown = Date.now();
     each($('dots').children, function (d, k) { d.className = k < i ? 'done' : k === i ? 'now' : ''; });
     $('progress').textContent = 'Pair ' + (i + 1) + ' of ' + P.length;
     $('kind').textContent = p.kind;
@@ -293,7 +293,10 @@
     fit.style.visibility = '';
   });
 
+  // The Next button and the answers share one place on the page, so the second click of a double click lands on the
+  // other. Neither counts within 0.4 s: a pair is not answered before it is seen, and an answer is not skipped.
   function answer(b) {
+    if (Date.now() - shown < 400) return;
     var p = P[i], a = b.getAttribute('data-a'), ok = a === p.answer, none = /^no fit/.test(p.fit);
     var lead = a === 'cant' ? 'You could not tell' : ok ? 'Correct' : 'Not this time', state = a === 'cant' ? 'cant' : ok ? 'yes' : 'no';
     if (ok) right++;
@@ -319,7 +322,7 @@
 
   each($('choices').children, function (b) { b.addEventListener('click', function () { answer(b); }); });
   $('next').addEventListener('click', function () {
-    if (Date.now() - told < 400) return;      // a second tap that was meant for the answer does not skip what it says
+    if (Date.now() - told < 400) return;
     i++;
     if (i < P.length) { show(); $('progress').focus({ preventScroll: true }); up($('quiz')); return; }
     $('quiz').hidden = true; $('done').hidden = false;
