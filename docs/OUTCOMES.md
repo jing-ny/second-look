@@ -12,8 +12,9 @@ the journal, or commented in public, and something came back.
 | An ordinary explanation was given (shared control, inset, panel shown again) | 0 |
 | No reply from the authors yet | 11 |
 
-As of 2026-12-26. Thirteen papers are not a rate: they say nothing about how often a listed pair is a mistake, and the pairs raised were
-chosen by a person, not drawn at random.
+As of 2026-12-26. Thirteen papers are not a rate. The first six came from early tests, not from a random draw. The other
+seven came from one random draw (see [LESSONS.md](LESSONS.md)), and their authors have not replied yet; both confirmed cases are among the first
+six. Raising a pair is a question, not a finding, and the scan misses repeats.
 
 ## Add yours
 
