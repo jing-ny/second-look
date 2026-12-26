@@ -7,12 +7,12 @@ the journal, or commented in public, and something came back.
 
 | Outcome | Count |
 |---|---|
-| Pairs raised with the authors or in public | 8 |
+| Papers raised with the authors or in public (one comment each; a few cover more than one pair) | 13 |
 | The authors replied that a picture had been placed by mistake | 2 |
 | An ordinary explanation was given (shared control, inset, panel shown again) | 0 |
-| No reply from the authors yet | 6 |
+| No reply from the authors yet | 11 |
 
-As of 2026-12-26. Eight pairs are not a rate: they say nothing about how often a listed pair is a mistake, and the pairs raised were
+As of 2026-12-26. Thirteen papers are not a rate: they say nothing about how often a listed pair is a mistake, and the pairs raised were
 chosen by a person, not drawn at random.
 
 ## Add yours
