@@ -13,6 +13,7 @@
 <meta name="theme-color" content="#0b1030">
 <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="fonts/Archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/SourceSerif4.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
 <noscript><style>.bench { display: none; }</style></noscript>
 </head>
@@ -23,6 +24,7 @@
   <symbol id="i-check" viewBox="0 0 16 16"><path d="M2.5 8.5 6.2 12 13.5 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="i-mark" viewBox="0 0 24 24"><rect x="1" y="1" width="15" height="15" rx="2" style="fill:#e6007e"/><rect x="8" y="8" width="15" height="15" rx="2" style="fill:var(--pair)"/><rect x="8" y="8" width="8" height="8" style="fill:var(--mark-ab, var(--ink))"/></symbol>
 </svg>
+<a class="skip" href="#main">Skip to main content</a>
 
 <header class="top">
   <div class="wrap top-in">
@@ -37,7 +39,7 @@
   </div>
 </header>
 
-<main>
+<main id="main" tabindex="-1">
 
 <!-- In this order a phone shows the headline, the two ways in and the figure on its first screen.
      A wide window puts the paragraph back under the headline (style.css, "hero"). -->
@@ -76,8 +78,8 @@
           <div class="msgs">
             <div class="msg" aria-live="polite"><p class="say">Pick any two panels.</p><p class="nums">Six panels make 15 pairs. One pair is a repeat.</p></div>
             <div class="msg" data-for="idle" aria-hidden="true"><p class="say">Pick any two panels.</p><p class="nums">Six panels make 15 pairs. One pair is a repeat.</p></div>
-            <div class="msg" data-for="one" aria-hidden="true"><p class="say">Panel <span data-pick="0">D</span>. Now a second one.</p><p class="nums">Laid together: one magenta, one green.</p></div>
-            <div class="msg" data-for="nofit" aria-hidden="true"><p class="say"><span data-pick="0">D</span> and <span data-pick="1">B</span>: nothing lines up.</p><p class="nums">The colours stay apart. Try another pair.</p></div>
+            <div class="msg" data-for="one" aria-hidden="true"><p class="say">Panel <span data-pick="0">D</span>. Now a second one.</p><p class="nums">Cells that both panels show will turn grey.</p></div>
+            <div class="msg" data-for="nofit" aria-hidden="true"><p class="say"><span data-pick="0">D</span> and <span data-pick="1">B</span>: nothing lines up.</p><p class="nums">No grey: nothing shared. Try another pair.</p></div>
             <div class="msg" data-for="match" aria-hidden="true"><p class="say">B and F overlap.</p><p class="nums">Same cells, two labels. 935 matched points.</p></div>
           </div>
           <div class="acts">
@@ -108,22 +110,22 @@
     <div class="fact">
       <p class="num">3.8%</p>
       <p class="lbl">of 20,621 papers checked by eye held a problematic repeated picture.</p>
-      <p class="src"><a href="https://doi.org/10.1128/mBio.00809-16">Bik, Casadevall and Fang, mBio, 2016</a></p>
+      <p class="src"><a href="https://doi.org/10.1128/mBio.00809-16">Bik, Casadevall and Fang, mBio, 2016<svg class="out" aria-hidden="true"><use href="#i-out"/></svg></a></p>
     </div>
     <div class="fact">
       <p class="num">20<small>of 29</small></p>
       <p class="lbl">randomly chosen papers showed some picture twice. Those looked at had ordinary reasons, such as an inset or a panel shown again in the supplement.</p>
-      <p class="src"><a href="https://github.com/jing-ny/second-look/blob/main/docs/LESSONS.md">our first run</a></p>
+      <p class="src"><a href="https://github.com/jing-ny/second-look/blob/main/docs/LESSONS.md">our first run<svg class="out" aria-hidden="true"><use href="#i-out"/></svg></a></p>
     </div>
     <div class="fact">
       <p class="num">96%</p>
       <p class="lbl">of raw matches were tables, icons, scale bars and the like. Sorting drops them before a person looks.</p>
-      <p class="src"><a href="https://github.com/jing-ny/second-look/blob/main/docs/LESSONS.md">our first run</a>: about 5,300 matches; 96% is rounded</p>
+      <p class="src"><a href="https://github.com/jing-ny/second-look/blob/main/docs/LESSONS.md">our first run<svg class="out" aria-hidden="true"><use href="#i-out"/></svg></a>: about 5,300 matches; 96% is rounded</p>
     </div>
     <div class="fact">
       <p class="num">2</p>
       <p class="lbl">papers whose authors, asked about a pair from this tool, confirmed that a picture was placed by mistake. Both said the figure would be corrected.</p>
-      <p class="src">not named here until the corrections are published</p>
+      <p class="src"><a href="https://github.com/jing-ny/second-look/blob/main/docs/LESSONS.md">our notes<svg class="out" aria-hidden="true"><use href="#i-out"/></svg></a>; not named until the corrections are published</p>
     </div>
   </div>
 </section>
@@ -207,6 +209,7 @@
       <a class="btn white" href="example-report.html">Open the example report<svg><use href="#i-arrow"/></svg></a>
     </div>
     <figure class="fig">
+      <p class="pre">A report calls the two panels of a pair <b>A</b> and <b>B</b>. Here they are panels B and F of the figure at the top.</p>
       <div class="sheet">
         <div class="tab"><i></i><i></i><i></i>report.html</div>
         <div class="in">
@@ -218,7 +221,7 @@
           <div class="cols"><span>A laid onto B</span><span>B</span><span>difference (white = same)</span></div>
         </div>
       </div>
-      <figcaption><b>Fig. 3</b>Part of the report for the figure at the top of this page, as the tool wrote it. In a report, A and B are the two panels of a pair: here, panels B and F of the figure.</figcaption>
+      <figcaption><b>Fig. 3</b>Part of the report for the figure at the top of this page, as the tool wrote it.</figcaption>
     </figure>
   </div>
 </section>
@@ -237,7 +240,7 @@
         <li><svg><use href="#i-check"/></svg>Compares across every figure, supplement included</li>
         <li><svg><use href="#i-check"/></svg>What to do when a pair turns up</li>
       </ul>
-      <p class="need">You need a terminal and Python 3.12 or newer.</p>
+      <p class="need">You need a terminal (WSL on Windows), Git and Python 3.12 or newer.</p>
       <a class="btn" href="authors.html">Guide for authors<svg><use href="#i-arrow"/></svg></a>
     </div>
     <div class="path b">
@@ -249,7 +252,7 @@
         <li><svg><use href="#i-check"/></svg>A manuscript under review stays on your computer</li>
         <li><svg><use href="#i-check"/></svg>Five checks, then what to say and to whom</li>
       </ul>
-      <p class="need">You need a terminal and Python 3.12 or newer.</p>
+      <p class="need">You need a terminal (WSL on Windows), Git and Python 3.12 or newer.</p>
       <a class="btn" href="readers.html">Guide for reviewers and readers<svg><use href="#i-arrow"/></svg></a>
     </div>
   </div>
@@ -276,10 +279,10 @@
   <div class="wrap">
     <div>
       <h2>This project needs more eyes</h2>
-      <p>Scripts can measure, but only people can say whether two panels show the same picture. It takes a minute a pair, and you do not need to know biology.</p>
+      <p>Scripts can measure, but only people can say whether two panels show the same picture. It takes a minute a pair. You need a GitHub account; you do not need to know biology.</p>
       <div class="btn-row">
-        <a class="btn white" href="https://github.com/jing-ny/second-look/blob/main/docs/HELP.md">Check a pair</a>
-        <a class="btn white line" href="https://github.com/jing-ny/second-look/blob/main/EXPERIMENTS.md">Run an experiment</a>
+        <a class="btn white" href="https://github.com/jing-ny/second-look/blob/main/docs/HELP.md">Check a pair<svg class="out" aria-hidden="true"><use href="#i-out"/></svg></a>
+        <a class="btn white line" href="https://github.com/jing-ny/second-look/blob/main/EXPERIMENTS.md">Run an experiment<svg class="out" aria-hidden="true"><use href="#i-out"/></svg></a>
       </div>
     </div>
     <p class="chart" aria-hidden="true"><span>S</span><span>A M</span><span>E O R</span><span>N O T ?</span></p>
@@ -307,10 +310,10 @@
       <div>
         <h2>Project</h2>
         <ul>
-          <li><a href="https://github.com/jing-ny/second-look">Code on GitHub</a></li>
-          <li><a href="https://github.com/jing-ny/second-look/blob/main/docs/WHY.md">Why it exists</a></li>
-          <li><a href="https://github.com/jing-ny/second-look/blob/main/docs/METHOD.md">Method</a></li>
-          <li><a href="https://github.com/jing-ny/second-look/blob/main/docs/STATUS.md">What works today</a></li>
+          <li><a href="https://github.com/jing-ny/second-look">Code on GitHub<svg class="out" aria-hidden="true"><use href="#i-out"/></svg></a></li>
+          <li><a href="https://github.com/jing-ny/second-look/blob/main/docs/WHY.md">Why it exists<svg class="out" aria-hidden="true"><use href="#i-out"/></svg></a></li>
+          <li><a href="https://github.com/jing-ny/second-look/blob/main/docs/METHOD.md">Method<svg class="out" aria-hidden="true"><use href="#i-out"/></svg></a></li>
+          <li><a href="https://github.com/jing-ny/second-look/blob/main/docs/STATUS.md">What works today<svg class="out" aria-hidden="true"><use href="#i-out"/></svg></a></li>
         </ul>
       </div>
     </div>

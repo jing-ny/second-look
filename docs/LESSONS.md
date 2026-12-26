@@ -21,3 +21,6 @@ Aggregate observations only. No paper names. Add yours by PR or by a "lesson" is
   pictures), while omics tables of 7 to 19 MB held over a million. The limit now counts cells.
 - A first recall pass on notice-named problems (E2) is humbling at figure level: 8 of 44 named figures had a tier-1 pair on
   their page. Many notices concern figures whose files are no longer in the open-access bucket.
+- Two groups of authors, each asked about a pair that these scripts listed, replied that a picture had been used by mistake.
+  One wrote that the journal had been asked for a correction, the other that it would be. Neither paper is named here until
+  a correction is published, and two replies say nothing about how often a listed pair is a mistake.

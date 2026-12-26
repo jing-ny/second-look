@@ -8,8 +8,8 @@ Writes into site/img/:
                                 each shows the same cells; the other four are separate fields.
   example-figure.jpg            the same six panels assembled as a labelled figure, to try the tool on.
 Then it runs scripts/run_local.sh on example-figure.jpg and writes
-  site/example-report.html      the report the tool gives for that figure, with one line added at its top: a link
-                                back to the site, which says that it was added
+  site/example-report.html      the report the tool gives for that figure, with a box added at its top: links back to
+                                the site and its two guides, what A and B stand for, and that the box was added
   img/report-card.jpg, img/report-compare.jpg   the two pictures inside that report (the first cut to its top half)
   img/example.json              the numbers the pages quote (tests/test_site.py compares them with the pages)
 """
@@ -20,10 +20,17 @@ HERE = os.path.dirname(os.path.abspath(__file__)); IMG = os.path.join(HERE, 'img
 PW, PH, SHARE = 420, 336, 0.45                      # panel size in pixels; share of a panel that B and F have in common
 COLS, ROWS = ('Vehicle', '10 nM', '100 nM'), ('Day 1', 'Day 3')
 PAIR = ('B', 'F')
-# The report is shown as the tool wrote it. This one line goes on top, so that a visitor can get back to the site.
-BACK = ('<p class="m" style="margin:0 0 1.6rem;padding-bottom:.9rem;border-bottom:1px solid var(--l)">'
-        '<a href="index.html" style="color:var(--a);font-weight:600">&larr; Back to second-look</a><br>'
-        'Below is the report the tool wrote for the made-up figure on the home page. Only this line was added.</p>\n')
+# The report is shown as the tool wrote it. This box goes on top: the way back to the site and to the two guides, and
+# what A and B stand for, because the figure's own panels are lettered too.
+_LINK = 'display:inline-flex;align-items:center;min-height:44px;color:var(--a);font-weight:600'
+BACK = ('<div style="margin:0 0 1.6rem;padding-bottom:.9rem;border-bottom:1px solid var(--l)">'
+        '<p style="display:flex;flex-wrap:wrap;gap:0 1.5rem;margin:0;max-width:none">'
+        f'<a href="index.html" style="{_LINK}">&larr; second-look</a>'
+        f'<a href="authors.html" style="{_LINK}">Guide for authors</a>'
+        f'<a href="readers.html" style="{_LINK}">Guide for reviewers and readers</a></p>'
+        '<p class="m" style="margin:.3rem 0 0">Below is the report the tool wrote for the made-up figure on the home page. '
+        'Only this box was added. A report calls the two panels of a pair A and B: in this figure they are the panels '
+        f'printed {PAIR[0]} (red box) and {PAIR[1]} (blue box).</p></div>\n')
 
 def noise(rng, shape, sigma):
     n = cv2.GaussianBlur(rng.standard_normal(shape).astype(np.float32), (0, 0), sigma)
