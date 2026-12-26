@@ -33,6 +33,7 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 | You have | Run | Result |
 |---|---|---|
 | **A file**: a PDF, a picture or a folder of figures | `scripts/run_local.sh <file or folder>` | one report to open in a browser |
+| **Nothing yet**: you want to look for new pairs | `.venv/bin/python scripts/run_batch.py --minutes 30 --seed 1` | counts and cards for a random batch of open-access papers |
 | **A PMCID** of an open-access paper | `scripts/run_paper.sh <PMCID>`, then the two lines below | cards and contact sheets |
 
 **AI agents:** read [AGENTS.md](AGENTS.md) first.
@@ -103,10 +104,10 @@ purpose; [docs/METHOD.md](docs/METHOD.md#data-tables-datarepeatspy) says what co
 | Before you raise a concern anywhere: who posts, how, correcting yourself | [docs/WHY.md#before-you-raise-anything](docs/WHY.md#before-you-raise-anything) |
 | What you can use it for | [docs/USES.md](docs/USES.md) |
 | Who does what at each step (scripts, model, human) | [docs/WORKFLOW.md](docs/WORKFLOW.md) |
+| How a script can tell that two pictures are the same, in plain words | [docs/HOW-IT-WORKS.md](docs/HOW-IT-WORKS.md) |
 | How matching and sorting work, and the known limits | [docs/METHOD.md](docs/METHOD.md) |
 | What we have learned so far, in numbers | [docs/LESSONS.md](docs/LESSONS.md) |
 | How far along it is | [docs/STATUS.md](docs/STATUS.md) |
-| Help without writing code: look at a pair and say what you see | [docs/HELP.md](docs/HELP.md) |
 | Open experiments you can pick up | [EXPERIMENTS.md](EXPERIMENTS.md) |
 | How to contribute | [CONTRIBUTING.md](CONTRIBUTING.md) |
 

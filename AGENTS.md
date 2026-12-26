@@ -36,6 +36,28 @@ Say "first panel" and "second panel", not A and B: figures print those letters o
 
 If you cannot run commands, say so, and point the user to `site/readers.html` or `site/authors.html`.
 
+## Scan a random batch of open-access papers
+
+If the user asks you to look for new pairs, and not to check one paper:
+
+```sh
+.venv/bin/python scripts/run_batch.py --minutes 30 --seed 1      # another seed draws other papers; needs network
+```
+
+It draws published open-access articles at random from the PMC bucket, scans those whose text mentions imaging or blots, and
+writes `work/batch/summary.json`: the counts, and one card per pair to read. These papers are published, so you may open the
+cards. Then, for each card, do the two steps below (labels, then legend and methods), and give the user a short list.
+
+How long, and how much to draw: in one draw of 1317 papers, 357 were scanned, about 1 minute each at the median (1.6 on
+average) on a 4-core cloud machine, and 10 papers were left for a person. So `--max-papers 300 --minutes 240` is roughly 80
+scans and two hours one paper at a time (less with `--jobs`), and most often leaves one or two papers to read; sometimes none. That is one draw on one machine: your
+computer, your network and the papers you draw will change both numbers. Reading the cards afterwards is not counted.
+
+- Most cards have an ordinary reason. Expect to set aside nearly all of them, and say how many you set aside and why.
+- Check Europe PMC or the journal page for a correction, retraction or expression of concern before you list a pair.
+- Tell the user counts and the short list only. Do not publish a list of the papers scanned, and keep `work/` out of commits.
+- Before anything is raised, the user compares the journal's full-size figure themselves.
+
 ## Read the labels (published papers only)
 
 For each pair, follow [skills/read-labels.md](skills/read-labels.md): are the two panels presented as the same thing or as different

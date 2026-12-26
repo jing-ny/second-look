@@ -394,106 +394,13 @@ ol.rows > li > * { grid-column: 2; }
 .next { display: grid; gap: 1.5rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); padding-block: clamp(2.5rem, 5vw, 4rem); }
 .next .strip { margin: 0; }
 
-/* practice: the words on one side, the pairs on the other */
-.play { display: grid; gap: 1.25rem; padding-block: clamp(1.25rem, 4vw, 3.5rem) clamp(3rem, 7vw, 5.5rem); }
-.play-head { display: grid; gap: .8rem; align-content: start; }
-.play-head h1 { font-size: clamp(2rem, 1.2rem + 3.2vw, 3rem); }
-.play > .note { padding: .8rem 1rem; font-size: 1rem; line-height: 1.5; }
-.play .fine { font-size: .9375rem; line-height: 1.5; color: var(--muted); }
-/* On a phone the first pair comes before the note about the form, so that the pair and its buttons are on the first screen. */
-@media (max-width: 599px) {
-  .play-head .kicker { display: none; } .play-head .lead { font-size: 1.0625rem; }
-  .play-main { order: 1; } .play > .note { order: 2; } .play > .fine { order: 3; }
-}
-/* The note and the small print are below the pairs on a phone but come first in the page's source. A browser that keeps
-   what is on screen in place would hold on to them and move the pairs when an answer opens: these two are not to be held. */
-.play > .note, .play > .fine { overflow-anchor: none; }
-/* Between a phone and a wide window the note is above the pairs. There its two texts share one place, so the box keeps
-   its height, and the pairs stay where they are, when the second text takes over at the first answer. */
-@media (min-width: 600px) and (max-width: 959px) {
-  .play > .note { display: grid; }
-  .play > .note > p { grid-area: 1 / 1; }
-  .play > .note > p[hidden] { display: block !important; visibility: hidden; }
-}
-@media (min-width: 960px) {
-  .play { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); grid-template-rows: auto auto 1fr; gap: 1.5rem clamp(2.5rem, 5vw, 4.5rem); }
-  .play-head { gap: 1.2rem; padding-top: .4rem; }
-  .play > .note { grid-column: 1; grid-row: 2; padding: 1rem 1.2rem; }
-  .play-main { grid-column: 2; grid-row: 1 / 4; }
-  .play > .fine { grid-column: 1; grid-row: 3; }
-}
-.quiz { display: grid; gap: 1rem; container-type: inline-size; }
-@media (min-width: 600px) { .quiz, .play-main .plain { padding: clamp(1.1rem, 2.5vw, 1.75rem); border: 1px solid var(--line); border-radius: 6px; } }
-.qhead { display: grid; grid-template-columns: 1fr auto; gap: .6rem 1rem; align-items: baseline; }
-.progress { font: 700 1.0625rem/1.2 var(--display); color: var(--ink); }
-.kind { font: 500 .8125rem/1.2 var(--mono); color: var(--muted); }
-.dots { grid-column: 1 / -1; display: flex; gap: 4px; }
-.dots i { flex: 1; height: 6px; border-radius: 3px; background: var(--line); }
-.dots i.done { background: var(--ink); } .dots i.now { background: var(--hit); }
-/* The pictures keep their own size: never enlarged, so they stay sharp. The box is as high as the tallest pair. */
-.pair { display: grid; place-items: center; min-height: calc(min(50.5cqw, 233px) + 1rem + 2px); padding: .5rem; background: #fff; border: 1px solid var(--line); border-radius: 4px; }
-.pair > img { width: auto; max-width: 100%; height: auto; }
-.pair.loading > * { visibility: hidden; }
-/* Two strips are easier to compare one above the other; two wide panels are, too, where there is little room. */
-.halves { display: none; gap: .25rem; justify-items: center; width: 100%; }
-.pair.strips > img { display: none; }
-.pair.strips .halves { display: grid; }
-@container (max-width: 33.99rem) {
-  .pair.wide > img { display: none; }
-  .pair.wide .halves { display: grid; }
-}
-/* A part of a picture. The script gives the part (--x --y --w --h) and the size of the whole picture (--W --H). */
-.crop { display: block; position: relative; overflow: hidden; width: 100%; max-width: calc(var(--w) * 1px); aspect-ratio: var(--w) / var(--h); background: #fff; }
-.crop img { position: absolute; left: 0; top: 0; width: calc(var(--W) / var(--w) * 100%); max-width: none; height: auto;
-  transform: translate(calc(var(--x) / var(--W) * -100%), calc(var(--y) / var(--H) * -100%)); }
-/* The answers and, after an answer, the verdict with the Next button share one place: the row is as high as the
-   higher of the two, so the words below never move, and the button is always where the answers were. */
-.turn { display: grid; align-items: center; }
-.turn > * { grid-area: 1 / 1; }
-.turn[data-ok] .choices, .turn:not([data-ok]) .after { visibility: hidden; }
-.choices { display: flex; gap: .75rem; }
-.choices button[disabled] { opacity: .4; cursor: default; transform: none; }
-.choices button[disabled]:hover { background: var(--ink); border-color: var(--ink); }
-.choices button.line[disabled]:hover { background: transparent; color: var(--ink); }
-.after { display: flex; align-items: center; gap: .75rem; }
-.verdict { flex: 0 0 12.5rem; display: flex; align-items: center; gap: .6rem; font: 700 1.0625rem/1.2 var(--display); color: var(--ink); }
-.verdict svg { flex: none; width: 1.75rem; height: 1.75rem; padding: .32rem; border-radius: 50%; background: var(--muted);
-  fill: none; stroke: var(--paper); stroke-width: 2.3; stroke-linecap: round; stroke-linejoin: round; }
-.verdict path { display: none; }
-.turn[data-ok="yes"] .verdict svg { background: var(--pair); } .turn[data-ok="yes"] .verdict .y { display: inline; }
-.turn[data-ok="no"] .verdict svg { background: var(--hit); } .turn[data-ok="no"] .verdict .n { display: inline; }
-.turn[data-ok="cant"] .verdict .q { display: inline; }
-/* Three answers side by side need about 29rem. With less, they share the width in three equal parts. */
-@container (max-width: 31rem) {
-  .choices { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .5rem; }
-  .choices .btn { padding-inline: .3em; font-size: .9375rem; }
-  .verdict { flex: 1 1 0; min-width: 0; }
-}
-.result { display: flex; flex-wrap: wrap; align-items: start; gap: 1rem 1.5rem; padding: 1.1rem 1.2rem; background: var(--wash); border-left: 4px solid var(--muted); border-radius: 0 4px 4px 0; }
-.result[data-ok="yes"] { border-left-color: var(--pair); } .result[data-ok="no"] { border-left-color: var(--hit); }
-.told { flex: 1 1 15rem; display: grid; gap: .6rem; }
-.told p { font-size: 1rem; line-height: 1.5; }
-.told b { font-family: var(--display); color: var(--ink); }
-.told .found { font-size: .9375rem; color: var(--muted); }
-/* What the three greys of the difference picture mean: a swatch and a word for each. */
-.told .key { font-size: .875rem; color: var(--muted); }
-.key span { display: inline-flex; align-items: center; gap: .35em; margin-right: .6em; white-space: nowrap; }
-.key i { width: .8em; height: .8em; border: 1px solid #77798f; border-radius: 2px; background: #fff; }
-.key .kd { background: #2a2a2a; } .key .kg { background: #c8c8c8; }
-/* The difference picture sits beside the words where both fit with the picture at three quarters of its size or more;
-   otherwise below them. It is never enlarged. */
-.diff { flex: 1 1 calc(var(--w) * .74px); border: 1px solid var(--line); border-radius: 4px; }
-.diff.whole { flex-basis: 100%; max-width: none; aspect-ratio: auto; }
-.diff.whole img { position: static; width: 100%; transform: none; }
-/* A low, wide window: less air, and a smaller difference picture, so the answer fits under the pair without scrolling. */
-@media (min-width: 960px) and (max-height: 759px) {
-  .play { padding-top: .75rem; }
-  .quiz { gap: .75rem; padding-block: 1rem; }
-  .result { padding-block: .8rem; }
-  .diff:not(.whole) { flex: 0 1 auto; width: calc(var(--w) / var(--h) * 8.5rem); }
-}
-.plain { display: grid; gap: 1.1rem; justify-items: start; }
-/* the card at the end of the practice page, and the count of outcomes on the home page */
+/* three made-up pairs on the readers' guide */
+.looks { display: grid; gap: 2rem; }
+.looks figure { margin: 0; display: grid; gap: .7rem; }
+.looks img { max-width: 100%; height: auto; border: 1px solid var(--line); border-radius: 4px; }
+.looks figcaption { max-width: 44rem; font-size: 1rem; line-height: 1.5; }
+.looks figcaption b { font-family: var(--display); color: var(--ink); }
+/* the count of outcomes on the home page */
 .keep { display: grid; gap: 1rem; align-items: center; width: 100%; padding-top: 1.1rem; border-top: 1px solid var(--line); }
 .keep canvas { width: 100%; max-width: 24rem; height: auto; border-radius: 6px; }
 .keep > div { display: grid; gap: .8rem; justify-items: start; }

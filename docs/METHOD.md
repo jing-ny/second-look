@@ -1,5 +1,7 @@
 # Method
 
+For the idea in plain words, read [HOW-IT-WORKS.md](HOW-IT-WORKS.md) first.
+
 ## Matching
 Panels are connected non-white regions of each figure image. A region of touching panels is then cut along straight
 full-height or full-width borders: a thin light or dark separator line, or an abrupt change in content (`split_panels.py`;

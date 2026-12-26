@@ -2,19 +2,17 @@
 1. Nothing loads from another server: every picture, font, stylesheet and script a page uses is a file in site/ that exists.
 2. The scripts send nothing and store nothing, and none comes from a file.
 3. Each font the stylesheet names is there, with its licence text.
-4. The five pages link to each other, start with a link that skips to the content, and close their tags in order.
+4. The four pages link to each other, start with a link that skips to the content, and close their tags in order.
 5. The example is real: scanning site/img/example-figure.jpg again gives one pair, panels B and F, and the numbers the pages
    quote are the ones in site/img/example.json, which site/make_figures.py wrote from that scan. The lines of the report
    that the home page shows are in the example report word for word.
-6. The practice page shows parts of its pictures (one panel, or the difference alone). It cuts them where
-   site/pairs/make_pairs.py puts the tiles, so the pictures must still have that layout.
-7. Every number on testing.html is in docs/STATUS.md, docs/LESSONS.md or docs/METHOD.md. When one of those changes,
+6. Every number on testing.html is in docs/STATUS.md, docs/LESSONS.md or docs/METHOD.md. When one of those changes,
    this fails until the page says the same.
 run: python tests/test_site.py"""
 import json, os, re, subprocess, sys, tempfile
 from html.parser import HTMLParser
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'); SITE = os.path.join(ROOT, 'site')
-PAGES = ('index.html', 'authors.html', 'readers.html', 'practice.html', 'testing.html')
+PAGES = ('index.html', 'authors.html', 'readers.html', 'testing.html')
 # what testing.html says, and the words of the note it comes from (compared with runs of blanks made one)
 MEASURED = (
     ('20<small>of 20</small>', 'METHOD.md', '20 planted copies rotated, rescaled, mirrored or partly overlapping): all 20 kept'),
@@ -115,19 +113,10 @@ def main():
         assert said in testing, f'testing.html no longer says: {said}'
         assert source in notes[name], f'docs/{name} no longer says "{source}": bring testing.html ("{said}") in step, then this list'
 
-    assert 'So far: 8 raised, 2 confirmed as a mix-up by the authors' in read('index.html') and \
-        '| Pairs raised with the authors or in public | 8 |' in open(os.path.join(ROOT, 'docs', 'OUTCOMES.md'), encoding='utf-8').read() and \
+    assert 'So far: 14 papers raised, 2 confirmed as a mix-up by the authors' in read('index.html') and \
+        '| Papers raised with the authors or in public (one comment each; a few cover more than one pair) | 14 |' in open(os.path.join(ROOT, 'docs', 'OUTCOMES.md'), encoding='utf-8').read() and \
         '| The authors replied that a picture had been placed by mistake | 2 |' in open(os.path.join(ROOT, 'docs', 'OUTCOMES.md'), encoding='utf-8').read(), \
         'the home page and docs/OUTCOMES.md no longer give the same count: change both'
-
-    from PIL import Image
-    practice = read('practice.html')
-    for q in json.loads(re.search(r'<script id="pairs" type="application/json">(.*?)</script>', practice, re.S).group(1)):
-        pair, answer = (Image.open(os.path.join(SITE, q[k])).convert('L') for k in ('img', 'fit_img'))
-        (w, h), (w2, h2) = pair.size, answer.size; t = (w - 30) // 2            # two tiles, 10 px apart, 20 px after the last
-        assert 2 * t + 30 == w and w2 == 3 * t + 40 and (h2 - h - 9) % 21 == 0, f"{q['id']}: not the layout practice.html cuts by"
-        assert min(pair.getpixel((t + 5, y)) for y in range(h)) > 240, f"{q['id']}: no white gap between the two tiles"
-    assert '(W - 30) / 2' in practice and '3 * t + 40' in practice, 'practice.html no longer cuts by these numbers: change this check too'
 
     try: import cv2  # noqa: F401
     except ImportError: print('skipped the rescan: OpenCV is not installed'); return
@@ -141,6 +130,12 @@ def main():
     assert q['inliers'] > .5 * n['matched_points'] and q['zncc'] > .95, q            # other OpenCV builds find other points
     xs = sorted((q['box_a'][0], q['box_b'][0])); ys = sorted((q['box_a'][1], q['box_b'][1]))
     assert xs[1] - xs[0] > 300 and ys[1] - ys[0] > 300, 'the pair is not B (top row, middle) and F (bottom row, right)'
+    # The message for an AI assistant names the repository and AGENTS.md; the one for a draft tells it not to open the figures.
+    for name in ('authors.html', 'readers.html'):
+        msg = re.search(r'id="agent".*?<span class="c">(.*?)</span>', open(os.path.join(SITE, name)).read(), re.S).group(1)
+        assert 'github.com/jing-ny/second-look' in msg and 'AGENTS.md' in msg, f'{name}: the message names the repository and AGENTS.md'
+        if name == 'authors.html': assert 'not published: do not open the figures' in msg, 'the draft message keeps the figures closed'
+    assert os.path.exists(os.path.join(ROOT, 'AGENTS.md'))
     print(f"ok: {len(PAGES)} pages load nothing from elsewhere; scripts send and store nothing; {len(MEASURED)} numbers on testing.html match the notes; "
           f"the example figure gives 1 pair ({q['inliers']} matched points here, {n['matched_points']} quoted)")
 

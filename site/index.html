@@ -35,7 +35,6 @@
       <a class="opt" href="#how">How it works</a>
       <a href="authors.html">Authors</a>
       <a href="readers.html">Reviewers and readers</a>
-      <a href="practice.html">Practice</a>
       <a href="testing.html" class="opt">Testing</a>
       <a class="opt" href="https://github.com/jing-ny/second-look">GitHub<svg><use href="#i-out"/></svg></a>
     </nav>
@@ -198,6 +197,23 @@
   </figure>
 </section>
 
+<section class="wrap sec nots" id="match" style="padding-top:0">
+  <div class="sec-head">
+    <h2>How can a script tell that two pictures are the same?</h2>
+    <p>It does not compare the pictures as wholes. It compares hundreds of small details, and asks whether they are arranged the same way in both.</p>
+  </div>
+  <dl>
+    <div><dt>It marks landmarks</dt><dd>In each panel: the corner of a cell, a speck, a kink in a line. Each gets a short description of the light and dark around it, which stays much the same when the picture is turned, resized or made brighter.</dd></div>
+    <div><dt>The landmarks must agree</dt><dd>Any two pictures share a few look-alike details, scattered at random. In two copies of one picture, a single turn, size and shift carries every landmark onto its partner. Like stars in two photographs of the same sky.</dd></div>
+    <div><dt>Then it lays one on the other</dt><dd>With that turn, size and shift, one panel is placed onto the other and the shared area is measured, pixel by pixel. So a copy is still found when it is rotated, enlarged, or shares only part of the field.</dd></div>
+    <div><dt>Where it is weak</dt><dd>Gels and blots have little texture, so few landmarks. Small or blurry panels too. And it measures likeness only: it cannot say why two panels are alike.</dd></div>
+  </dl>
+  <a class="strip" href="https://github.com/jing-ny/second-look/blob/main/docs/HOW-IT-WORKS.md">
+    <b>The six steps in plain words, from cutting the figure to the short list.</b>
+    <span>Read how it works<svg><use href="#i-arrow"/></svg></span>
+  </a>
+</section>
+
 <section class="band sec">
   <div class="wrap split">
     <div>
@@ -260,9 +276,13 @@
       <a class="btn" href="readers.html">Guide for reviewers and readers<svg><use href="#i-arrow"/></svg></a>
     </div>
   </div>
-  <a class="strip" href="practice.html">
-    <b>Nothing to install: practise spotting a repeat on nine pairs.</b>
-    <span>Open the practice page<svg><use href="#i-arrow"/></svg></span>
+  <a class="strip" href="readers.html#agent">
+    <b>Have an AI assistant that runs commands? Give it the repository and one message.</b>
+    <span>See the message<svg><use href="#i-arrow"/></svg></span>
+  </a>
+  <a class="strip" href="readers.html#looks">
+    <b>Three made-up pairs: the same, partly the same, and only alike.</b>
+    <span>See them<svg><use href="#i-arrow"/></svg></span>
   </a>
 </section>
 
@@ -286,13 +306,13 @@
 <section class="eyes sec">
   <div class="wrap">
     <div>
-      <h2>This project needs more eyes</h2>
-      <p>Scripts can measure, but only people can say whether two panels show the same picture. It takes a minute a pair. You need a GitHub account; you do not need to know biology.</p>
+      <h2>Want to help?</h2>
+      <p>Ask your AI assistant to scan a random batch of open-access papers, or take one of the open tasks. None needs a wet lab, and some need no code.</p>
       <div class="btn-row">
-        <a class="btn white" href="https://github.com/jing-ny/second-look/blob/main/docs/HELP.md">Check a pair<svg class="out" aria-hidden="true"><use href="#i-out"/></svg></a>
+        <a class="btn white" href="https://github.com/jing-ny/second-look/issues?q=is%3Aissue+is%3Aopen+label%3A%22help+wanted%22">Open tasks<svg class="out" aria-hidden="true"><use href="#i-out"/></svg></a>
         <a class="btn white line" href="https://github.com/jing-ny/second-look/blob/main/EXPERIMENTS.md">Run an experiment<svg class="out" aria-hidden="true"><use href="#i-out"/></svg></a>
       </div>
-      <p class="tally">Followed up a pair? <a href="https://github.com/jing-ny/second-look/blob/main/docs/OUTCOMES.md">Tell us how it ended<svg class="out" aria-hidden="true"><use href="#i-out"/></svg></a>, without names. So far: 8 raised, 2 confirmed as a mix-up by the authors. An ordinary explanation counts just as much.</p>
+      <p class="tally">Followed up a pair? <a href="https://github.com/jing-ny/second-look/blob/main/docs/OUTCOMES.md">Tell us how it ended<svg class="out" aria-hidden="true"><use href="#i-out"/></svg></a>, without names. So far: 14 papers raised, 2 confirmed as a mix-up by the authors. An ordinary explanation counts just as much.</p>
     </div>
     <p class="chart" aria-hidden="true"><span>S</span><span>A M</span><span>E O R</span><span>N O T ?</span></p>
   </div>
@@ -312,7 +332,6 @@
         <ul>
           <li><a href="authors.html">For authors</a></li>
           <li><a href="readers.html">For reviewers and readers</a></li>
-          <li><a href="practice.html">Practice</a></li>
           <li><a href="example-report.html">Example report</a></li>
         </ul>
       </div>
