@@ -2,7 +2,7 @@
 1. Nothing loads from another server: every picture, font, stylesheet and script a page uses is a file in site/ that exists.
 2. The scripts send nothing and store nothing, and none comes from a file.
 3. Each font the stylesheet names is there, with its licence text.
-4. The four pages link to each other, and their tags are closed in order.
+4. The four pages link to each other, start with a link that skips to the content, and close their tags in order.
 5. The example is real: scanning site/img/example-figure.jpg again gives one pair, panels B and F, and the numbers the pages
    quote are the ones in site/img/example.json, which site/make_figures.py wrote from that scan.
 6. The practice page shows parts of its pictures (one panel, or the difference alone). It cuts them where
@@ -67,13 +67,15 @@ def main():
         for bad in BAD: assert bad not in code, f'{name}: {bad}'
         assert not re.search(r'\son[a-z]+\s*=', re.sub(r'<script.*?</script>', '', html, flags=re.S)), f'{name}: inline event handler'
         for other in PAGES: assert other in p.links, f'{name} does not link {other}'
+        assert p.links[0] == '#main' and '<main id="main"' in html, f'{name}: the first link does not skip to the content'
         assert '<meta name="viewport"' in html and '<title>second-look' in html and 'lang="en"' in html, name
 
     n = json.loads(read('img', 'example.json')); index = read('index.html'); report = read('example-report.html')
     quoted = (f"{n['matched_points']} matched points", f"about {n['matched_area_percent']}% of the smaller panel",
               f"correlation there {n['correlation']:.2f}")
     for s in quoted: assert s in index and s in report, f'pages and example-report.html disagree on: {s}'
-    assert 'href="index.html"' in report, 'example-report.html has no link back to the site'
+    for back in ('index.html', 'authors.html', 'readers.html'):
+        assert f'href="{back}"' in report, f'example-report.html has no link to {back}'
     assert index.count(f"{n['matched_points']} matched points") == 2, 'the figure at the top and the report preview quote the same count'
     assert n['shared_percent'] == 45 and n['shift_percent'] == 55 and 'width: 45%' in css and 'translateX(22.5%)' in css, \
         'style.css lays B onto F for panels that share 45%: change both together'

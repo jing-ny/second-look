@@ -33,6 +33,9 @@ too, in the report preview and in the words the top figure shows for a match; `t
 `img/og.jpg` is the picture shown when someone shares a link to the site (1200 by 630 pixels). It is a screenshot: the
 headline beside panels B and F laid onto each other. Redo it by hand if the headline changes.
 
+`img/favicon.svg` is the mark in the browser's tab. `img/favicon-32.png` is the same mark for a browser that does not take
+an SVG there, and `img/apple-touch-icon.png` (180 by 180 pixels, on white) is for a phone's home screen.
+
 Do not redraw `pairs/img/`. Experiments E2 and E3 measure answers on exactly those pictures.
 
 `practice.html` holds a copy of the pair data so that it works from a plain file; `tests/test_practice.py` checks that the
