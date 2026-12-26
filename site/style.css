@@ -33,7 +33,7 @@
 
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
-html { -webkit-text-size-adjust: 100%; scroll-padding-top: 1rem; }
+html { -webkit-text-size-adjust: 100%; scroll-padding-block: 1rem; }      /* room for the ring of a link that the Tab key scrolls to */
 @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
 ::selection { background: #e6007e; color: #fff; }
 body { margin: 0; background: var(--paper); color: var(--text); font: 400 1.0625rem/1.6 var(--body); overflow-x: clip; -webkit-font-smoothing: antialiased; }
@@ -94,6 +94,8 @@ main:focus { outline: none; }
 .top nav a[aria-current] { border-bottom-color: var(--hit); color: var(--ink); }
 .top nav svg { width: .85em; height: .85em; }
 @media (min-width: 920px) { .top { position: sticky; top: 0; z-index: 20; } html { scroll-padding-top: 5.5rem; } }
+/* narrower, the name sits at the very top of the window: its ring is drawn inside it, in padding added for that */
+@media (max-width: 919px) { .brand { padding-inline: .5rem; margin-inline: -.5rem; } .brand:focus-visible { outline-offset: -3px; } }
 @media (max-width: 919px) { .top nav { order: 3; width: 100%; margin-left: 0; gap: 0 1.25rem; border-top: 1px solid var(--line); } }
 @media (max-width: 639px) { .top nav .opt { display: none; } }
 @media (max-width: 359px) { .top nav { gap: 0 .75rem; justify-content: space-between; } .top nav a { font-size: .8125rem; } }
@@ -287,6 +289,7 @@ main:focus { outline: none; }
 .path { display: flex; flex-direction: column; align-items: flex-start; gap: 1rem; padding: clamp(1.4rem, 3vw, 2.2rem); border: 1px solid var(--line); border-top: 4px solid var(--ink); border-radius: 4px; }
 .path.a { border-top-color: #e6007e; } .path.b { border-top-color: var(--pair); }
 .path h3 { font-size: 1.5rem; font-weight: 800; font-stretch: 112%; line-height: 1.12; }
+.path .btn { text-align: left; text-wrap: balance; }      /* a long label takes two even lines in a narrow card */
 .path .need { margin-top: auto; padding-top: .4rem; font: 500 .875rem/1.4 var(--display); color: var(--muted); }
 .strip { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem 1.5rem; margin-top: 1.5rem; padding: 1.1rem clamp(1.2rem, 3vw, 2.2rem);
   background: var(--wash); border-radius: 4px; text-decoration: none; transition: background .12s; }
@@ -405,6 +408,13 @@ ol.rows > li > * { grid-column: 2; }
 /* The note and the small print are below the pairs on a phone but come first in the page's source. A browser that keeps
    what is on screen in place would hold on to them and move the pairs when an answer opens: these two are not to be held. */
 .play > .note, .play > .fine { overflow-anchor: none; }
+/* Between a phone and a wide window the note is above the pairs. There its two texts share one place, so the box keeps
+   its height, and the pairs stay where they are, when the second text takes over at the first answer. */
+@media (min-width: 600px) and (max-width: 959px) {
+  .play > .note { display: grid; }
+  .play > .note > p { grid-area: 1 / 1; }
+  .play > .note > p[hidden] { display: block !important; visibility: hidden; }
+}
 @media (min-width: 960px) {
   .play { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); grid-template-rows: auto auto 1fr; gap: 1.5rem clamp(2.5rem, 5vw, 4.5rem); }
   .play-head { gap: 1.2rem; padding-top: .4rem; }

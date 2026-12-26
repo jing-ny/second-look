@@ -49,7 +49,8 @@
     <p class="lead">Nine pairs of panels. Some show one picture twice, in whole or in part: shifted, mirrored, resized or blurred. Some only look alike.</p>
   </div>
   <div class="note" id="count">
-    <p><b>Want your answers to count?</b> The project's <a href="https://github.com/jing-ny/second-look/blob/main/docs/HELP.md">check-a-pair form<svg class="out" aria-hidden="true"><use href="#i-out"/></svg></a> asks about these nine pairs, to measure how often people agree. Send your answers there first, before you see the answers here. The form needs a GitHub account.</p>
+    <p id="count-seen" hidden><b>You have seen an answer here.</b> Please do not send these nine pairs to the check-a-pair form now: it counts first looks only.</p>
+    <p id="count-first"><b>Want your answers to count?</b> The project's <a href="https://github.com/jing-ny/second-look/blob/main/docs/HELP.md">check-a-pair form<svg class="out" aria-hidden="true"><use href="#i-out"/></svg></a> asks about these nine pairs, to measure how often people agree. Send your answers there first, before you see the answers here. The form needs a GitHub account.</p>
   </div>
 
   <div class="play-main">
@@ -227,7 +228,7 @@
 <script>
 // One pair at a time; the answer is shown after each. Nothing is sent or stored.
 (function () {
-  var P = JSON.parse(document.getElementById('pairs').textContent), i = 0, right = 0, cant = 0, shown = 0, told = 0;
+  var P = JSON.parse(document.getElementById('pairs').textContent), i = 0, right = 0, cant = 0, shown = 0, told = 0, ended = 0;
   var $ = function (id) { return document.getElementById(id); };
   var each = function (list, f) { Array.prototype.forEach.call(list, f); };
   var truth = { same: 'Same picture', different: 'Different pictures' };
@@ -299,6 +300,7 @@
   // other. Neither counts within 0.4 s: a pair is not answered before it is seen, and an answer is not skipped.
   function answer(b) {
     if (Date.now() - shown < 400) return;
+    $('count-first').hidden = true; $('count-seen').hidden = false;      // "send your answers there first" is out of date now
     var p = P[i], a = b.getAttribute('data-a'), ok = a === p.answer, none = /^no fit/.test(p.fit);
     var lead = a === 'cant' ? 'You could not tell' : ok ? 'Correct' : 'Not this time', state = a === 'cant' ? 'cant' : ok ? 'yes' : 'no';
     if (ok) right++;
@@ -328,10 +330,14 @@
     i++;
     if (i < P.length) { show(); $('progress').focus({ preventScroll: true }); up($('quiz')); return; }
     $('quiz').hidden = true; $('done').hidden = false;
-    $('count').hidden = true;                 // "send your answers there first" no longer applies
+    $('count').hidden = true;                 // the end screen says the same in its own words
+    ended = Date.now();
     $('score').textContent = 'You got ' + right + ' of ' + P.length + ' right' + (cant ? ', and could not tell on ' + cant : '') + '.';
     $('score').focus({ preventScroll: true }); up($('done'));
   });
+  // The end screen takes the place of the quiz, so the second click of a double click on "See how you did" lands on one
+  // of its buttons or links. For 0.4 s none of them counts.
+  $('done').addEventListener('click', function (e) { if (Date.now() - ended < 400) { e.preventDefault(); e.stopPropagation(); } }, true);
   $('again').addEventListener('click', function () {
     i = 0; right = 0; cant = 0; $('done').hidden = true; $('quiz').hidden = false; show();
     $('progress').focus({ preventScroll: true }); up($('quiz'));

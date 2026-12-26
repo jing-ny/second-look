@@ -65,6 +65,7 @@ Comparing panels; this can take a few minutes.</span>
     <div>
       <h2><span class="n">1</span>Install it once</h2>
       <p>You need a terminal, Git and Python 3.12 or newer. It runs on macOS, on Linux, and on Windows with WSL.</p>
+      <p>To see which Python you have, run <code>python3 --version</code> first. If it is older than 3.12, install a newer one before the last block (on macOS, <code>brew install python</code> does it).</p>
       <p>poppler reads the pictures out of a PDF. On macOS, <code>brew</code> is Homebrew, a package manager you may have to install first. The last block downloads the code and installs its Python packages into that one folder.</p>
     </div>
     <div>
@@ -80,7 +81,7 @@ Comparing panels; this can take a few minutes.</span>
     <div>
       <h2><span class="n">2</span>Run it on your figures</h2>
       <p>Give it your manuscript PDF or a folder of figures. Use the assembled figures at the highest resolution you have: panels are compared across all of them, supplement included.</p>
-      <p>New here? Run the example figure first: it is the last block here. It ships with the code and should say <code>1 pair to look at</code>.</p>
+      <p>New here? Run the example figure first, with the block marked "Try it on the example figure". It ships with the code, and the run should end with <code>1 pair to look at</code> and the path of the report.</p>
     </div>
     <div>
       <div class="term"><div class="bar"><span>A folder of figures</span></div><pre><span class="p">$ </span><span class="c">scripts/run_local.sh ~/my-manuscript/figures</span></pre></div>
@@ -97,7 +98,7 @@ Comparing panels; this can take a few minutes.</span>
   <section class="gstep" id="read">
     <div>
       <h2><span class="n">3</span>Read the report</h2>
-      <p>Open <code>report.html</code>. The last line of the run says where it is. Each pair shows two panels that look alike, where they sit in your figures, and how closely they match.</p>
+      <p>Open <code>report.html</code> in a browser; the last line of the run says where it is. Each pair shows two panels that look alike, where they sit in your figures, and how closely they match.</p>
       <p><a href="example-report.html">Open the example report</a> to see one.</p>
       <figure class="shot"><img src="img/report-card.jpg" width="1200" height="345" loading="lazy" alt="Part of a report: a made-up figure shown twice, with one panel boxed in red and another boxed in blue."></figure>
     </div>
