@@ -104,6 +104,7 @@ purpose; [docs/METHOD.md](docs/METHOD.md#data-tables-datarepeatspy) says what co
 | Before you raise a concern anywhere: who posts, how, correcting yourself | [docs/WHY.md#before-you-raise-anything](docs/WHY.md#before-you-raise-anything) |
 | What you can use it for | [docs/USES.md](docs/USES.md) |
 | Who does what at each step (scripts, model, human) | [docs/WORKFLOW.md](docs/WORKFLOW.md) |
+| How a script can tell that two pictures are the same, in plain words | [docs/HOW-IT-WORKS.md](docs/HOW-IT-WORKS.md) |
 | How matching and sorting work, and the known limits | [docs/METHOD.md](docs/METHOD.md) |
 | What we have learned so far, in numbers | [docs/LESSONS.md](docs/LESSONS.md) |
 | How far along it is | [docs/STATUS.md](docs/STATUS.md) |
