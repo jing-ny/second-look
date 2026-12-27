@@ -22,10 +22,17 @@ with tempfile.TemporaryDirectory() as d:
     got = sorted(f for f in os.listdir(out) if f != '_keys.txt')
     assert r.returncode == 0 and got == sorted(NAMES), (got, r.stdout, r.stderr)
     assert '3 files' in r.stdout, r.stdout
+    two = '<ListBucketResult>' + ''.join(f'<Contents><Key>PMC0000001.{v}/PMC0000001.{v}.pdf</Key><Size>1</Size></Contents>'
+                                         for v in (2, 10)) + '</ListBucketResult>'
+    out2 = os.path.join(d, 'two')
+    r = subprocess.run(['sh', SH, 'PMC0000001', out2], capture_output=True, text=True,
+                       env=dict(os.environ, PATH=b + os.pathsep + os.environ['PATH'], LISTING=two, OFFLINE=''))
+    got = sorted(f for f in os.listdir(out2) if f != '_keys.txt')
+    assert r.returncode == 0 and got == ['PMC0000001.10.pdf'], ('an article in two versions: the highest only', got, r.stdout, r.stderr)
     env = dict(os.environ, PATH=b + os.pathsep + os.environ['PATH'], LISTING=LISTING, OFFLINE='1')
     r = subprocess.run(['sh', SH, 'PMC0000001', os.path.join(d, 'off')], capture_output=True, text=True, env=env)
     assert r.returncode == 1 and 'could not reach' in r.stdout, (r.returncode, r.stdout)
     r = subprocess.run(['sh', os.path.join(HERE, '..', 'scripts', 'run_paper.sh'), 'PMC0000001', os.path.join(d, 'data'), os.path.join(d, 'work')],
                        capture_output=True, text=True, env=env)
     assert r.returncode == 1 and 'download failed' in r.stdout and 'no PDF' not in r.stdout, (r.returncode, r.stdout)
-print('ok: all 3 listed files fetched, including the last one; no network is reported as such')
+print('ok: all 3 listed files fetched, including the last one; of two versions the highest only; no network is reported as such')

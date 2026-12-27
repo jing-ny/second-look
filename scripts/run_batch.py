@@ -21,7 +21,8 @@ in summary.json. The same --seed and --ids draw the same numbers, so a run can b
 
 Writes, under --out (keep it in work/, which is not committed):
   summary.json   read this one: the settings, the counts, and the cards with their numbers
-  papers.jsonl   one line per paper seen: skipped and why, or scanned and how many tier-1 pairs
+  papers.jsonl   one line per attempt: skipped and why, scanned and how many tier-1 pairs, or the error that stopped it
+                 (drawn = scanned + skipped + errors, counting each paper once, by its latest line)
   cards/<id>/    card_NNN.jpg and cards.json for papers with a tier-1 pair
   work/<id>/     the scan's own files;  data/<id>/  the downloaded article (papers with a pair only)
 
@@ -45,8 +46,11 @@ def candidates(listing):
     for block in re.findall(r'<Contents>(.*?)</Contents>', listing, re.S):
         k, s = re.search(r'<Key>([^<]+)</Key>', block), re.search(r'<Size>(\d+)</Size>', block)
         if k and s: by.setdefault(k.group(1).split('/')[0], []).append((k.group(1), int(s.group(1))))
-    out = []
-    for version in sorted(by):
+    out, last = [], {}
+    for version in by:                                   # 'PMC123.2': keep the highest version of each article, the one
+        pid, _, n = version.partition('.')                # fetch_pmc_oa.sh downloads, so the text read and the files scanned agree
+        if pid not in last or int(n or 0) > int(last[pid].partition('.')[2] or 0): last[pid] = version
+    for version in sorted(last.values()):
         files = by[version]
         figs = [k for k, s in files if PICTURE.search(k)]
         text = [k for k, s in files if k.endswith('.txt') and s > MIN_TEXT]
@@ -61,20 +65,45 @@ def why_skip(text):
     if len(WORDS.findall(text)) < MIN_WORDS: return 'few mentions of imaging or blots'
     return None
 
+class Failed(Exception): pass
+
+def step(what, cmd, limit, **kw):
+    """Run one step; a non-zero exit code or a timeout is a failure of the scan, never a paper without pairs."""
+    try: r = subprocess.run(cmd, capture_output=True, text=True, cwd=REPO, timeout=limit, **kw)
+    except subprocess.TimeoutExpired: raise Failed(f'{what} took longer than {limit} s')
+    if r.returncode: raise Failed(f'{what} exit code {r.returncode}: ' + ((r.stdout + r.stderr).strip().splitlines() or [''])[-1][:120])
+    return r
+
+def cards_of(out, pid):
+    """The cards of one paper whose pictures are really there."""
+    cj = f'{out}/cards/{pid}/cards.json'
+    try: cs = json.load(open(cj))
+    except (OSError, ValueError): return []
+    return [c for c in cs if os.path.exists(f'{out}/cards/{pid}/card_{c["card"]:03d}.jpg')]
+
 def scan(pid, out, top):
-    """run_paper.sh, tiers.py and cards for one paper. Returns the number of tier-1 pairs, or None when nothing was scanned."""
+    """run_paper.sh, tiers.py and cards for one paper. Returns the number of tier-1 pairs, or None when the paper has
+    nothing to scan. Raises Failed when a step did not finish: the caller logs that as an error, not as a scan."""
     env = {**os.environ, 'PYTHON': sys.executable, 'DATA_ROOT': out + '/data'}
-    subprocess.run(['sh', HERE + '/run_paper.sh', pid, out + '/data', out + '/work'], capture_output=True, text=True,
-                   cwd=REPO, env=env, timeout=2400)
+    step('run_paper.sh', ['sh', HERE + '/run_paper.sh', pid, out + '/data', out + '/work'], 2400, env=env)
     if not os.path.exists(f'{out}/work/{pid}/triage/triage.json'): return None
     tj = f'{out}/tiers/{pid}'
-    subprocess.run([sys.executable, '-I', HERE + '/tiers.py', out + '/work', tj, pid], capture_output=True, cwd=REPO, timeout=600)
-    pairs = json.load(open(tj + '.json'))['tier1'] if os.path.exists(tj + '.json') else []
+    for old in (tj + '.json', tj + '.top.json'):          # a report left by an earlier, interrupted run is not this run's
+        if os.path.exists(old): os.remove(old)
+    shutil.rmtree(f'{out}/cards/{pid}', ignore_errors=True)
+    step('tiers.py', [sys.executable, '-I', HERE + '/tiers.py', out + '/work', tj, pid], 600)
+    try: report = json.load(open(tj + '.json'))
+    except (OSError, ValueError): raise Failed('tiers.py wrote no report')
+    if pid not in report.get('per_paper', {}): raise Failed('the report of tiers.py does not hold this paper')
+    pairs = report['tier1']
+    if len(pairs) != report['per_paper'][pid].get('tier1', 0): raise Failed('the report of tiers.py does not add up')
     if pairs and top:
         pairs.sort(key=lambda t: (not t['moved'], t['a'] == t['b'], -t['inliers']))        # the order of tiers.py's sheets
         json.dump(dict(tier1=pairs[:top]), open(tj + '.top.json', 'w'))
-        subprocess.run([sys.executable, '-I', HERE + '/context_card.py', tj + '.top.json', out + '/work', f'{out}/cards/{pid}', str(top)],
-                       capture_output=True, cwd=REPO, env=env, timeout=1200)
+        try:                                              # the pairs are found already: a card that fails is noted, not fatal
+            step('context_card.py', [sys.executable, '-I', HERE + '/context_card.py', tj + '.top.json', out + '/work',
+                                     f'{out}/cards/{pid}', str(top)], 1200, env=env)
+        except Failed as e: print(pid, 'cards:', e, flush=True)
     if not pairs: shutil.rmtree(f'{out}/data/{pid}', ignore_errors=True)
     return len(pairs)
 
@@ -87,31 +116,41 @@ def one(pid, textkey, out, top):
         else:
             n = scan(pid, out, top)
             if n is None: row['skip'] = 'no figures to scan'
-            else: row['tier1'] = n
+            else:
+                row['tier1'] = n
+                if n and top and len(cards_of(out, pid)) < min(n, top): row['card_error'] = True
     except Exception as e:
         row['error'] = repr(e)[:200]
     row['seconds'] = round(time.time() - t); return row
 
 def rows(out):
     p = out + '/papers.jsonl'
-    return [json.loads(l) for l in open(p)] if os.path.exists(p) else []
+    if not os.path.exists(p): return []
+    rs = []
+    for l in open(p):
+        try: rs.append(json.loads(l))
+        except ValueError: pass                           # a line cut off when a run was stopped
+    return rs
+
+def last_rows(out):
+    """One line per paper, the latest: a paper tried twice counts once."""
+    return list({r['id']: r for r in rows(out) if 'id' in r}.values())
 
 def summary(out, settings):
     """Counts over every paper in papers.jsonl, and the cards written, without the papers' text."""
-    rs = rows(out); skipped = {}
+    rs = last_rows(out); skipped = {}
     for r in rs:
         if 'skip' in r: skipped[r['skip']] = skipped.get(r['skip'], 0) + 1
     scanned = [r for r in rs if 'tier1' in r]; cards = []
     for r in scanned:
-        cj = f'{out}/cards/{r["id"]}/cards.json'
-        if os.path.exists(cj):
-            for c in json.load(open(cj)):
-                cards.append(dict(card=f'{out}/cards/{r["id"]}/card_{c["card"]:03d}.jpg', paper=r['id'], a=c.get('a'), b=c.get('b'),
-                                  inliers=c.get('inliers'), scale=c.get('scale'), angle=c.get('angle'), zncc=c.get('zncc'),
-                                  overlap_share=c.get('overlap_share'), moved=c.get('moved')))
+        for c in cards_of(out, r['id']):
+            cards.append(dict(card=f'{out}/cards/{r["id"]}/card_{c["card"]:03d}.jpg', paper=r['id'], a=c.get('a'), b=c.get('b'),
+                              inliers=c.get('inliers'), scale=c.get('scale'), angle=c.get('angle'), zncc=c.get('zncc'),
+                              overlap_share=c.get('overlap_share'), moved=c.get('moved')))
     return dict(tool='run_batch.py', utc=datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'), **settings,
                 counts=dict(seen=len(rs), skipped=skipped, scanned=len(scanned), with_tier1_pair=sum(r['tier1'] > 0 for r in scanned),
-                            errors=sum('error' in r for r in rs), cards=len(cards)),
+                            errors=sum('error' in r for r in rs), card_errors=sum(bool(r.get('card_error')) for r in rs),
+                            cards=len(cards)),
                 note='A pair on a card is a lead, not a finding. Read the labels, then the legend and methods; a person compares '
                      'the full-size figure. Report counts, never a list of papers.',
                 cards=cards)
@@ -122,13 +161,14 @@ def main(argv=None):
     a.add_argument('--out', default='work/batch'); a.add_argument('--ids', default='40000-95000')
     a.add_argument('--jobs', type=int, default=2); a.add_argument('--top', type=int, default=8)
     a.add_argument('--max-papers', type=int, default=0, help='stop after this many papers drawn in this run (0: no limit)')
+    a.add_argument('--retry-errors', action='store_true', help='try again the papers whose last attempt ended in an error')
     a.add_argument('--scan', type=int, default=0, help='stop after this many papers scanned in this run (0: no limit)')
     o = a.parse_args(argv)
     lo, hi = map(int, o.ids.split('-')); out = os.path.abspath(o.out)
     for d in ('tiers', 'cards', 'work', 'data'): os.makedirs(f'{out}/{d}', exist_ok=True)
     if o.seed is None: o.seed = time.time_ns() % 10**9
     print('seed', o.seed, flush=True)
-    rng = random.Random(o.seed); seen = {r['id'] for r in rows(out)}; new = 0; t0 = time.time(); misses = 0; did = [0]
+    rng = random.Random(o.seed); seen = {r['id'] for r in last_rows(out) if not (o.retry_errors and 'error' in r)}; new = 0; t0 = time.time(); misses = 0; did = [0]
     more = lambda: (time.time() - t0 < o.minutes * 60 and not (o.max_papers and new >= o.max_papers)
                     and not (o.scan and did[0] >= o.scan) and misses < 20)
     with cf.ThreadPoolExecutor(o.jobs) as ex:
@@ -147,12 +187,16 @@ def main(argv=None):
             done, running = cf.wait(running, timeout=30, return_when=cf.FIRST_COMPLETED)
             for f in done:
                 r = f.result(); did[0] += 'tier1' in r
-                with open(out + '/papers.jsonl', 'a') as log: log.write(json.dumps(r) + '\n')
+                p = out + '/papers.jsonl'; cut = os.path.exists(p) and os.path.getsize(p) and open(p, 'rb').read()[-1:] != b'\n'
+                with open(p, 'a') as log: log.write(('\n' if cut else '') + json.dumps(r) + '\n')
                 print(r['id'], r.get('skip') or r.get('error') or f"scanned, {r['tier1']} tier-1 pairs", flush=True)
     s = summary(out, dict(seed=o.seed, ids=o.ids, minutes=o.minutes, top=o.top))
     json.dump(s, open(out + '/summary.json', 'w'), indent=1)
     c = s['counts']
-    print(f"\nIn {out}: {c['seen']} papers drawn, {c['scanned']} scanned, {c['with_tier1_pair']} with a tier-1 pair, {c['cards']} cards.")
+    print(f"\nIn {out}: {c['seen']} papers drawn, {c['scanned']} scanned, {c['with_tier1_pair']} with a tier-1 pair, {c['cards']} cards, "
+          f"{c['errors']} errors.")
+    if c['errors']: print('Errors are papers whose scan did not finish (a download, most often). They are not counted as scanned; '
+                          '--retry-errors tries them again.')
     print(f"Read {out}/summary.json. Each card is a lead, not a finding: read the labels next (skills/read-labels.md).")
     if misses >= 20: print('Stopped early: the bucket could not be listed 20 times.'); return 1
     return 0

@@ -68,6 +68,10 @@ How long: about 1 minute per scanned paper at the median (1.6 on average) on a 4
 roughly half an hour (less with `--jobs`). That is one draw on one machine: your computer, your network and the papers you
 draw will change it. Reading the cards afterwards is not counted.
 
+If `summary.json` counts **errors**, say how many: those are papers whose scan did not finish (most often a download that
+was refused), and they are not scanned papers. `--retry-errors` tries them again. Many errors and nothing scanned usually
+means this machine cannot reach the bucket.
+
 - Most cards have an ordinary reason. Expect to set aside nearly all of them, and say how many you set aside and why.
 - Check Europe PMC or the journal page for a correction, retraction or expression of concern before you list a pair.
 - Tell the user counts and the short list only. Do not publish a list of the papers scanned, and keep `work/` out of commits.
