@@ -12,18 +12,15 @@ run: python tests/test_site.py"""
 import json, os, re, subprocess, sys, tempfile
 from html.parser import HTMLParser
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'); SITE = os.path.join(ROOT, 'site')
-PAGES = ('index.html', 'authors.html', 'readers.html', 'testing.html')
+PAGES = ('index.html', 'authors.html', 'readers.html', 'testing.html', 'roadmap.html')
 # what testing.html says, and the words of the note it comes from (compared with runs of blanks made one)
 MEASURED = (
     ('20<small>of 20</small>', 'METHOD.md', '20 planted copies rotated, rescaled, mirrored or partly overlapping): all 20 kept'),
     ('a made-up set of 1,000 panels', 'METHOD.md', '1,000 panels'),
     ('two lost nothing and three lost 2, 3 and 68 matches, one of which', 'METHOD.md', 'Two papers lost no hits; with the gap rule the other three lost 2, 3 and 68. Of those, one was tier 1'),
-    ('20<small>of 29</small>', 'LESSONS.md', '20 of those 29 papers had at least one such pair'),
-    ('The 29 papers gave about 5,300 raw matches', 'LESSONS.md', 'about 5,300 hits in 29 randomly chosen papers'),
-    ('removed about 96%', 'LESSONS.md', 'Type rules removed about 96%'),
     ('Of 1,317 papers drawn at random, 357', 'LESSONS.md', '1,317 papers seen, 357 scanned'),
-    ('123 of the 357 had at least one pair on the short list', 'LESSONS.md', '123 of the 357 had at least one tier-1 pair'),
     ('13 pairs in 10 papers', 'LESSONS.md', '13 pairs in 10 papers were left for a person'),
+    ('10<small>of 357</small>', 'LESSONS.md', '13 pairs in 10 papers were left for a person'),
     ('A sample of 60 papers is drawn', 'STATUS.md', '60 random open-access papers picked'),
     ('is not written up', 'STATUS.md', 'pairs per paper is not written yet'),
     ('8<small>of 44</small>', 'STATUS.md', 'of 44 named figures, 8 had a tier-1 pair on their page'),
@@ -92,7 +89,7 @@ def main():
         assert not re.search(r'\son[a-z]+\s*=', re.sub(r'<script.*?</script>', '', html, flags=re.S)), f'{name}: inline event handler'
         for other in PAGES: assert other in p.links, f'{name} does not link {other}'
         assert p.links[0] == '#main' and '<main id="main"' in html, f'{name}: the first link does not skip to the content'
-        assert '<meta name="viewport"' in html and '<title>second-look' in html and 'lang="en"' in html, name
+        assert '<meta name="viewport"' in html and '<title>SecondLook' in html and 'lang="en"' in html, name
 
     n = json.loads(read('img', 'example.json')); index = read('index.html'); report = read('example-report.html')
     quoted = (f"{n['matched_points']} matched points", f"about {n['matched_area_percent']}% of the smaller panel",
@@ -113,9 +110,11 @@ def main():
         assert said in testing, f'testing.html no longer says: {said}'
         assert source in notes[name], f'docs/{name} no longer says "{source}": bring testing.html ("{said}") in step, then this list'
 
-    assert 'So far: 15 papers raised, 2 confirmed as a mix-up by the authors' in read('index.html') and \
-        '| Papers raised with the authors or in public (one comment each; a few cover more than one pair) | 15 |' in open(os.path.join(ROOT, 'docs', 'OUTCOMES.md'), encoding='utf-8').read() and \
-        '| The authors replied that a picture had been placed by mistake | 2 |' in open(os.path.join(ROOT, 'docs', 'OUTCOMES.md'), encoding='utf-8').read(), \
+    home, outcomes = read('index.html'), open(os.path.join(ROOT, 'docs', 'OUTCOMES.md'), encoding='utf-8').read()
+    for count, row in ((396, 'Papers scanned, in the runs that kept count'), (15, 'Papers raised with the authors or in public (one comment each; a few cover more than one pair)'),
+                   (2, 'The authors replied that a picture had been placed by mistake'), (13, 'No reply from the authors yet')):
+        assert f'<p class="num">{count}</p>' in home and f'| {row} | {count} |' in outcomes, f'{row}: the home page and docs/OUTCOMES.md no longer give the same count'
+    assert 'So far: 15 papers raised, 2 confirmed as a mix-up by the authors' in home, \
         'the home page and docs/OUTCOMES.md no longer give the same count: change both'
 
     try: import cv2  # noqa: F401

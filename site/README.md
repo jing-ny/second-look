@@ -10,7 +10,8 @@ Opened as a file, the browser's console shows two blocked font preloads; the fon
 | `index.html` | Home page. The figure at the top is a small exercise: pick the two panels that show the same cells | lays the two picked panels onto each other |
 | `authors.html` | Guide: check your own figures before you submit | Copy buttons for the commands |
 | `readers.html` | Guide: check a paper you are reviewing or reading | Copy buttons for the commands |
-| `testing.html` | How the tool is tested: five questions, each with how it is asked, the numbers so far and what they do not show; then what is defined but not finished, and ideas nobody has started | none |
+| `testing.html` | Method: five questions, each with how it is asked and the number so far; the details and limits of each fold open |
+| `roadmap.html` | What is defined but not finished, and ideas not started |
 | `example-report.html` | The report `scripts/run_local.sh` wrote for `img/example-figure.jpg`, with a box added on top: links back to the site and the guides, and which printed panels its pair is | none |
 
 Each script is written into its page, sends nothing and stores nothing. `tests/test_site.py` checks this, and that every
