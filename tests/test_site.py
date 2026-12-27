@@ -114,6 +114,10 @@ def main():
     for count, row in ((396, 'Papers scanned, in the runs that kept count'), (15, 'Papers raised with the authors or in public (one comment each; a few cover more than one pair)'),
                    (2, 'The authors replied that a picture had been placed by mistake'), (13, 'No reply from the authors yet')):
         assert f'<p class="num">{count}</p>' in home and f'| {row} | {count} |' in outcomes, f'{row}: the home page and docs/OUTCOMES.md no longer give the same count'
+    names = [r.split('|')[1].strip() for r in outcomes.split('## Contributors')[1].split('## Add yours')[0].splitlines() if r.startswith('| ') and '---' not in r][1:]
+    shown = home.split('<p class="by">')[1].split('</p>')[0]
+    assert names and all(f'<span>{x}</span>' in shown for x in names) and shown.count('<span>') == len(names), \
+        'the contributors on the home page are not those in docs/OUTCOMES.md'
     assert 'So far: 15 papers raised, 2 confirmed as a mix-up by the authors' in home, \
         'the home page and docs/OUTCOMES.md no longer give the same count: change both'
 

@@ -25,7 +25,7 @@ each person reported; nobody here has checked them. An ordinary explanation coun
 
 | Name | Papers scanned | Papers raised | Answers from authors |
 |---|---|---|---|
-| *(nobody has asked to be listed yet)* | | | |
+| jo | 396 | 15 | 2 |
 
 Think before you choose a name: a name that you also use where you comment on papers lets a reader connect the two.
 
