@@ -128,7 +128,7 @@ main:focus { outline: none; }
   .hero-cta { grid-row: 5; margin-block: 1.4rem 0; }
   .hero .trust { grid-row: 6; margin-block: 1.4rem 0; }
   .hero-fig { grid-column: 3 / 5; grid-row: 1 / -1; display: grid; grid-template-columns: subgrid; align-content: center; padding: 2rem 0; }
-  .hero-fig > .fig { grid-column: 1; padding-left: 2.75rem; }
+  .hero-fig > .fig { grid-column: 1; padding-left: 2.75rem; width: 100%; max-width: 33rem; justify-self: center; }
 }
 /* the last word of the headline is printed twice, slightly out of register */
 .twice { position: relative; display: inline-block; white-space: nowrap; }
