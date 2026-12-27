@@ -77,6 +77,9 @@ replaces that report. Short guides: [before you submit](site/authors.html), [rev
 | `N images, skipped as too large for this pass` | The article has more than 45 figure images. This pass skips it to keep run time short; see METHOD.md for the limits. |
 | `already done` | `work/<PMCID>/triage/triage.json` exists. Delete `work/<PMCID>` to run it again. |
 
+**Memory.** Scanning one paper needs up to about 2.5 GB. `run_batch.py` scans two papers at a time unless you pass `--jobs`,
+which fits a computer with 8 GB; use `--jobs 1` with 4 GB, and count 2.5 GB for each job you add. Numbers: [docs/METHOD.md](docs/METHOD.md#memory).
+
 **Reading the labels on the cards.** A model may read the labels of a published paper. Do not send unpublished or confidential figures to one; read those labels yourself. Each card shows the two matched panels inside their figures. The next step is narrow:
 someone reads only the printed labels and says whether the two panels are presented as the same thing or as different things.
 

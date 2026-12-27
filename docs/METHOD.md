@@ -5,7 +5,7 @@ For the idea in plain words, read [HOW-IT-WORKS.md](HOW-IT-WORKS.md) first.
 ## Matching
 Panels are connected non-white regions of each figure image. A region of touching panels is then cut along straight
 full-height or full-width borders: a thin light or dark separator line, or an abrupt change in content (`split_panels.py`;
-`SECOND_LOOK_SPLIT=0` turns this off). Pairs are compared with SIFT keypoints (panels enlarged 3×),
+`SECOND_LOOK_SPLIT=0` turns this off). Pairs are compared with SIFT keypoints (panels enlarged 3×, large ones less; see [Memory](#memory)),
 a ratio test, and a RANSAC similarity fit (shift, scale, rotation; also mirrored). A hit needs ≥10 consistent points.
 
 Only candidate pairs get that fit (`candidates.py`; `panelscan.py --exhaustive` fits every pair as before). One FLANN
@@ -32,6 +32,28 @@ nofit or flat. Before the gap rule the paper that now loses 68 lost 99, among th
 3.6 and 4.7 GB. Use `--exhaustive` when every pair must be fitted.
 To check a new paper or setting, run both and compare: `compare_hits.py <default triage.json> <exhaustive triage.json>`
 lists any tier-1 hit lost.
+
+### Memory
+SIFT needs about 235 bytes for each pixel it is given (measured from 1.5 to 35 megapixels), so the peak follows the **largest
+panel** of a paper, not the number of panels. With every panel enlarged 3×, one panel that filled a page could need 14 GB.
+A panel is now enlarged 3× only up to 8 megapixels after enlarging (about 940 × 940 px before); a larger one is enlarged less
+(`enlarge.py`). Descriptors are kept as bytes, which takes a quarter of the memory and changes no result.
+
+| Panels in the paper | Largest panel, enlarged 3× | Peak before | Peak now |
+|---|---|---|---|
+| 618 | 0.8 megapixels | not measured | 0.5 GB |
+| 211 | 31.7 | 7.4 GB | 1.9 GB |
+| 16 | 52.6 | 12.4 GB | 2.1 GB |
+| 39 | 60.0 | killed at 13.8 GB | 2.1 GB |
+
+The highest peak seen now was 2.4 GB. Nine papers with the largest panels we have, scanned two at a time (`panelscan.py`, then
+`triage.py`) inside a 7 GB limit, as on a computer with 8 GB: all nine finished, 4.6 GB at most for both together. The code
+before this change was killed on the first two.
+
+What it does to the results. A paper without a panel over the limit gives the same files as before (checked on 2 papers, with
+618 and 286 panels). Of 306 papers with a tier-1 pair, from one random draw, 47 have a panel over the limit. On 20 of those 47
+the hit list changed a little: 1,307 hits before and 1,300 now. None of their 86 tier-1 pairs was lost, and 3 were added (one had no
+repeatable fit before, one was sorted similar, one was not found). Papers without a tier-1 pair were not compared.
 
 ## Sorting (`triage.py`, `tiers.py`) — provisional thresholds
 Values live in `scripts/thresholds.py`; `tests/test_triage.py` has one synthetic case per type.

@@ -20,6 +20,9 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 scripts/run_local.sh /path/to/paper.pdf        # a PDF, a picture, or a folder of them; no network
 ```
 
+Memory: up to about 2.5 GB for each paper being scanned. `run_batch.py` scans two at a time by default, which fits 8 GB;
+pass `--jobs 1` on a machine with 4 GB, and count 2.5 GB for each job you add (docs/METHOD.md, "Memory").
+
 For a paper in the PMC Open Access subset with no file at hand, use `scripts/run_paper.sh <PMCID>` instead (see README.md).
 
 The last lines printed say where the results are. By default, in `work/local/<name>/` under the current folder:

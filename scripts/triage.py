@@ -17,7 +17,7 @@ import sys, os, json
 import numpy as np, cv2
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))   # python -I does not add the script's folder
 from thresholds import *
-UP = 3
+from enlarge import enlarge
 
 def flatness(c):
     g = cv2.cvtColor(c, cv2.COLOR_BGR2GRAY); h = np.bincount(g.ravel(), minlength=256)
@@ -28,12 +28,12 @@ def fit(a, b, flip):
     s = cv2.SIFT_create(nfeatures=4000, contrastThreshold=0.01, edgeThreshold=15)
     ga = cv2.cvtColor(a, cv2.COLOR_BGR2GRAY); gb = cv2.cvtColor(b, cv2.COLOR_BGR2GRAY)
     if flip: gb = cv2.flip(gb, 1)
-    A = cv2.resize(ga, None, fx=UP, fy=UP, interpolation=cv2.INTER_CUBIC); B = cv2.resize(gb, None, fx=UP, fy=UP, interpolation=cv2.INTER_CUBIC)
+    A, ua = enlarge(ga); B, ub = enlarge(gb)
     ka, da = s.detectAndCompute(A, None); kb, db = s.detectAndCompute(B, None)
     if da is None or db is None or len(ka) < 6 or len(kb) < 6: return None
     m = [x[0] for x in cv2.BFMatcher().knnMatch(da, db, k=2) if len(x) == 2 and x[0].distance < 0.75 * x[1].distance]
     if len(m) < 6: return None
-    pa = np.float32([ka[g.queryIdx].pt for g in m]) / UP; pb = np.float32([kb[g.trainIdx].pt for g in m]) / UP
+    pa = np.float32([ka[g.queryIdx].pt for g in m]) / ua; pb = np.float32([kb[g.trainIdx].pt for g in m]) / ub
     M, inl = cv2.estimateAffinePartial2D(pa, pb, method=cv2.RANSAC, ransacReprojThreshold=1.5, maxIters=5000)
     if M is None: return None
     r = dict(M=M, n=int(inl.sum()), pts=pb[inl.ravel() == 1], partial_inliers=int(inl.sum()), fit='partial')
