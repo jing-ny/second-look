@@ -10,6 +10,9 @@ curl -fsS --retry 3 -A "$UA" -o "$OUT/_listing.xml" "$B/?list-type=2&prefix=$ID.
 sed 's/<Key>/\
 <Key>/g' "$OUT/_listing.xml" | sed -n 's/^<Key>\([^<]*\)<.*/\1/p' > "$OUT/_keys.txt"; rm -f "$OUT/_listing.xml"
 [ -s "$OUT/_keys.txt" ] || { echo "$ID: not in the open-access bucket"; exit 0; }
+# An article can be there in several versions (PMC123.1/, PMC123.2/). Take the highest only, not a mix of them.
+V=$(sed -n "s/^$ID\.\([0-9][0-9]*\)\/.*/\1/p" "$OUT/_keys.txt" | sort -n | tail -1)
+[ -n "$V" ] && { grep "^$ID\.$V/" "$OUT/_keys.txt" > "$OUT/_keys.one"; mv "$OUT/_keys.one" "$OUT/_keys.txt"; }
 while read -r K || [ -n "$K" ]; do   # the listing has no newline after its last key; plain `read` would drop that file
   F="$OUT/$(basename "$K")"
   [ -s "$F" ] && continue

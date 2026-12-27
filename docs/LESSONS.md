@@ -11,10 +11,12 @@ Aggregate observations only. No paper names. Add yours by PR or by a "lesson" is
   with page-level cards it was 2 of 23.
 - Strong matches that are expected: one animal imaged at several time points; embedding plots coloured by different genes;
   imaging stages and holders; flow-plot axes; colocalization-plot axes.
-- A larger random run: 1,317 papers seen, 357 scanned, and 123 of the 357 had at least one tier-1 pair. Article numbers were drawn
+- A larger random run: 1,315 papers drawn, 328 scanned, and 122 of the 328 had at least one tier-1 pair. Article numbers were drawn
   at random, with fixed seeds, from the PMC open-access bucket (2014 to about 2022). Kept: papers with 4 to 45 figure files, a
-  text file and a PDF, under 120 MB. Skipped (960): text that mentions imaging or blots fewer than three times, or that begins
-  as a correction or retraction notice. A fresh model read the labels of up to 8 pairs per paper; after that, a reading of
+  text file and a PDF, under 120 MB. Skipped (959): text that mentions imaging or blots fewer than three times, or that begins
+  as a correction or retraction notice. Another 28 passed that filter and were not scanned: no figure pictures came out of 20,
+  6 had too many pictures, and 2 downloads failed. (These counts were first given as 1,317, 357 and 123: two papers had been
+  counted twice, and the 28 had been counted as scanned.) A fresh model read the labels of up to 8 pairs per paper; after that, a reading of
   legends and methods and a second fresh reading, 13 pairs in 10 papers were left for a person. These are counts for imaging
   papers, not for papers in general. `scripts/run_batch.py` draws a batch the same way.
 - On 5 pairs with a published answer, the scan plus label reading dismissed none. Five is too few to call a sensitivity.

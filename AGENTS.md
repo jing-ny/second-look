@@ -52,9 +52,9 @@ Three numbers, and they are not the same thing. Give the user all three, with th
 
 | Word | What it counts | In one draw of ours |
 |---|---|---|
-| **drawn** | papers taken at random from the bucket | 1317 |
-| **scanned** | drawn papers that mention imaging or blots often enough; only these are compared | 357, about a quarter |
-| **left for a person** | scanned papers that still have a pair after you read the labels, legend and methods | 10, about 1 in 36 scanned |
+| **drawn** | papers taken at random from the bucket | 1315 |
+| **scanned** | drawn papers that mention imaging or blots often enough; only these are compared | 328, a quarter |
+| **left for a person** | scanned papers that still have a pair after you read the labels, legend and methods | 10, about 1 in 33 scanned |
 
 `--scan 25` stops after 25 papers scanned (about 100 drawn). The seed comes from the clock unless you pass `--seed`, so two
 people do not draw the same papers; `summary.json` records it.
@@ -62,11 +62,15 @@ people do not draw the same papers; `summary.json` records it.
 **Until the first one.** If the user asks you to go on until something turns up: run `--scan 25`, read the cards, and stop
 as soon as one paper is left for a person. Otherwise run it again, which adds to the same folder and scans nothing twice.
 Stop after four rounds (100 scanned) even with nothing, and say so. In our draw the chance of at least one was about half
-after 25 scanned, three in four after 50 and more than nine in ten after 100.
+after 25 scanned, nearly four in five after 50 and more than nine in ten after 100.
 
 How long: about 1 minute per scanned paper at the median (1.6 on average) on a 4-core cloud machine, so a round of 25 is
 roughly half an hour (less with `--jobs`). That is one draw on one machine: your computer, your network and the papers you
 draw will change it. Reading the cards afterwards is not counted.
+
+If `summary.json` counts **errors**, say how many: those are papers whose scan did not finish (most often a download that
+was refused), and they are not scanned papers. `--retry-errors` tries them again. Many errors and nothing scanned usually
+means this machine cannot reach the bucket.
 
 - Most cards have an ordinary reason. Expect to set aside nearly all of them, and say how many you set aside and why.
 - Check Europe PMC or the journal page for a correction, retraction or expression of concern before you list a pair.
