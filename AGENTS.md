@@ -91,6 +91,25 @@ Then read the legend and methods for an ordinary explanation, such as a shared c
 - What to do next, in plain steps, when a pair is left for them: follow [docs/NEXT.md](docs/NEXT.md). Do not assume that the
   user has heard of PubPeer or knows how to write to a journal. Say that leaving it is a fair choice too.
 
+## A report the user can pass on
+
+If the user tried the tool because someone asked them to, end with a block they can forward as it is, so that nobody has to
+come back with questions. Ask the user the last three lines before you write them; do not answer for them.
+
+```text
+Batch: <drawn> drawn, <scanned> scanned, <errors> errors, <papers> left for a person. Seed <seed>.
+Set aside: <papers>, for <each ordinary reason and how many>.
+Left for a person, for each paper: the DOI; where the two panels are; the printed labels; how well they match;
+  what the legend and methods say; where I looked for a correction.
+Who did what: <who ran the scan; whether a fresh model read the labels>.
+Journal's full-size figure compared by a person: <yes / not yet>.
+Raising it: <I will ask myself / I would like you to take it over / I am leaving it / not decided>.
+Name to show under Contributors: <a name that I do not use where I comment on papers / none>.
+```
+
+This block names a paper, so it goes from the user to that person in private. It does not go in an issue, a pull request or
+any public place: there, only the numbers ([OUTCOMES.md](docs/OUTCOMES.md#add-yours)).
+
 ## Do not
 
 - Guess at reasons or intent, or say that anyone did something wrong.
