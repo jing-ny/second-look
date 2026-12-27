@@ -141,7 +141,7 @@
       <p class="lbl">with no reply yet. None so far closed with an ordinary explanation.</p>
     </div>
   </div>
-  <p class="src">As of December 2026. These are counts, not a rate, and the scan misses repeats. <a href="https://github.com/jing-ny/second-look/blob/main/docs/OUTCOMES.md">How they are counted, and how to add yours<svg class="out" aria-hidden="true"><use href="#i-out"/></svg></a></p>
+  <p class="src">As of December 2026. These are counts, not a rate, and the scan misses repeats. <a href="https://github.com/jing-ny/second-look/blob/main/docs/OUTCOMES.md">How they are counted, and how to add yours, with your name if you want it listed<svg class="out" aria-hidden="true"><use href="#i-out"/></svg></a></p>
 </section>
 
 <section class="wrap sec" id="how" style="padding-top:0">
@@ -207,23 +207,6 @@
     </ol>
     <figcaption><b>Fig. 2</b>The four steps. The first two need no person and no model; the last one always needs a person.</figcaption>
   </figure>
-</section>
-
-<section class="wrap sec nots" id="match" style="padding-top:0">
-  <div class="sec-head">
-    <h2>How can a script tell that two pictures are the same?</h2>
-    <p>It does not compare the pictures as wholes. It compares hundreds of small details, and asks whether they are arranged the same way in both.</p>
-  </div>
-  <dl>
-    <div><dt>It marks landmarks</dt><dd>In each panel: the corner of a cell, a speck, a kink in a line. Each gets a short description of the light and dark around it, which stays much the same when the picture is turned, resized or made brighter.</dd></div>
-    <div><dt>The landmarks must agree</dt><dd>Any two pictures share a few look-alike details, scattered at random. In two copies of one picture, a single turn, size and shift carries every landmark onto its partner. Like stars in two photographs of the same sky.</dd></div>
-    <div><dt>Then it lays one on the other</dt><dd>With that turn, size and shift, one panel is placed onto the other and the shared area is measured, pixel by pixel. So a copy is still found when it is rotated, enlarged, or shares only part of the field.</dd></div>
-    <div><dt>Where it is weak</dt><dd>Gels and blots have little texture, so few landmarks. Small or blurry panels too. And it measures likeness only: it cannot say why two panels are alike.</dd></div>
-  </dl>
-  <a class="strip" href="https://github.com/jing-ny/second-look/blob/main/docs/HOW-IT-WORKS.md">
-    <b>The six steps in plain words, from cutting the figure to the short list.</b>
-    <span>Read how it works<svg><use href="#i-arrow"/></svg></span>
-  </a>
 </section>
 
 <section class="band sec">
@@ -292,22 +275,21 @@
     <b>Have an AI assistant that runs commands? Give it the repository and one message.</b>
     <span>See the message<svg><use href="#i-arrow"/></svg></span>
   </a>
-  <a class="strip" href="readers.html#looks">
-    <b>Three made-up pairs: the same, partly the same, and only alike.</b>
-    <span>See them<svg><use href="#i-arrow"/></svg></span>
+  <a class="strip" href="testing.html#match">
+    <b>How can a script tell that two pictures are the same? In plain words, with three made-up pairs.</b>
+    <span>See how<svg><use href="#i-arrow"/></svg></span>
   </a>
 </section>
 
 <section class="wrap sec nots" style="padding-top:0">
   <div class="sec-head">
     <h2>What it will not do</h2>
-    <p>The limits are part of the design.</p>
   </div>
   <dl>
-    <div><dt>It will not decide</dt><dd>The output is a lead, never a conclusion. A named person checks the journal's own figure, decides what it means, and owns anything they say or do.</dd></div>
-    <div><dt>It will not accuse or report</dt><dd>Numbers say how alike two panels are, never why. Nothing here writes or sends anything to anyone.</dd></div>
-    <div><dt>It will not see everything</dt><dd>The scan misses repeats, above all in gels, blots and very small panels. An empty list does not mean the figures are fine.</dd></div>
-    <div><dt>It will not upload</dt><dd>The scan runs on your computer with no network. An unpublished manuscript stays where it is.</dd></div>
+    <div><dt>It will not decide</dt><dd>The output is a lead. A person checks the journal's own figure and owns what they say.</dd></div>
+    <div><dt>It will not accuse or report</dt><dd>Numbers say how alike two panels are, never why. Nothing is sent to anyone.</dd></div>
+    <div><dt>It will not see everything</dt><dd>The scan misses repeats. An empty list does not mean the figures are fine.</dd></div>
+    <div><dt>It will not upload</dt><dd>The scan runs on your computer, with no network.</dd></div>
   </dl>
   <a class="strip" href="testing.html">
     <b>What it finds and what it misses: every test so far, with its numbers.</b>

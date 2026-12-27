@@ -395,7 +395,7 @@ ol.rows > li > * { grid-column: 2; }
 .next .strip { margin: 0; }
 
 /* three made-up pairs on the readers' guide */
-.looks { display: grid; gap: 2rem; }
+.looks[open] { display: grid; gap: 2rem; margin-bottom: 2rem; }
 .looks figure { margin: 0; display: grid; gap: .7rem; }
 .looks img { max-width: 100%; height: auto; border: 1px solid var(--line); border-radius: 4px; }
 .looks figcaption { max-width: 44rem; font-size: 1rem; line-height: 1.5; }
@@ -418,3 +418,6 @@ details.more > summary::-webkit-details-marker { display: none; }
 details.more > summary::before { content: "+"; font: 400 1.1rem/1 var(--mono); width: 1rem; }
 details.more[open] > summary::before { content: "\2212"; }
 details.more > summary:focus-visible { outline: 2px solid var(--focus, currentColor); outline-offset: 2px; }
+details.looks { grid-column: 1 / -1; }
+details.looks > p { max-width: 44rem; }
+details.looks figure { margin: 1.25rem 0 2rem; }

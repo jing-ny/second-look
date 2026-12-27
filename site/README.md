@@ -44,7 +44,7 @@ headline beside panels B and F laid onto each other. Redo it by hand if the head
 `img/favicon.svg` is the mark in the browser's tab. `img/favicon-32.png` is the same mark for a browser that does not take
 an SVG there, and `img/apple-touch-icon.png` (180 by 180 pixels, on white) is for a phone's home screen.
 
-`img/looks-*.jpg` are three made-up pairs shown on the readers' guide: the same picture mirrored, two parts that share a
+`img/looks-*.jpg` are three made-up pairs shown on the Method page: the same picture mirrored, two parts that share a
 strip, and two pictures that are only alike. A script drew them for a practice page that has been removed (it is in the
 Git history as `site/pairs/make_pairs.py`).
 

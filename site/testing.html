@@ -63,7 +63,7 @@
     </div>
   </div>
 </section>
-<nav class="toc" aria-label="On this page"><div class="wrap"><a href="#code"><b>1</b>Planted copies</a><a href="#ordinary"><b>2</b>A random batch</a><a href="#known"><b>3</b>Known problems</a><a href="#labels"><b>4</b>Label reading</a><a href="#follow"><b>5</b>Follow-up</a></div></nav>
+<nav class="toc" aria-label="On this page"><div class="wrap"><a href="#code"><b>1</b>Planted copies</a><a href="#ordinary"><b>2</b>A random batch</a><a href="#known"><b>3</b>Known problems</a><a href="#labels"><b>4</b>Label reading</a><a href="#follow"><b>5</b>Follow-up</a><a href="#match"><b>6</b>How matching works</a></div></nav>
 
 <div class="wrap">
 
@@ -187,6 +187,33 @@
     </div>
   </section>
 </div>
+
+<section class="wrap sec nots" id="match">
+  <div class="sec-head">
+    <h2>How can a script tell that two pictures are the same?</h2>
+    <p>It does not compare the pictures as wholes. It compares hundreds of small details, and asks whether they are arranged the same way in both.</p>
+  </div>
+  <dl>
+    <div><dt>It marks landmarks</dt><dd>In each panel: the corner of a cell, a speck, a kink in a line. Each gets a short description of the light and dark around it, which stays much the same when the picture is turned, resized or made brighter.</dd></div>
+    <div><dt>The landmarks must agree</dt><dd>Any two pictures share a few look-alike details, scattered at random. In two copies of one picture, a single turn, size and shift carries every landmark onto its partner. Like stars in two photographs of the same sky.</dd></div>
+    <div><dt>Then it lays one on the other</dt><dd>With that turn, size and shift, one panel is placed onto the other and the shared area is measured, pixel by pixel. So a copy is still found when it is rotated, enlarged, or shares only part of the field.</dd></div>
+    <div><dt>Where it is weak</dt><dd>Gels and blots have little texture, so few landmarks. Small or blurry panels too. And it measures likeness only: it cannot say why two panels are alike.</dd></div>
+  </dl>
+  <details class="more looks" id="looks">
+    <summary>Three made-up pairs: the same, partly the same, and only alike</summary>
+    <p>Three made-up pairs, drawn by a script. In each, the third tile is the first laid onto the second: white where they agree, dark where they differ, grey outside the part they share.</p>
+  <figure><img src="img/looks-mirrored.jpg" width="688" height="284" alt="Two panels of coloured dots; the right one is the left one mirrored and paler. The difference tile is almost all white." loading="lazy">
+    <figcaption><b>The same, mirrored and made paler.</b> Side by side they look like two fields. Laid on each other they agree almost everywhere.</figcaption></figure>
+  <figure><img src="img/looks-shared-strip.jpg" width="868" height="193" alt="Two wide panels of coloured dots that share a narrow strip at one edge. The difference tile is white in that strip and grey elsewhere." loading="lazy">
+    <figcaption><b>Partly the same.</b> Two neighbouring parts of one picture that share a narrow strip. Only the strip matches. In a real figure this is often ordinary: two views of one sample.</figcaption></figure>
+  <figure><img src="img/looks-alike.jpg" width="688" height="284" alt="Two panels of coloured dots drawn the same way but from different random numbers. No fit was found." loading="lazy">
+    <figcaption><b>Only alike.</b> Two pictures drawn the same way, from different random numbers. No way was found to lay one onto the other.</figcaption></figure>
+  </details>
+  <a class="strip" href="https://github.com/jing-ny/second-look/blob/main/docs/HOW-IT-WORKS.md">
+    <b>The six steps in plain words, from cutting the figure to the short list.</b>
+    <span>Read how it works<svg><use href="#i-arrow"/></svg></span>
+  </a>
+</section>
 
 <section class="wrap sec">
   <a class="strip" href="roadmap.html">
