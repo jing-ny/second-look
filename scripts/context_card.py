@@ -1,19 +1,27 @@
 """Context cards for the label-reading step: each card shows the two matched panels inside their figures,
 top: the whole figure or page with the panel boxed; below: a closer view around the panel.
-usage: context_card.py [--layout crop|page+crop|page+crop+legend] <tiers json from tiers.py> <work root> <outdir> [max=60]
+usage: context_card.py [--layout crop|page+crop|page+crop+legend] [--per-paper N] <tiers json from tiers.py> <work root> <outdir> [max=60]
        (image dir for a paper is <work root>/<paper>/in ; override with <work root>/<paper>/src.txt holding a path)
   --layout  crop: closer view only; page+crop (default): whole page above, closer view below;
             page+crop+legend: as page+crop, plus the figure legend typed out from the PDF text layer of the same page
             (pdftotext; falls back to plain text when the positioned call fails; images not taken from a PDF,
              or pages without a text layer, get a note instead)
+  --per-paper  at most N cards for one paper, 0 for no limit. Without it: 8 when the tiers json holds pairs of more than one
+            paper, so that one paper cannot use up the max; no limit when it holds one paper, which crowds nobody out.
+            A paper over its limit keeps the pairs that tiers.py's sheets show first: moved, then across two images, then most points.
+Pairs left without a card, by either limit, are counted per paper on the last line of the output.
 Writes card_NNN.jpg and cards.json (one entry per card: paper, files, boxes, measurements). No verdict is written here."""
 import sys, json, os, re, glob, subprocess, unicodedata
 import numpy as np, cv2
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); from pdf_legend import legend as page_legend
-args = sys.argv[1:]; LAYOUT = 'page+crop'
-for i, x in enumerate(args):
-    if x.startswith('--layout'):
-        LAYOUT = x.split('=', 1)[1] if '=' in x else args[i + 1]; del args[i:i + (1 if '=' in x else 2)]; break
+args = sys.argv[1:]; PER_PAPER = 8                                     # the same as run_batch.py --top
+def option(name, default):
+    """Take --name value or --name=value out of args."""
+    for i, x in enumerate(args):
+        if x == name or x.startswith(name + '='):
+            v = x.split('=', 1)[1] if '=' in x else args[i + 1]; del args[i:i + (1 if '=' in x else 2)]; return v
+    return default
+LAYOUT = option('--layout', 'page+crop'); LIMIT = option('--per-paper', None)
 if LAYOUT not in ('crop', 'page+crop', 'page+crop+legend'): sys.exit(f'unknown layout {LAYOUT}')
 tj, root, out = args[:3]; mx = int(args[3]) if len(args) > 3 else 60
 os.makedirs(out, exist_ok=True)
@@ -91,7 +99,17 @@ def ctx(path, box, col, paper=None):
     o = np.full((near.shape[0] + far.shape[0] + 12, 940, 3), 255, np.uint8)
     o[:far.shape[0], :far.shape[1]] = far; o[far.shape[0] + 12:, :near.shape[1]] = near
     return (np.vstack([o, band(*lg)]), lg) if lg else (o, None)
-T = json.load(open(tj))['tier1'][:mx]; meta = []
+def choose(pairs, mx, limit=None):
+    """(pairs that get a card, in the order of the tiers json; {paper: pairs left without a card})"""
+    if limit is None: limit = PER_PAPER if len({t['paper'] for t in pairs}) > 1 else 0
+    by = {}
+    for n, t in enumerate(pairs): by.setdefault(t['paper'], []).append(n)
+    if limit:                                     # the order of tiers.py's sheets
+        for p in by: by[p] = sorted(by[p], key=lambda n: (not pairs[n]['moved'], pairs[n]['a'] == pairs[n]['b'], -pairs[n]['inliers']))[:limit]
+    take = sorted(n for v in by.values() for n in v)[:mx]; left = {}
+    for n in set(range(len(pairs))) - set(take): left[pairs[n]['paper']] = left.get(pairs[n]['paper'], 0) + 1
+    return [pairs[n] for n in take], left
+T, left = choose(json.load(open(tj))['tier1'], mx, None if LIMIT is None else int(LIMIT)); meta = []
 for n, t in enumerate(T):
     src = f"{root}/{t['paper']}/in"; sp = f"{root}/{t['paper']}/src.txt"
     if os.path.exists(sp): src = open(sp).read().strip()
@@ -104,3 +122,6 @@ for n, t in enumerate(T):
     if LAYOUT != 'page+crop': meta[-1]['layout'] = LAYOUT
     if la: meta[-1].update(legend_a=la[1], legend_b=lb[1], legend_source_a=la[0], legend_source_b=lb[0])
 json.dump(meta, open(f"{out}/cards.json", 'w'), indent=1); print(len(meta), 'cards in', out)
+if left:
+    print(f"{sum(left.values())} pairs left without a card, in {len(left)} papers: "
+          + ', '.join(f'{p} {n}' for p, n in sorted(left.items(), key=lambda x: (-x[1], x[0]))) + '  (see --per-paper and max)')
