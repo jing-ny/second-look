@@ -14,7 +14,7 @@ Updated 2026-12-26. Numbers behind this: [LESSONS.md](LESSONS.md). Open question
 | Panel scan and sorting | `panelscan.py`, `triage.py`, `tiers.py` | works; thresholds provisional | about 5,300 raw matches in 29 random papers, 96% sorted away by type |
 | Context cards with the legend | `context_card.py`, `pdf_legend.py` | works; reads the next page when a figure fills its page | 302 real cards; layouts compared in E4 (open) |
 | Label reading | `skills/read-labels.md` | works with any chat model that reads images | 23 cards scored; E3 (open) |
-| Data tables | `datarepeats.py` | works; one line per pair of sheets | Source Data of 14 papers: all finished, slowest 125 s |
+| Data tables | `datarepeats.py` | works; one line per pair of sheets | Source Data of 14 papers: all finished, slowest 125 s. Of 51 more (E10), one was stopped unfinished after about 6 minutes: long columns of slowly changing values |
 | Correction notices | `find_corrections.py` | works | used to build the E2 set |
 | Sample for E1 only | `pick_sample.py` | works; fixed seed, resumes after an interruption. Two fields, and every paper must mention western blots: it was built for E1, not for finding new pairs. Needs the Europe PMC search | the 60-paper E1 sample |
 | Random batch, any field | `run_batch.py` | works on one draw; draws from the PMC bucket by number and keeps papers whose text mentions imaging or blots. Not yet run end to end by anyone but its author | one draw of 1315 papers |

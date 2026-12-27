@@ -27,6 +27,23 @@ Aggregate observations only. No paper names. Add yours by PR or by a "lesson" is
   or 2**x. A first rule did drop them; the rule now needs at least 3 different round values.
 - File size is a poor guide to work: Source Data workbooks of 14 to 114 MB held 12,000 to 100,000 cells (mostly embedded
   pictures), while omics tables of 7 to 19 MB held over a million. The limit now counts cells.
+- Matching columns in ordinary papers (E10): 51 random open-access papers that publish the data behind their figures, fixed seeds.
+  19 of them had at least one pair of matching columns, 2,711 pairs in all. Two papers held 2,321 of these, so read the papers
+  column first. A model read the legends, methods and sheets and gave each pair one kind; no person has checked the sorting.
+
+  | Kind | Papers (of 51) | Column pairs | Without the two largest |
+  |---|---|---|---|
+  | Same data shown twice (a figure's numbers again in another figure, a combined sheet or an average) | 14 | 900 | 104 |
+  | Shared control (the same untreated, wild-type or background readings beside several conditions) | 4 | 671 | 15 |
+  | Other: an axis (time, wavelength, voltage, temperature) that the axis rule did not leave out | 7 | 884 | 235 |
+  | Other: alike by construction (a filtered copy, a correction of zero, smooth curves rounded alike) | 3 | 7 | 7 |
+  | Other: the labels differ, or one trace stands under two numbers, and nothing we read explains it | 7 | 249 | 29 |
+  | Any pair | 19 | 2,711 | 390 |
+
+  A paper can be in several rows. The last row says only that the numbers match and that we found no explanation in the paper.
+- The axis rule (steps, logs) left out 2,181 columns there, and 884 pairs of axes still came through: times, wavelengths and
+  concentrations with uneven or rounded steps. In 731 of the 884 the column's own heading says so ("Time", "Wavelength",
+  "Axis"). The script reads that heading as the label and does not use it.
 - A first recall pass on notice-named problems (E2) is humbling at figure level: 8 of 44 named figures had a tier-1 pair on
   their page. Many notices concern figures whose files are no longer in the open-access bucket.
 - Two groups of authors, each asked about a pair that these scripts listed, replied that a picture had been used by mistake.
