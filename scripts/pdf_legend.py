@@ -2,7 +2,9 @@
 Two routes to the page text:
   1. pdftotext -bbox-layout: text blocks with positions, so the caption nearest the panel can be picked;
   2. plain pdftotext -layout, used when route 1 fails or prints nothing (with poppler 26.04 it aborts on some
-     PDFs with std::out_of_range and empty output). It takes the first caption on the page.
+     PDFs with std::out_of_range and empty output). It takes the first caption on the page. When the page has captions of
+     more than one figure and the panel's place is known, it reads the page again in two parts, cut at the panel's bottom
+     edge, and takes the first caption below the edge, else the last one above it (the same choice as route 1).
 The heading says which route was used. "no text layer" is reported only when the plain call is empty too.
 When neither route finds a caption on the page, the top of the next page is tried (a figure that fills its page often
 has its legend there); only a caption that starts in the top NEXT_TOP share of that page is taken. The same is done when
@@ -72,6 +74,34 @@ def until_other(texts, target):
         out.append(t)
     return out
 
+def page_height(pdf, pg):
+    """Height of the page in points as pdftoppm draws it (media box, after rotation), or None."""
+    code, x, _ = run(['pdfinfo', '-box', '-f', str(pg), '-l', str(pg), pdf])
+    m = re.search(r'^Page\s+\d+\s+MediaBox:\s+(-?[\d.]+)\s+(-?[\d.]+)\s+(-?[\d.]+)\s+(-?[\d.]+)', x or '', re.M)
+    if code != 0 or not m: return None
+    x0, y0, x1, y1 = map(float, m.groups()); r = re.search(r'^Page\s+\d+\s+rot:\s+(\d+)', x, re.M)
+    return (abs(x1 - x0) if r and int(r.group(1)) % 180 else abs(y1 - y0)) or None
+
+def paragraph(lines, i):
+    """The caption that starts on line i, up to the next empty line."""
+    j = i
+    while j < len(lines) and lines[j]: j += 1
+    return ' '.join([unback(lines[i])] + lines[i + 1:j])
+
+def nearest_plain(pdf, pg, y_frac):
+    """Plain route, several figures on the page: the first caption below the panel's bottom edge, else the last one above
+    it. Line numbers say little about height (a picture may leave no lines), so pdftotext cuts the page. None: not known."""
+    ph = page_height(pdf, pg)
+    if not ph: return None
+    cut = min(max(round(y_frac * ph), 1), int(ph) - 1)
+    for y, h, pick in ((cut, int(ph) - cut + 1, 0), (0, cut, -1)):
+        code, x, _ = run(['pdftotext', '-layout', '-f', str(pg), '-l', str(pg), '-x', '0', '-y', str(y), '-W', '20000', '-H', str(h), pdf, '-'])
+        if code != 0: return None
+        lines = [re.sub(r'\s+', ' ', l).strip() for l in (x or '').splitlines()]
+        at = [i for i, l in enumerate(lines) if CAP.match(unback(l))]
+        if at: return paragraph(lines, at[pick])
+    return None
+
 def caption(pdf, pg, y_frac=None, top=None, target=None):
     """(heading, text, found) for one page. top: only a caption starting in the top share of the page counts.
     target: a figure identity; then only a caption of that figure counts, it must be the only one, and its text stops
@@ -102,13 +132,14 @@ def caption(pdf, pg, y_frac=None, top=None, target=None):
         while j < len(lines) and lines[j]: j += 1
         return (f'legend, page {pg} (PDF text layer, plain route: caption of the same figure)',
                 ' '.join(until_other(lines[k:j], target)), True)
+    figures = {(figure_id(l) or ())[:2] for l in lines if CAP.match(unback(l))}
+    if y_frac is not None and top is None and len(figures) > 1:
+        t = nearest_plain(pdf, pg, y_frac)
+        if t: return f'legend, page {pg} (PDF text layer, plain route: caption nearest the panel)', t, True
     for i, l in enumerate(lines):
         if top is not None and i >= top * len(lines): break
         if CAP.match(unback(l)):
-            j = i
-            while j < len(lines) and lines[j]: j += 1
-            return (f'legend, page {pg} (PDF text layer, plain route: first caption on the page)',
-                    ' '.join([unback(l)] + lines[i + 1:j]), True)
+            return f'legend, page {pg} (PDF text layer, plain route: first caption on the page)', paragraph(lines, i), True
     return f'page {pg} text (PDF text layer, plain route; no caption found)', ' '.join(l for l in lines if l), False
 
 def legend(pdf, pg, y_frac=None):
