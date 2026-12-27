@@ -18,22 +18,28 @@ import numpy as np, cv2
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))   # python -I does not add the script's folder
 from thresholds import *
 from enlarge import enlarge
+import knn
 
 def flatness(c):
     g = cv2.cvtColor(c, cv2.COLOR_BGR2GRAY); h = np.bincount(g.ravel(), minlength=256)
     h[:FLAT_DARK] = 0               # a black fluorescence background is not "flat colour"
     return float(np.sort(h)[-FLAT_LEVELS:].sum() / g.size)
 
-def fit(a, b, flip):
-    s = cv2.SIFT_create(nfeatures=4000, contrastThreshold=0.01, edgeThreshold=15)
-    ga = cv2.cvtColor(a, cv2.COLOR_BGR2GRAY); gb = cv2.cvtColor(b, cv2.COLOR_BGR2GRAY)
-    if flip: gb = cv2.flip(gb, 1)
-    A, ua = enlarge(ga); B, ub = enlarge(gb)
-    ka, da = s.detectAndCompute(A, None); kb, db = s.detectAndCompute(B, None)
+def sift(im, flip=False):
+    """(points in the panel's own pixels, descriptors as bytes) of a panel, or of its mirror image."""
+    g = cv2.cvtColor(im, cv2.COLOR_BGR2GRAY)
+    if flip: g = cv2.flip(g, 1)
+    g, up = enlarge(g)
+    k, d = cv2.SIFT_create(nfeatures=4000, contrastThreshold=0.01, edgeThreshold=15).detectAndCompute(g, None)
+    return (np.float32([x.pt for x in k]) / up, d.astype(np.uint8)) if d is not None else (np.zeros((0, 2), np.float32), None)
+
+def fit(a, b, flip, points=None):
+    """points: the results of sift(a) and sift(b, flip), when the caller has them already."""
+    (ka, da), (kb, db) = points or (sift(a), sift(b, flip))
     if da is None or db is None or len(ka) < 6 or len(kb) < 6: return None
-    m = [x[0] for x in cv2.BFMatcher().knnMatch(da, db, k=2) if len(x) == 2 and x[0].distance < 0.75 * x[1].distance]
+    m = knn.good(da, db)
     if len(m) < 6: return None
-    pa = np.float32([ka[g.queryIdx].pt for g in m]) / ua; pb = np.float32([kb[g.trainIdx].pt for g in m]) / ub
+    pa = ka[[g.queryIdx for g in m]]; pb = kb[[g.trainIdx for g in m]]
     M, inl = cv2.estimateAffinePartial2D(pa, pb, method=cv2.RANSAC, ransacReprojThreshold=1.5, maxIters=5000)
     if M is None: return None
     r = dict(M=M, n=int(inl.sum()), pts=pb[inl.ravel() == 1], partial_inliers=int(inl.sum()), fit='partial')
@@ -55,8 +61,8 @@ def zn(x, y):
     x = x - x.mean(); y = y - y.mean(); d = np.sqrt((x * x).sum() * (y * y).sum())
     return float((x * y).sum() / d) if d > 0 else 0.0
 
-def measure(a, b, flip):
-    r = fit(a, b, flip)
+def measure(a, b, flip, points=None):
+    r = fit(a, b, flip, points)
     if r is None: return None
     M, n, pts = r['M'], r['n'], r['pts']; bb = cv2.flip(b, 1) if flip else b; h, w = bb.shape[:2]
     wa = cv2.warpAffine(a, M, (w, h), flags=cv2.INTER_CUBIC)
@@ -86,6 +92,12 @@ if __name__ == '__main__':
     def crop(name, box):
         if name not in cache: cache[name] = cv2.imread(os.path.join(src, name))
         return cache[name][box[1]:box[3], box[0]:box[2]]
+    known = {}
+    def points(name, box, flip):
+        """SIFT once per panel: a panel that is in many hits is not measured again for each of them."""
+        k = (name, tuple(box), flip)
+        if k not in known: known[k] = sift(crop(name, box), flip)
+        return known[k]
     res = []
     for h in hits:
         a, b = crop(h['a'], h['box_a']), crop(h['b'], h['box_b']); t = dict(h)
@@ -94,7 +106,7 @@ if __name__ == '__main__':
         if max(flatness(a), flatness(b)) > FLAT_SHARE: t['type'] = 'flat'
         elif inter: t['type'] = 'overlap'
         else:
-            m = measure(a, b, h.get('flip', False))
+            fl = bool(h.get('flip', False)); m = measure(a, b, fl, (points(h['a'], ba, False), points(h['b'], bb, fl)))
             if m is None: t['type'] = 'nofit'
             else:
                 t.update(m)
