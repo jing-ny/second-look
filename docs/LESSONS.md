@@ -37,3 +37,5 @@ Aggregate observations only. No paper names. Add yours by PR or by a "lesson" is
   models) both stumbled there. They are now the first and the second panel; the field names (`a`, `b`, `box_a`, `box_b`,
   `label_a`, `label_b`) are unchanged. Cards drawn before the change, among them the 23 scored for E3, carry the old title
   and were read with the old wording of the skill, so score them apart from cards drawn since, or draw them again.
+- `skills/read-labels.md` now says that a block headed "page N text" is not a legend (#22). It only concerns cards drawn with
+  `--layout page+crop+legend`. Score readings of such cards made before this change apart from later ones.

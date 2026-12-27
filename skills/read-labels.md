@@ -9,6 +9,7 @@ is the same (possibly rescaled, rotated or partly overlapping). Do not re-judge 
 (row and column labels, panel letters, titles, group names, time points, stain names, figure numbers).
 If a half has typed text under it ("legend, page N"), that is the figure legend taken from the PDF text of the same page;
 read it like the labels printed on the page.
+A block headed "page N text" is not a legend: no legend was found, so it is other text from that page. Do not take labels from it.
 
 For each card return one JSON line: `card`, `label_a` (what is printed for the first panel), `label_b` (for the second), `kind`,
 `confidence` (high/medium/low), `note` (≤20 words).
