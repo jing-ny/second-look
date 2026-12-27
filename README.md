@@ -67,6 +67,7 @@ replaces that report. Short guides: [before you submit](site/authors.html), [rev
 |---|---|
 | `0 pairs to look at` from `run_local.sh` | Nothing reached the short list. The report says what was not scanned or held no picture panels. |
 | `0 cards` from `context_card.py`, `tier1 per paper: [0]` from `tiers.py` | Nothing reached tier 1. The run worked; no pair is left for a person to check. This is the usual result. |
+| `N pairs left without a card, in M papers: ...` from `context_card.py` | When the report holds several papers, each gets at most 8 cards, and there are at most 60 in all. The line names the papers and how many pairs each has left. Change it with `--per-paper N` (0: no limit) and with a number after the output folder. |
 | `no PDF in the open-access bucket` | The article is not in the PMC Open Access subset, or its package holds no PDF, so it cannot be scanned this way. |
 | `N images, skipped as too large for this pass` | The article has more than 45 figure images. This pass skips it to keep run time short; see METHOD.md for the limits. |
 | `already done` | `work/<PMCID>/triage/triage.json` exists. Delete `work/<PMCID>` to run it again. |
