@@ -111,7 +111,7 @@ def main():
         assert source in notes[name], f'docs/{name} no longer says "{source}": bring testing.html ("{said}") in step, then this list'
 
     home, outcomes = read('index.html'), open(os.path.join(ROOT, 'docs', 'OUTCOMES.md'), encoding='utf-8').read()
-    for count, row in ((367, 'Papers scanned, in the runs that kept count'), (15, 'Papers raised with the authors or in public (one comment each; a few cover more than one pair)'),
+    for count, row in ((426, 'Papers scanned, in the runs that kept count'), (15, 'Papers raised with the authors or in public (one comment each; a few cover more than one pair)'),
                    (2, 'The authors replied that a picture had been placed by mistake'), (13, 'No reply from the authors yet')):
         assert f'<p class="num">{count}</p>' in home and f'| {row} | {count} |' in outcomes, f'{row}: the home page and docs/OUTCOMES.md no longer give the same count'
     names = [r.split('|')[1].strip() for r in outcomes.split('## Contributors')[1].split('## Add yours')[0].splitlines() if r.startswith('| ') and '---' not in r][1:]
