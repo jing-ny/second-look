@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SecondLook: roadmap</title>
+<meta name="description" content="What is not done yet: tests that are defined and open, and ideas that nobody has started.">
+<meta property="og:title" content="SecondLook: roadmap">
+<meta property="og:description" content="What is not done yet: tests that are defined and open, and ideas that nobody has started.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://jing-ny.github.io/second-look/img/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0b1030">
+<link rel="icon" href="img/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<link rel="preload" href="fonts/Archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/SourceSerif4.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-arrow" viewBox="0 0 16 16"><path d="M2 8h11M9 3.5 13.5 8 9 12.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-out" viewBox="0 0 16 16"><path d="M5 11 11.5 4.5M6 4h6v6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-check" viewBox="0 0 16 16"><path d="M2.5 8.5 6.2 12 13.5 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-mark" viewBox="0 0 24 24"><rect x="1" y="1" width="15" height="15" rx="2" style="fill:#e6007e"/><rect x="8" y="8" width="15" height="15" rx="2" style="fill:var(--pair)"/><rect x="8" y="8" width="8" height="8" style="fill:var(--mark-ab, var(--ink))"/></symbol>
+</svg>
+<a class="skip" href="#main">Skip to main content</a>
+
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="index.html"><svg class="mark"><use href="#i-mark"/></svg>SecondLook</a>
+    <nav aria-label="Main">
+      <a class="opt" href="index.html#how">How it works</a>
+      <a href="authors.html">Authors</a>
+      <a href="readers.html">Reviewers and readers</a>
+      <a href="testing.html" class="opt">Method</a>
+      <a href="roadmap.html" aria-current="page" class="opt">Roadmap</a>
+      <a class="opt" href="https://github.com/jing-ny/second-look">GitHub<svg><use href="#i-out"/></svg></a>
+    </nav>
+  </div>
+</header>
+
+<main id="main" tabindex="-1">
+<section class="ghead">
+  <div class="wrap">
+    <div class="txt">
+      <p class="kicker">Roadmap</p>
+      <h1>What is not done yet</h1>
+      <p class="lead">Two lists: tests that are defined and waiting for someone to run them, and ideas that nobody has started. All of them use open-access files only.</p>
+    </div>
+  </div>
+</section>
+<div class="tint">
+<section class="wrap sec nots" id="open">
+  <div class="sec-head">
+    <h2>Defined, not finished</h2>
+    <p>Most of these are rows in the <a href="https://github.com/jing-ny/second-look/blob/main/EXPERIMENTS.md">list of open experiments<svg class="out" aria-hidden="true"><use href="#i-out"/></svg></a>, each with a question, a measure and a finish line.</p>
+  </div>
+  <dl>
+    <div><dt>Flags per ordinary paper</dt><dd>Short-list pairs per paper on at least 50 random papers, before and after the labels are read. The sample is drawn; the table is not written.</dd></div>
+    <div><dt>Recall, panel by panel</dt><dd>At least 30 pairs named in correction notices, with a range for the rate and the misses listed by cause.</dd></div>
+    <div><dt>Label reading at scale</dt><dd>Two model runs and a person on at least 100 cards, and the same for three card layouts.</dd></div>
+    <div><dt>Thresholds</dt><dd>The first two tests again, changing one threshold at a time. Today's values were set with a handful of known pairs in view.</dd></div>
+    <div><dt>Touching panels</dt><dd>How often a block of panels with no gap between them is cut correctly, on 20 figures.</dd></div>
+    <div><dt>Gels and blots</dt><dd>At published resolution the scan could not tell bands apart in our tests. A separate scan for blot strips is experimental; its recall is not measured.</dd></div>
+    <div><dt>Large supplements</dt><dd>Minutes per paper, and what filtering first loses, until no paper is skipped for its size.</dd></div>
+  </dl>
+</section>
+<section class="wrap sec nots" id="ideas" style="padding-top:0">
+  <div class="sec-head">
+    <h2>Not started, and possibly useful</h2>
+    <p>Ideas, not promises. Nobody has claimed them.</p>
+  </div>
+  <dl>
+    <div><dt>Planted copies in real figures</dt><dd>Copy a panel inside real open-access figures with a known change (turned, resized, saved again as a JPEG, partly overlapping) and count what the scan finds. That gives a recall where the truth is known. Today copies are planted only in made-up pictures.</dd></div>
+    <div><dt>Fresh papers, frozen settings</dt><dd>Fix every threshold first, then scan papers nobody has looked at. One setting was chosen on the same papers it was measured on, so it needs this.</dd></div>
+    <div><dt>Smaller and smaller pictures</dt><dd>Shrink known pairs step by step until the scan loses them. That would say what resolution a figure needs.</dd></div>
+    <div><dt>Readers with and without the list</dt><dd>Give the same figures to people with and without the tool's list. Does the list help them find more, or make them look less at the rest?</dd></div>
+    <div><dt>Other tools, same figures</dt><dd>Run open figures through other image-comparison software and compare the lists.</dd></div>
+    <div><dt>Across papers</dt><dd>Today the scan compares panels inside one paper only. The same picture in two different papers is not found. That needs a searchable index of figures from many papers, and the larger the index, the more ordinary repeats it turns up: shared schematics, stock images, one data set shown in two papers.</dd></div>
+    <div><dt>Tables of numbers</dt><dd>An early script compares the columns of the data tables some journals publish, and lists two columns with the same values under labels that say they should differ. It was tried on 14 papers. How often ordinary papers have such columns, and why, has not been measured.</dd></div>
+    <div><dt>Numbers that cannot be right</dt><dd>A percentage that no whole number of samples gives, a mean that the stated sample size cannot produce, a p-value that does not fit its test statistic. These are arithmetic, so a script can check them, and other people have published methods for it. Nothing here does it yet; the first step is to try those methods, not to write new ones.</dd></div>
+  </dl>
+</section>
+</div>
+
+<section class="eyes sec">
+  <div class="wrap">
+    <div>
+      <h2>These tests need more hands</h2>
+      <p>Every open test uses open-access files and published notices only, and none needs a wet lab. Take one, say so in an issue, and report the numbers.</p>
+      <div class="btn-row">
+        <a class="btn white" href="https://github.com/jing-ny/second-look/blob/main/EXPERIMENTS.md">Run an experiment<svg class="out" aria-hidden="true"><use href="#i-out"/></svg></a>
+        <a class="btn white line" href="https://github.com/jing-ny/second-look/issues?q=is%3Aissue+is%3Aopen+label%3A%22help+wanted%22">Open tasks<svg class="out" aria-hidden="true"><use href="#i-out"/></svg></a>
+      </div>
+    </div>
+    <p class="chart" aria-hidden="true"><span>S</span><span>A M</span><span>E O R</span><span>N O T ?</span></p>
+  </div>
+</section>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <div class="cols">
+      <div>
+        <a class="brand" href="index.html"><svg class="mark"><use href="#i-mark"/></svg>SecondLook</a>
+        <p style="margin-top:.8rem;max-width:26rem">An open tool that finds figure panels that look alike, so that a person can check them.</p>
+      </div>
+      <div>
+        <h2>Use it</h2>
+        <ul>
+          <li><a href="authors.html">For authors</a></li>
+          <li><a href="readers.html">For reviewers and readers</a></li>
+          <li><a href="example-report.html">Example report</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2>Project</h2>
+        <ul>
+          <li><a href="testing.html">Method</a></li>
+          <li><a href="roadmap.html">Roadmap</a></li>
+          <li><a href="https://github.com/jing-ny/second-look">Code on GitHub<svg class="out" aria-hidden="true"><use href="#i-out"/></svg></a></li>
+          <li><a href="https://github.com/jing-ny/second-look/blob/main/docs/WHY.md">Why it exists<svg class="out" aria-hidden="true"><use href="#i-out"/></svg></a></li>
+          <li><a href="https://github.com/jing-ny/second-look/blob/main/docs/METHOD.md">Method<svg class="out" aria-hidden="true"><use href="#i-out"/></svg></a></li>
+          <li><a href="https://github.com/jing-ny/second-look/blob/main/docs/STATUS.md">What works today<svg class="out" aria-hidden="true"><use href="#i-out"/></svg></a></li>
+        </ul>
+      </div>
+    </div>
+    <p class="fine">Early work: thresholds are provisional and the tests so far are small. Open source under the MIT licence. This site sets no cookies, counts no visits and loads nothing from other servers. Every picture on it is computer-made; none comes from a paper.</p>
+  </div>
+</footer>
+
+</body>
+</html>

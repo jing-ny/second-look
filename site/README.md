@@ -10,7 +10,8 @@ Opened as a file, the browser's console shows two blocked font preloads; the fon
 | `index.html` | Home page. The figure at the top is a small exercise: pick the two panels that show the same cells | lays the two picked panels onto each other |
 | `authors.html` | Guide: check your own figures before you submit | Copy buttons for the commands |
 | `readers.html` | Guide: check a paper you are reviewing or reading | Copy buttons for the commands |
-| `testing.html` | How the tool is tested: five questions, each with how it is asked, the numbers so far and what they do not show; then what is defined but not finished, and ideas nobody has started | none |
+| `testing.html` | Method: five questions, each with how it is asked and the number so far; the details and limits of each fold open |
+| `roadmap.html` | What is defined but not finished, and ideas not started |
 | `example-report.html` | The report `scripts/run_local.sh` wrote for `img/example-figure.jpg`, with a box added on top: links back to the site and the guides, and which printed panels its pair is | none |
 
 Each script is written into its page, sends nothing and stores nothing. `tests/test_site.py` checks this, and that every
@@ -43,7 +44,7 @@ headline beside panels B and F laid onto each other. Redo it by hand if the head
 `img/favicon.svg` is the mark in the browser's tab. `img/favicon-32.png` is the same mark for a browser that does not take
 an SVG there, and `img/apple-touch-icon.png` (180 by 180 pixels, on white) is for a phone's home screen.
 
-`img/looks-*.jpg` are three made-up pairs shown on the readers' guide: the same picture mirrored, two parts that share a
+`img/looks-*.jpg` are three made-up pairs shown on the Method page: the same picture mirrored, two parts that share a
 strip, and two pictures that are only alike. A script drew them for a practice page that has been removed (it is in the
 Git history as `site/pairs/make_pairs.py`).
 

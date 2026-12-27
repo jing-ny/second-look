@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>second-look: find the picture that appears twice</title>
+<title>SecondLook: find the picture that appears twice</title>
 <meta name="description" content="An open tool that scans the figures of a research paper and lists the panels that look alike. It runs on your own computer; a person checks the list and decides.">
-<meta property="og:title" content="second-look: find the picture that appears twice">
+<meta property="og:title" content="SecondLook: find the picture that appears twice">
 <meta property="og:description" content="Scan the figures of a research paper for panels that look alike. Runs on your own computer. A person checks and decides.">
 <meta property="og:type" content="website">
 <meta property="og:image" content="https://jing-ny.github.io/second-look/img/og.jpg">
@@ -30,12 +30,13 @@
 
 <header class="top">
   <div class="wrap top-in">
-    <a class="brand" href="index.html" aria-current="page"><svg class="mark"><use href="#i-mark"/></svg>second-look</a>
+    <a class="brand" href="index.html" aria-current="page"><svg class="mark"><use href="#i-mark"/></svg>SecondLook</a>
     <nav aria-label="Main">
       <a class="opt" href="#how">How it works</a>
       <a href="authors.html">Authors</a>
       <a href="readers.html">Reviewers and readers</a>
-      <a href="testing.html" class="opt">Testing</a>
+      <a href="testing.html" class="opt">Method</a>
+      <a href="roadmap.html" class="opt">Roadmap</a>
       <a class="opt" href="https://github.com/jing-ny/second-look">GitHub<svg><use href="#i-out"/></svg></a>
     </nav>
   </div>
@@ -95,7 +96,7 @@
     </figure>
   </div>
 
-  <p class="lead">second-look scans the figures of a research paper and lists the panels that look alike, even when one is turned, mirrored, cropped or resized. A person checks the list and decides.</p>
+  <p class="lead">SecondLook scans the figures of a research paper and lists the panels that look alike, even when one is turned, mirrored, cropped or resized. A person checks the list and decides.</p>
   <ul class="trust">
     <li><svg><use href="#i-check"/></svg>Nothing is uploaded</li>
     <li><svg><use href="#i-check"/></svg>No account</li>
@@ -114,22 +115,34 @@
       <p class="lbl">of 20,621 papers checked by eye held a problematic repeated picture.</p>
       <p class="src"><a href="https://doi.org/10.1128/mBio.00809-16">Bik, Casadevall and Fang, mBio, 2016<svg class="out" aria-hidden="true"><use href="#i-out"/></svg></a></p>
     </div>
+  </div>
+</section>
+
+<section class="wrap sec why" id="sofar" style="padding-top:0">
+  <div class="sec-head">
+    <h2>So far</h2>
+    <p>What people using this tool have scanned, raised with authors, and heard back. Totals, without naming any paper. Every batch scanned and every answer from an author adds to it, yours included.</p>
+  </div>
+  <div class="facts">
     <div class="fact">
-      <p class="num">20<small>of 29</small></p>
-      <p class="lbl">randomly chosen papers showed some picture twice. Those looked at had ordinary reasons, such as an inset or a panel shown again in the supplement.</p>
-      <p class="src"><a href="https://github.com/jing-ny/second-look/blob/main/docs/LESSONS.md">our first run<svg class="out" aria-hidden="true"><use href="#i-out"/></svg></a></p>
+      <p class="num">396</p>
+      <p class="lbl">papers scanned, in the runs that kept count.</p>
     </div>
     <div class="fact">
-      <p class="num">96%</p>
-      <p class="lbl">of raw matches were tables, icons, scale bars and the like. Sorting drops them before a person looks.</p>
-      <p class="src"><a href="https://github.com/jing-ny/second-look/blob/main/docs/LESSONS.md">our first run<svg class="out" aria-hidden="true"><use href="#i-out"/></svg></a>: about 5,300 matches; 96% is rounded</p>
+      <p class="num">15</p>
+      <p class="lbl">papers where a pair was raised with the authors, after a person compared the journal's figure.</p>
     </div>
     <div class="fact">
       <p class="num">2</p>
-      <p class="lbl">papers whose authors, asked about a pair from this tool, confirmed that a picture was placed by mistake. One had asked the journal for a correction; the other said it would.</p>
-      <p class="src"><a href="https://github.com/jing-ny/second-look/blob/main/docs/LESSONS.md">our notes<svg class="out" aria-hidden="true"><use href="#i-out"/></svg></a>; not named until the corrections are published</p>
+      <p class="lbl">papers whose authors confirmed that a picture was placed by mistake. One had asked the journal for a correction; the other said it would.</p>
+    </div>
+    <div class="fact">
+      <p class="num">13</p>
+      <p class="lbl">with no reply yet. None so far closed with an ordinary explanation.</p>
     </div>
   </div>
+  <p class="by"><b>Contributors</b> in the order they joined, not a ranking: <span>jo</span></p>
+  <p class="src">As of December 2026. These are counts, not a rate, and the scan misses repeats. <a href="https://github.com/jing-ny/second-look/blob/main/docs/OUTCOMES.md">How they are counted, and how to add yours, with your name if you want it listed<svg class="out" aria-hidden="true"><use href="#i-out"/></svg></a></p>
 </section>
 
 <section class="wrap sec" id="how" style="padding-top:0">
@@ -195,23 +208,6 @@
     </ol>
     <figcaption><b>Fig. 2</b>The four steps. The first two need no person and no model; the last one always needs a person.</figcaption>
   </figure>
-</section>
-
-<section class="wrap sec nots" id="match" style="padding-top:0">
-  <div class="sec-head">
-    <h2>How can a script tell that two pictures are the same?</h2>
-    <p>It does not compare the pictures as wholes. It compares hundreds of small details, and asks whether they are arranged the same way in both.</p>
-  </div>
-  <dl>
-    <div><dt>It marks landmarks</dt><dd>In each panel: the corner of a cell, a speck, a kink in a line. Each gets a short description of the light and dark around it, which stays much the same when the picture is turned, resized or made brighter.</dd></div>
-    <div><dt>The landmarks must agree</dt><dd>Any two pictures share a few look-alike details, scattered at random. In two copies of one picture, a single turn, size and shift carries every landmark onto its partner. Like stars in two photographs of the same sky.</dd></div>
-    <div><dt>Then it lays one on the other</dt><dd>With that turn, size and shift, one panel is placed onto the other and the shared area is measured, pixel by pixel. So a copy is still found when it is rotated, enlarged, or shares only part of the field.</dd></div>
-    <div><dt>Where it is weak</dt><dd>Gels and blots have little texture, so few landmarks. Small or blurry panels too. And it measures likeness only: it cannot say why two panels are alike.</dd></div>
-  </dl>
-  <a class="strip" href="https://github.com/jing-ny/second-look/blob/main/docs/HOW-IT-WORKS.md">
-    <b>The six steps in plain words, from cutting the figure to the short list.</b>
-    <span>Read how it works<svg><use href="#i-arrow"/></svg></span>
-  </a>
 </section>
 
 <section class="band sec">
@@ -280,26 +276,25 @@
     <b>Have an AI assistant that runs commands? Give it the repository and one message.</b>
     <span>See the message<svg><use href="#i-arrow"/></svg></span>
   </a>
-  <a class="strip" href="readers.html#looks">
-    <b>Three made-up pairs: the same, partly the same, and only alike.</b>
-    <span>See them<svg><use href="#i-arrow"/></svg></span>
+  <a class="strip" href="testing.html#match">
+    <b>How can a script tell that two pictures are the same? In plain words, with three made-up pairs.</b>
+    <span>See how<svg><use href="#i-arrow"/></svg></span>
   </a>
 </section>
 
 <section class="wrap sec nots" style="padding-top:0">
   <div class="sec-head">
     <h2>What it will not do</h2>
-    <p>The limits are part of the design.</p>
   </div>
   <dl>
-    <div><dt>It will not decide</dt><dd>The output is a lead, never a conclusion. A named person checks the journal's own figure, decides what it means, and owns anything they say or do.</dd></div>
-    <div><dt>It will not accuse or report</dt><dd>Numbers say how alike two panels are, never why. Nothing here writes or sends anything to anyone.</dd></div>
-    <div><dt>It will not see everything</dt><dd>The scan misses repeats, above all in gels, blots and very small panels. An empty list does not mean the figures are fine.</dd></div>
-    <div><dt>It will not upload</dt><dd>The scan runs on your computer with no network. An unpublished manuscript stays where it is.</dd></div>
+    <div><dt>It will not decide</dt><dd>The output is a lead. A person checks the journal's own figure and owns what they say.</dd></div>
+    <div><dt>It will not accuse or report</dt><dd>Numbers say how alike two panels are, never why. Nothing is sent to anyone.</dd></div>
+    <div><dt>It will not see everything</dt><dd>The scan misses repeats. An empty list does not mean the figures are fine.</dd></div>
+    <div><dt>It will not upload</dt><dd>The scan runs on your computer, with no network.</dd></div>
   </dl>
   <a class="strip" href="testing.html">
     <b>What it finds and what it misses: every test so far, with its numbers.</b>
-    <span>How it is tested<svg><use href="#i-arrow"/></svg></span>
+    <span>Method<svg><use href="#i-arrow"/></svg></span>
   </a>
 </section>
 
@@ -324,7 +319,7 @@
   <div class="wrap">
     <div class="cols">
       <div>
-        <a class="brand" href="index.html"><svg class="mark"><use href="#i-mark"/></svg>second-look</a>
+        <a class="brand" href="index.html"><svg class="mark"><use href="#i-mark"/></svg>SecondLook</a>
         <p style="margin-top:.8rem;max-width:26rem">An open tool that finds figure panels that look alike, so that a person can check them.</p>
       </div>
       <div>
@@ -338,7 +333,8 @@
       <div>
         <h2>Project</h2>
         <ul>
-          <li><a href="testing.html">How it is tested</a></li>
+          <li><a href="testing.html">Method</a></li>
+          <li><a href="roadmap.html">Roadmap</a></li>
           <li><a href="https://github.com/jing-ny/second-look">Code on GitHub<svg class="out" aria-hidden="true"><use href="#i-out"/></svg></a></li>
           <li><a href="https://github.com/jing-ny/second-look/blob/main/docs/WHY.md">Why it exists<svg class="out" aria-hidden="true"><use href="#i-out"/></svg></a></li>
           <li><a href="https://github.com/jing-ny/second-look/blob/main/docs/METHOD.md">Method<svg class="out" aria-hidden="true"><use href="#i-out"/></svg></a></li>

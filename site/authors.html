@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>second-look: check your figures before you submit</title>
+<title>SecondLook: check your figures before you submit</title>
 <meta name="description" content="Check your own manuscript figures for a picture used twice, on your own computer, before you submit.">
-<meta property="og:title" content="second-look: check your figures before you submit">
+<meta property="og:title" content="SecondLook: check your figures before you submit">
 <meta property="og:description" content="Check your own manuscript figures for a picture used twice, on your own computer, before you submit.">
 <meta property="og:type" content="website">
 <meta property="og:image" content="https://jing-ny.github.io/second-look/img/og.jpg">
@@ -29,12 +29,13 @@
 
 <header class="top">
   <div class="wrap top-in">
-    <a class="brand" href="index.html"><svg class="mark"><use href="#i-mark"/></svg>second-look</a>
+    <a class="brand" href="index.html"><svg class="mark"><use href="#i-mark"/></svg>SecondLook</a>
     <nav aria-label="Main">
       <a class="opt" href="index.html#how">How it works</a>
       <a href="authors.html" aria-current="page">Authors</a>
       <a href="readers.html">Reviewers and readers</a>
-      <a href="testing.html" class="opt">Testing</a>
+      <a href="testing.html" class="opt">Method</a>
+      <a href="roadmap.html" class="opt">Roadmap</a>
       <a class="opt" href="https://github.com/jing-ny/second-look">GitHub<svg><use href="#i-out"/></svg></a>
     </nav>
   </div>
@@ -62,8 +63,10 @@ Comparing panels; this can take a few minutes.</span>
 
   <section class="gstep" id="agent">
     <div>
-      <h2>The short way: hand it to an AI assistant</h2>
+      <p class="kicker">Two ways to run it. Pick one.</p>
+      <h2>Way A: hand it to an AI assistant</h2>
       <p>An assistant that can run commands on your computer can install and run all of this for you. The repository has a page written for it, <code>AGENTS.md</code>. Copy the message, put in your file, and send it.</p>
+      <p><b>This replaces steps 1 and 2.</b> When the assistant is done, go on to <a href="#read">step 3, Read the report</a>.</p>
       <p>Use one that runs on your own computer; one that runs in the cloud would need your file uploaded to it. The message tells it not to open your figures, so you read the report yourself.</p>
     </div>
     <div>
@@ -73,6 +76,7 @@ Comparing panels; this can take a few minutes.</span>
 
   <section class="gstep" id="install">
     <div>
+      <p class="kicker">Way B: do it yourself. Steps 1 and 2; skip them if an assistant ran it for you.</p>
       <h2><span class="n">1</span>Install it once</h2>
       <p>You need a terminal, Git and Python 3.12 or newer. It runs on macOS, on Linux, and on Windows with WSL.</p>
       <p>To see which Python you have, run <code>python3 --version</code> first. If it is older than 3.12, install a newer one before the last block (on macOS, <code>brew install python</code> does it).</p>
@@ -82,7 +86,7 @@ Comparing panels; this can take a few minutes.</span>
       <div class="term"><div class="bar"><span>macOS</span></div><pre><span class="p">$ </span><span class="c">brew install poppler</span></pre></div>
       <div class="term"><div class="bar"><span>Debian, Ubuntu, Windows with WSL</span></div><pre><span class="p">$ </span><span class="c">sudo apt install poppler-utils</span></pre></div>
       <div class="term"><div class="bar"><span>Then, on any of them</span></div><pre><span class="p">$ </span><span class="c">git clone https://github.com/jing-ny/second-look.git</span>
-<span class="p">$ </span><span class="c">cd second-look</span>
+<span class="p">$ </span><span class="c">cd SecondLook</span>
 <span class="p">$ </span><span class="c">python3 -m venv .venv &amp;&amp; .venv/bin/pip install -r requirements.txt</span></pre></div>
     </div>
   </section>
@@ -148,7 +152,7 @@ Comparing panels; this can take a few minutes.</span>
   <div class="wrap">
     <div class="cols">
       <div>
-        <a class="brand" href="index.html"><svg class="mark"><use href="#i-mark"/></svg>second-look</a>
+        <a class="brand" href="index.html"><svg class="mark"><use href="#i-mark"/></svg>SecondLook</a>
         <p style="margin-top:.8rem;max-width:26rem">An open tool that finds figure panels that look alike, so that a person can check them.</p>
       </div>
       <div>
@@ -162,7 +166,8 @@ Comparing panels; this can take a few minutes.</span>
       <div>
         <h2>Project</h2>
         <ul>
-          <li><a href="testing.html">How it is tested</a></li>
+          <li><a href="testing.html">Method</a></li>
+          <li><a href="roadmap.html">Roadmap</a></li>
           <li><a href="https://github.com/jing-ny/second-look">Code on GitHub<svg class="out" aria-hidden="true"><use href="#i-out"/></svg></a></li>
           <li><a href="https://github.com/jing-ny/second-look/blob/main/docs/WHY.md">Why it exists<svg class="out" aria-hidden="true"><use href="#i-out"/></svg></a></li>
           <li><a href="https://github.com/jing-ny/second-look/blob/main/docs/METHOD.md">Method<svg class="out" aria-hidden="true"><use href="#i-out"/></svg></a></li>
