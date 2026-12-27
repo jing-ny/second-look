@@ -26,7 +26,7 @@ an idea that someone takes up moves to `EXPERIMENTS.md` and to the list above it
 Every page starts with a "Skip to main content" link, which shows when the Tab key reaches it. A link that leaves the site
 carries a small arrow. The links at the top and the step bar of a guide wrap onto a second row when they do not fit: a
 row that scrolls sideways would cut off the ring that a focused link draws around itself. A window narrower than 640 pixels
-shows the two guides at the top; the footer links to the testing page and to the code.
+shows all six links at the top in two rows, in smaller type.
 
 ## Pictures
 
