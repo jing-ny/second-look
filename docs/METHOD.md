@@ -102,10 +102,13 @@ labels say they should differ, left for a person to read.
 - Labels that exist only in the legend end up as "cannot tell" with the default cards; `context_card.py --layout page+crop+legend` types the legend
   from the PDF text layer onto the card (whether that helps is E4; score runs with `score_labels.py`).
   Poppler versions tried for the legend: 26.04 (macOS), where `pdftotext -bbox-layout` aborts on some PDFs and the card
-  falls back to plain `pdftotext -layout` (first caption on the page, said in the legend heading); 24.02 (Linux), where
+  falls back to plain `pdftotext -layout` (which caption it took is said in the legend heading); 24.02 (Linux), where
   both routes worked on a small test PDF. The heading on each card says which route was used.
   When the panel's page has no caption (a figure that fills its page), the card takes a caption that starts in the top
-  40% of the next page, and the heading says so. Two figures on one page with the plain route is still untested (#22).
+  40% of the next page, and the heading says so. When a page has captions of more than one figure, the plain route takes the
+  one nearest the panel if the panel's place on the page is known. Checked on 126 real PDFs (86 pages with captions of two or
+  more figures, a place just above each caption, 194 places): the plain route gave the same figure as the positioned route at
+  180 places, against 91 when it took the first caption (#22). Poppler 24.02 only.
 - Thresholds were set with a handful of known pairs in view. They are not validated.
 
 ## Fetching politely
