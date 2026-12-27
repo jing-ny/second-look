@@ -56,6 +56,15 @@ or no points), so it needs checking on fresh papers. Each measured hit records `
 only changes the measures of pairs the scan already reported (issue #24). On a synthetic copy stretched 1.07 × 1.18 the
 matched region goes from 20% to 99% of the panel (`tests/test_affine_refit.py`).
 
+**Order of the cards in a batch.** `run_batch.py` draws cards for the first 8 tier-1 pairs of a paper: moved first, then
+across two images, then most points. Pairs that only show a whole figure again in another PDF of the same paper come after all
+others (`figure_repeats.py`): a supplement often holds the main text once more, and every panel then matches itself at
+another size. A pair counts as such a repeat when at least three panels of the one picture sit at the same place in the
+other, under one shared size and shift, and the pair is one of them. Nothing is dropped, and `summary.json` counts them
+(`ranked_last`). On 421 papers with 5,279 tier-1 pairs from one random draw, 455 pairs in 21 papers were moved down and 83 pairs
+got a card in their place. Of 437 pairs whose labels had been read before, 65 were moved down: 60 with the same label
+and 5 icons or diagrams, none with different labels. In one paper the pair that mattered went from rank 33 to rank 3.
+
 ## Label reading
 Pictures taken out of a PDF carry no text, so cards are drawn on the rendered page. A model reads printed labels and answers
 icon_or_diagram / same_label / different_label / cannot_tell. It does not re-judge the image match.

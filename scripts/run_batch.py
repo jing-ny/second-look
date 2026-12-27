@@ -14,7 +14,9 @@ What it does, until one of those limits is reached:
   3. Reads its text. Skips it when the text begins as a correction or retraction notice, or mentions imaging or blots
      fewer than three times.
   4. Scans the rest with run_paper.sh and sorts the matches with tiers.py. For a paper with a tier-1 pair, writes cards
-     for its first --top pairs (context_card.py). Downloads of papers without such a pair are deleted.
+     for its first --top pairs (context_card.py). Pairs that only show a whole figure again in another PDF of the paper,
+     such as a supplement that holds the main text, are ranked after all others (figure_repeats.py), so that they do not
+     fill the cards. Downloads of papers without such a pair are deleted.
 Without --seed, the seed comes from the clock, so every run and every person draws other papers; it is printed and kept
 in summary.json. The same --seed and --ids draw the same numbers, so a run can be repeated. Papers already in
 <out>/papers.jsonl are not scanned again, so a second run adds to the first.
@@ -31,6 +33,7 @@ then the legend and methods, and a person compares the journal's full-size figur
 Uses the public bucket only, one request per 2 s per worker."""
 import os, sys, re, json, time, random, shutil, argparse, datetime, subprocess, urllib.request, concurrent.futures as cf
 HERE = os.path.dirname(os.path.abspath(__file__)); REPO = os.path.dirname(HERE)
+sys.path.insert(0, HERE); import figure_repeats
 UA = 'second-look/0.1 (+https://github.com/jing-ny/second-look)'; BUCKET = 'https://pmc-oa-opendata.s3.amazonaws.com'
 WORDS = re.compile(r'western blot|immunoblot|immunofluorescen|immunohistochem|confocal|micrograph|histolog', re.I)
 NOTICE = re.compile(r'\b(retract|erratum|corrigendum|correction to|expression of concern)', re.I)
@@ -90,6 +93,11 @@ def cards_of(out, pid):
     except (OSError, ValueError): return []
     return [c for c in cs if os.path.exists(f'{out}/cards/{pid}/card_{c["card"]:03d}.jpg')]
 
+def ranked_last(out, pid):
+    """How many pairs of one paper scan() ranked last because they only show a whole figure again in another PDF."""
+    try: return json.load(open(f'{out}/tiers/{pid}.top.json')).get('ranked_last', 0)
+    except (OSError, ValueError): return 0
+
 def scan(pid, out, top):
     """run_paper.sh, tiers.py and cards for one paper. Returns the number of tier-1 pairs, or the reason (a string) when the
     paper has nothing to scan. Raises Failed when a step did not finish: the caller logs that as an error, not as a scan."""
@@ -107,8 +115,10 @@ def scan(pid, out, top):
     pairs = report['tier1']
     if len(pairs) != report['per_paper'][pid].get('tier1', 0): raise Failed('the report of tiers.py does not add up')
     if pairs and top:
-        pairs.sort(key=lambda t: (not t['moved'], t['a'] == t['b'], -t['inliers']))        # the order of tiers.py's sheets
-        json.dump(dict(tier1=pairs[:top]), open(tj + '.top.json', 'w'))
+        again = figure_repeats.repeats(json.load(open(f'{out}/work/{pid}/triage/triage.json')))
+        last = lambda t: bool(again) and figure_repeats.key(t) in again
+        pairs.sort(key=lambda t: (last(t), not t['moved'], t['a'] == t['b'], -t['inliers']))   # else the order of tiers.py's sheets
+        json.dump(dict(tier1=pairs[:top], ranked_last=sum(map(last, pairs))), open(tj + '.top.json', 'w'))
         try:                                              # the pairs are found already: a card that fails is noted, not fatal
             step('context_card.py', [sys.executable, '-I', HERE + '/context_card.py', tj + '.top.json', out + '/work',
                                      f'{out}/cards/{pid}', str(top)], 1200, env=env)
@@ -127,6 +137,7 @@ def one(pid, textkey, out, top):
             if isinstance(n, str): row['skip'] = n
             else:
                 row['tier1'] = n
+                if n and top: row['ranked_last'] = ranked_last(out, pid)
                 if n and top and len(cards_of(out, pid)) < min(n, top): row['card_error'] = True
     except Exception as e:
         row['error'] = repr(e)[:200]
@@ -160,6 +171,7 @@ def summary(out, settings):
                 counts=dict(seen=len(rs), skipped=skipped, scanned=len(scanned), with_tier1_pair=sum(r['tier1'] > 0 for r in scanned),
                             errors=sum('error' in r for r in rs), card_errors=sum(bool(r.get('card_error')) for r in rs),
                             cards=len(cards)),
+                ranked_last=sum(r.get('ranked_last', 0) for r in scanned),    # pairs of a whole figure shown again in another PDF
                 note='A pair on a card is a lead, not a finding. Read the labels, then the legend and methods; a person compares '
                      'the full-size figure. Report counts, never a list of papers.',
                 cards=cards)
