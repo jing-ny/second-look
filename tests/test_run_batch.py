@@ -71,9 +71,22 @@ def check_errors_are_counted():
         real = rb.get, rb.PAUSE; rb.get, rb.PAUSE = get, 0
         try: rb.main(['--minutes', '5', '--out', a, '--jobs', '1', '--max-papers', '1'])
         finally: rb.get, rb.PAUSE = real
-        c = json.load(open(a + '/summary.json'))['counts']
+        s = json.load(open(a + '/summary.json')); c = s['counts']
         assert c == dict(seen=1, skipped={}, scanned=0, with_tier1_pair=0, errors=1, cards=0), c
+        assert isinstance(s['seed'], int), 'a run without --seed records the seed it took from the clock'
+
+def check_scan_limit():
+    with tempfile.TemporaryDirectory() as a:
+        def get(url):
+            m = re.search(r'prefix=PMC(\d+)', url)
+            if m: p = 'PMC' + m.group(1); return listing({p + '01': full(p + '01'), p + '02': full(p + '02')}).encode()
+            return (IMAGING if url.split('.1/')[0].endswith('01') else T['T3']).encode()
+        real = rb.get, rb.scan, rb.PAUSE; rb.get, rb.scan, rb.PAUSE = get, (lambda pid, o, top: 0), 0
+        try: rb.main(['--minutes', '5', '--out', a, '--jobs', '1', '--scan', '2'])
+        finally: rb.get, rb.scan, rb.PAUSE = real
+        c = json.load(open(a + '/summary.json'))['counts']
+        assert c['scanned'] == 2 and c['seen'] == 4, c           # --scan counts scanned papers, not drawn ones
 
 if __name__ == '__main__':
-    check_candidates(); check_why_skip(); check_runs(); check_errors_are_counted()
-    print('ok: listing filter, text filter, seeded draws, no rescans, summary counts')
+    check_candidates(); check_why_skip(); check_runs(); check_errors_are_counted(); check_scan_limit()
+    print('ok: listing filter, text filter, seeded draws, a clock seed, --scan, no rescans, summary counts')

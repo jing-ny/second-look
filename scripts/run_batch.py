@@ -1,7 +1,13 @@
 """Scan a random batch of open-access papers, and count what reached the short list.
-usage: run_batch.py [--minutes 30] [--seed 1] [--out work/batch] [--ids 40000-95000] [--jobs 2] [--top 8] [--max-papers N]
+usage: run_batch.py [--scan 25] [--minutes 30] [--seed N] [--out work/batch] [--ids 40000-95000] [--jobs 2] [--top 8] [--max-papers N]
 
-What it does, until the minutes are used up:
+Three numbers, in this order, and they are not the same thing:
+  drawn     papers taken at random from the bucket (about a quarter of them get scanned)
+  scanned   drawn papers whose text mentions imaging or blots often enough: only these are compared
+  cards     pairs on the short list of the scanned papers, for a reader; a few papers at most are left after reading
+--scan stops after that many papers scanned in this run; --max-papers after that many drawn; --minutes after that time.
+
+What it does, until one of those limits is reached:
   1. Draws a random five-digit number from --ids and lists the articles in the PMC Open Access bucket whose number begins
      with it (numbers beginning 40000 to 94999 are roughly 2014 to 2022). Takes up to three of them at random.
   2. Keeps an article that has 4 to 45 picture files, a text file and a PDF, under 120 MB in all.
@@ -9,8 +15,9 @@ What it does, until the minutes are used up:
      fewer than three times.
   4. Scans the rest with run_paper.sh and sorts the matches with tiers.py. For a paper with a tier-1 pair, writes cards
      for its first --top pairs (context_card.py). Downloads of papers without such a pair are deleted.
-The same --seed and --ids draw the same numbers, so a run can be repeated; papers already in <out>/papers.jsonl are
-not scanned again, so a second run with another seed adds to the first.
+Without --seed, the seed comes from the clock, so every run and every person draws other papers; it is printed and kept
+in summary.json. The same --seed and --ids draw the same numbers, so a run can be repeated. Papers already in
+<out>/papers.jsonl are not scanned again, so a second run adds to the first.
 
 Writes, under --out (keep it in work/, which is not committed):
   summary.json   read this one: the settings, the counts, and the cards with their numbers
@@ -111,15 +118,19 @@ def summary(out, settings):
 
 def main(argv=None):
     a = argparse.ArgumentParser(description=__doc__.split('\n')[0])
-    a.add_argument('--minutes', type=float, default=30); a.add_argument('--seed', type=int, default=1)
+    a.add_argument('--minutes', type=float, default=30); a.add_argument('--seed', type=int, default=None, help='omit for a seed from the clock')
     a.add_argument('--out', default='work/batch'); a.add_argument('--ids', default='40000-95000')
     a.add_argument('--jobs', type=int, default=2); a.add_argument('--top', type=int, default=8)
-    a.add_argument('--max-papers', type=int, default=0, help='stop after this many papers seen in this run (0: no limit)')
+    a.add_argument('--max-papers', type=int, default=0, help='stop after this many papers drawn in this run (0: no limit)')
+    a.add_argument('--scan', type=int, default=0, help='stop after this many papers scanned in this run (0: no limit)')
     o = a.parse_args(argv)
     lo, hi = map(int, o.ids.split('-')); out = os.path.abspath(o.out)
     for d in ('tiers', 'cards', 'work', 'data'): os.makedirs(f'{out}/{d}', exist_ok=True)
-    rng = random.Random(o.seed); seen = {r['id'] for r in rows(out)}; new = 0; t0 = time.time(); misses = 0
-    more = lambda: time.time() - t0 < o.minutes * 60 and not (o.max_papers and new >= o.max_papers) and misses < 20
+    if o.seed is None: o.seed = time.time_ns() % 10**9
+    print('seed', o.seed, flush=True)
+    rng = random.Random(o.seed); seen = {r['id'] for r in rows(out)}; new = 0; t0 = time.time(); misses = 0; did = [0]
+    more = lambda: (time.time() - t0 < o.minutes * 60 and not (o.max_papers and new >= o.max_papers)
+                    and not (o.scan and did[0] >= o.scan) and misses < 20)
     with cf.ThreadPoolExecutor(o.jobs) as ex:
         running = set()
         while more() or running:
@@ -135,13 +146,13 @@ def main(argv=None):
                     seen.add(c[0]); new += 1; running.add(ex.submit(one, *c, out, o.top))
             done, running = cf.wait(running, timeout=30, return_when=cf.FIRST_COMPLETED)
             for f in done:
-                r = f.result()
+                r = f.result(); did[0] += 'tier1' in r
                 with open(out + '/papers.jsonl', 'a') as log: log.write(json.dumps(r) + '\n')
                 print(r['id'], r.get('skip') or r.get('error') or f"scanned, {r['tier1']} tier-1 pairs", flush=True)
     s = summary(out, dict(seed=o.seed, ids=o.ids, minutes=o.minutes, top=o.top))
     json.dump(s, open(out + '/summary.json', 'w'), indent=1)
     c = s['counts']
-    print(f"\nIn {out}: {c['seen']} papers seen, {c['scanned']} scanned, {c['with_tier1_pair']} with a tier-1 pair, {c['cards']} cards.")
+    print(f"\nIn {out}: {c['seen']} papers drawn, {c['scanned']} scanned, {c['with_tier1_pair']} with a tier-1 pair, {c['cards']} cards.")
     print(f"Read {out}/summary.json. Each card is a lead, not a finding: read the labels next (skills/read-labels.md).")
     if misses >= 20: print('Stopped early: the bucket could not be listed 20 times.'); return 1
     return 0
