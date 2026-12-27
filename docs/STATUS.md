@@ -16,7 +16,8 @@ Updated 2026-12-26. Numbers behind this: [LESSONS.md](LESSONS.md). Open question
 | Label reading | `skills/read-labels.md` | works with any chat model that reads images | 23 cards scored; E3 (open) |
 | Data tables | `datarepeats.py` | works; one line per pair of sheets | Source Data of 14 papers: all finished, slowest 125 s |
 | Correction notices | `find_corrections.py` | works | used to build the E2 set |
-| Random sample | `pick_sample.py` | works; fixed seed, resumes after an interruption | the 60-paper E1 sample |
+| Sample for E1 only | `pick_sample.py` | works; fixed seed, resumes after an interruption. Two fields, and every paper must mention western blots: it was built for E1, not for finding new pairs. Needs the Europe PMC search | the 60-paper E1 sample |
+| Random batch, any field | `run_batch.py` | works on one draw; draws from the PMC bucket by number and keeps papers whose text mentions imaging or blots. Not yet run end to end by anyone but its author | one draw of 1317 papers |
 | Run record | `manifest.py` | written by every `run_paper.sh` run | tests only |
 | Blot strips | `stripscan.py` (PR #5) | **experimental, not merged** | 3 ordinary papers; recall not measured |
 | Public site (no code) | `site/` | five static pages; not published yet | `tests/test_site.py`; looked at from 320 to 1920 pixels wide, light and dark, in one browser (Chromium) |
