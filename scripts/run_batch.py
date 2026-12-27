@@ -67,6 +67,15 @@ def why_skip(text):
 
 class Failed(Exception): pass
 
+def why_not(said):
+    """Why run_paper.sh scanned nothing, from the line it printed, without the paper's own numbers."""
+    said = (said.strip().splitlines() or [''])[-1]
+    for words, why in (('no PDF', 'no PDF in the package'), ('holds no pictures', 'no pictures in the PDF'),
+                       ('smaller than', 'pictures too small to scan'), ('could be used', 'no usable pictures in the PDF'),
+                       ('too large for this pass', 'more than 45 figure images')):
+        if words in said: return why
+    return 'no figures to scan'
+
 def step(what, cmd, limit, **kw):
     """Run one step; a non-zero exit code or a timeout is a failure of the scan, never a paper without pairs."""
     try: r = subprocess.run(cmd, capture_output=True, text=True, cwd=REPO, timeout=limit, **kw)
@@ -82,11 +91,11 @@ def cards_of(out, pid):
     return [c for c in cs if os.path.exists(f'{out}/cards/{pid}/card_{c["card"]:03d}.jpg')]
 
 def scan(pid, out, top):
-    """run_paper.sh, tiers.py and cards for one paper. Returns the number of tier-1 pairs, or None when the paper has
-    nothing to scan. Raises Failed when a step did not finish: the caller logs that as an error, not as a scan."""
+    """run_paper.sh, tiers.py and cards for one paper. Returns the number of tier-1 pairs, or the reason (a string) when the
+    paper has nothing to scan. Raises Failed when a step did not finish: the caller logs that as an error, not as a scan."""
     env = {**os.environ, 'PYTHON': sys.executable, 'DATA_ROOT': out + '/data'}
-    step('run_paper.sh', ['sh', HERE + '/run_paper.sh', pid, out + '/data', out + '/work'], 2400, env=env)
-    if not os.path.exists(f'{out}/work/{pid}/triage/triage.json'): return None
+    r = step('run_paper.sh', ['sh', HERE + '/run_paper.sh', pid, out + '/data', out + '/work'], 2400, env=env)
+    if not os.path.exists(f'{out}/work/{pid}/triage/triage.json'): return why_not(r.stdout)
     tj = f'{out}/tiers/{pid}'
     for old in (tj + '.json', tj + '.top.json'):          # a report left by an earlier, interrupted run is not this run's
         if os.path.exists(old): os.remove(old)
@@ -115,7 +124,7 @@ def one(pid, textkey, out, top):
         if skip: row['skip'] = skip
         else:
             n = scan(pid, out, top)
-            if n is None: row['skip'] = 'no figures to scan'
+            if isinstance(n, str): row['skip'] = n
             else:
                 row['tier1'] = n
                 if n and top and len(cards_of(out, pid)) < min(n, top): row['card_error'] = True

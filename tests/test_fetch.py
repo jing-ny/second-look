@@ -2,7 +2,7 @@
 (the listing has no newline after its last key); with no network, it and run_paper.sh say so and exit 1, instead of
 reporting that the article has no PDF. No network needed.
 run: python tests/test_fetch.py"""
-import os, subprocess, tempfile
+import os, shutil, subprocess, sys, tempfile
 HERE = os.path.dirname(os.path.abspath(__file__)); SH = os.path.join(HERE, '..', 'scripts', 'fetch_pmc_oa.sh')
 NAMES = ['PMC0000000.1.json', 'PMC0000000.1.pdf', 'supp-s001.pdf']
 LISTING = '<ListBucketResult>' + ''.join(f'<Contents><Key>PMC0000000.1/{n}</Key><Size>1</Size></Contents>' for n in NAMES) + '</ListBucketResult>'
@@ -33,6 +33,8 @@ with tempfile.TemporaryDirectory() as d:
     r = subprocess.run(['sh', SH, 'PMC0000001', os.path.join(d, 'off')], capture_output=True, text=True, env=env)
     assert r.returncode == 1 and 'could not reach' in r.stdout, (r.returncode, r.stdout)
     r = subprocess.run(['sh', os.path.join(HERE, '..', 'scripts', 'run_paper.sh'), 'PMC0000001', os.path.join(d, 'data'), os.path.join(d, 'work')],
-                       capture_output=True, text=True, env=env)
-    assert r.returncode == 1 and 'download failed' in r.stdout and 'no PDF' not in r.stdout, (r.returncode, r.stdout)
+                       capture_output=True, text=True, env=dict(env, PYTHON=sys.executable))
+    if shutil.which('pdfimages') and shutil.which('pdftoppm'):
+        assert r.returncode == 1 and 'download failed' in r.stdout and 'no PDF' not in r.stdout, (r.returncode, r.stdout)
+    else: assert r.returncode == 2 and 'Install poppler' in r.stdout, (r.returncode, r.stdout)
 print('ok: all 3 listed files fetched, including the last one; of two versions the highest only; no network is reported as such')
