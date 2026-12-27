@@ -41,17 +41,32 @@ If you cannot run commands, say so, and point the user to `site/readers.html` or
 If the user asks you to look for new pairs, and not to check one paper:
 
 ```sh
-.venv/bin/python scripts/run_batch.py --minutes 30 --seed 1      # another seed draws other papers; needs network
+.venv/bin/python scripts/run_batch.py --scan 25 --minutes 60      # needs network; each run draws other papers
 ```
 
 It draws published open-access articles at random from the PMC bucket, scans those whose text mentions imaging or blots, and
 writes `work/batch/summary.json`: the counts, and one card per pair to read. These papers are published, so you may open the
 cards. Then, for each card, do the two steps below (labels, then legend and methods), and give the user a short list.
 
-How long, and how much to draw: in one draw of 1317 papers, 357 were scanned, about 1 minute each at the median (1.6 on
-average) on a 4-core cloud machine, and 10 papers were left for a person. So `--max-papers 300 --minutes 240` is roughly 80
-scans and two hours one paper at a time (less with `--jobs`), and most often leaves one or two papers to read; sometimes none. That is one draw on one machine: your
-computer, your network and the papers you draw will change both numbers. Reading the cards afterwards is not counted.
+Three numbers, and they are not the same thing. Give the user all three, with these words:
+
+| Word | What it counts | In one draw of ours |
+|---|---|---|
+| **drawn** | papers taken at random from the bucket | 1317 |
+| **scanned** | drawn papers that mention imaging or blots often enough; only these are compared | 357, about a quarter |
+| **left for a person** | scanned papers that still have a pair after you read the labels, legend and methods | 10, about 1 in 36 scanned |
+
+`--scan 25` stops after 25 papers scanned (about 100 drawn). The seed comes from the clock unless you pass `--seed`, so two
+people do not draw the same papers; `summary.json` records it.
+
+**Until the first one.** If the user asks you to go on until something turns up: run `--scan 25`, read the cards, and stop
+as soon as one paper is left for a person. Otherwise run it again, which adds to the same folder and scans nothing twice.
+Stop after four rounds (100 scanned) even with nothing, and say so. In our draw the chance of at least one was about half
+after 25 scanned, three in four after 50 and more than nine in ten after 100.
+
+How long: about 1 minute per scanned paper at the median (1.6 on average) on a 4-core cloud machine, so a round of 25 is
+roughly half an hour (less with `--jobs`). That is one draw on one machine: your computer, your network and the papers you
+draw will change it. Reading the cards afterwards is not counted.
 
 - Most cards have an ordinary reason. Expect to set aside nearly all of them, and say how many you set aside and why.
 - Check Europe PMC or the journal page for a correction, retraction or expression of concern before you list a pair.
