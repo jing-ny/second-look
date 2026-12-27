@@ -3,7 +3,8 @@ compare every panel with every other panel (rotation, scale, shift, mirror).
 
 Panels are found automatically as connected textured, non-white areas.
 Each panel is enlarged 3x before SIFT, so panels under 100 px still give
-hundreds of keypoints. Charts and text mostly drop out because they are
+hundreds of keypoints; a large panel is enlarged less, to bound the memory
+(enlarge.py). Charts and text mostly drop out because they are
 mostly white.
 
 usage: panelscan.py <dir with png> <outdir> [min_inliers=10] [--exhaustive]
@@ -14,9 +15,9 @@ import numpy as np, cv2
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); from split_panels import split  # SECOND_LOOK_SPLIT=0: off
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import candidates
+from enlarge import enlarge
 EXH = "--exhaustive" in sys.argv; sys.argv = [a for a in sys.argv if a != "--exhaustive"]
 MIN = int(sys.argv[3]) if len(sys.argv) > 3 else 10
-UP = 3
 
 def panels(im):
     g = cv2.cvtColor(im, cv2.COLOR_BGR2GRAY)
@@ -33,9 +34,9 @@ def panels(im):
 def feats(c, flip):
     g = cv2.cvtColor(c, cv2.COLOR_BGR2GRAY)
     if flip: g = cv2.flip(g, 1)
-    g = cv2.resize(g, None, fx=UP, fy=UP, interpolation=cv2.INTER_CUBIC)
+    g, up = enlarge(g)
     k, d = cv2.SIFT_create(nfeatures=4000, contrastThreshold=0.01, edgeThreshold=15).detectAndCompute(g, None)
-    return (np.float32([x.pt for x in k]) / UP if k else np.zeros((0, 2), np.float32)), d
+    return (np.float32([x.pt for x in k]) / up if k else np.zeros((0, 2), np.float32)), d if d is None else d.astype(np.uint8)  # whole numbers 0-255, kept as bytes
 
 if __name__ == "__main__":
     src, out = sys.argv[1], sys.argv[2]; os.makedirs(out, exist_ok=True)
@@ -50,10 +51,11 @@ if __name__ == "__main__":
     for i, j in itertools.combinations(range(len(P)), 2) if EXH else candidates.pairs(P):
         a, b = P[i], P[j]
         (pa, da) = a["f"]
+        if da is not None: da = da.astype(np.float32)          # the matcher is several times slower on bytes
         for flip in (False, True):
             pb, db = b["ff"] if flip else b["f"]
             if da is None or db is None or len(pa) < MIN or len(pb) < MIN: continue
-            good = {}
+            good = {}; db = db.astype(np.float32)
             for m in bf.knnMatch(da, db, k=2):
                 if len(m) == 2 and m[0].distance < 0.75 * m[1].distance:
                     if m[0].trainIdx not in good or m[0].distance < good[m[0].trainIdx].distance: good[m[0].trainIdx] = m[0]
