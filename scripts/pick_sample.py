@@ -1,5 +1,6 @@
 """Pick a fixed-seed random sample of ordinary open-access papers, for measuring how often the scan flags figures that
 have no known problem (EXPERIMENTS.md E1, and the strip-pass test on #5).
+To look for new pairs in papers of any field, use run_batch.py: this script covers two fields on purpose.
 usage: pick_sample.py <out.json> [--n 30] [--seed 20261215] [--years 2015-2020] [--cap 1000] [--exclude ids.txt]
                       [--cache DIR]
 

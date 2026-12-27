@@ -7,14 +7,14 @@ the journal, or commented in public, and something came back.
 
 | Outcome | Count |
 |---|---|
-| Papers raised with the authors or in public (one comment each; a few cover more than one pair) | 14 |
+| Papers raised with the authors or in public (one comment each; a few cover more than one pair) | 15 |
 | The authors replied that a picture had been placed by mistake | 2 |
 | An ordinary explanation was given (shared control, inset, panel shown again) | 0 |
-| No reply from the authors yet | 12 |
+| No reply from the authors yet | 13 |
 
-As of 2026-12-26. Fourteen papers are not a rate. The first six came from early tests, not from a random draw. The other
-eight came from one random draw (see [LESSONS.md](LESSONS.md)), and their authors have not replied yet; both confirmed cases are among the first
-six. Raising a pair is a question, not a finding, and the scan misses repeats.
+As of 2026-12-27. Fifteen papers are not a rate. The first six came from early tests, not from a random draw. Eight
+came from one random draw (see [LESSONS.md](LESSONS.md)) and one from a trial of ten papers that an assistant picked; the
+authors of those nine have not replied yet. Both confirmed cases are among the first six. Raising a pair is a question, not a finding, and the scan misses repeats.
 
 ## Add yours
 
