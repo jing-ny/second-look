@@ -27,7 +27,16 @@ The tools here produce leads, never conclusions. A match says two regions look a
 
 ## Before you raise anything
 
+The step-by-step version of this section, for someone who has never done it, is [NEXT.md](NEXT.md).
+
 If, after checking the journal's own full-size figure, you still think a pair needs an explanation:
+
+- **There are three ways to ask, and a fourth choice.** Write to the corresponding author; write to the journal's editorial
+  office; or comment in public on PubPeer, a website where readers comment on published papers. The first two are private.
+  Or leave it: nobody owes a comment, and a lead that is not followed up still counts when you
+  [tell us the numbers](OUTCOMES.md#add-yours).
+- **This project does not ask for you.** It sends nothing, it does not take the names of papers, and nobody here will raise
+  a pair that you found.
 
 - **Raise it yourself, under your own name or your own PubPeer account.** Nobody posts for you, and nothing in this repository writes the post. An assistant may write a first draft if you ask for one after checking the figure yourself; you revise it and post it. You read the figure, you decide, you answer for it.
 - **Describe, do not accuse.** Say which panels look alike, where, and what you checked (legend, Methods, supplement, existing corrections). Leave out guesses about why it happened. Read [PubPeer's FAQ and commenting rules](https://pubpeer.com/static/faq) before you post.
