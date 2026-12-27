@@ -18,9 +18,9 @@ MEASURED = (
     ('20<small>of 20</small>', 'METHOD.md', '20 planted copies rotated, rescaled, mirrored or partly overlapping): all 20 kept'),
     ('a made-up set of 1,000 panels', 'METHOD.md', '1,000 panels'),
     ('two lost nothing and three lost 2, 3 and 68 matches, one of which', 'METHOD.md', 'Two papers lost no hits; with the gap rule the other three lost 2, 3 and 68. Of those, one was tier 1'),
-    ('Of 1,317 papers drawn at random, 357', 'LESSONS.md', '1,317 papers seen, 357 scanned'),
+    ('Of 1,315 papers drawn at random, 328', 'LESSONS.md', '1,315 papers drawn, 328 scanned'),
     ('13 pairs in 10 papers', 'LESSONS.md', '13 pairs in 10 papers were left for a person'),
-    ('10<small>of 357</small>', 'LESSONS.md', '13 pairs in 10 papers were left for a person'),
+    ('10<small>of 328</small>', 'LESSONS.md', '13 pairs in 10 papers were left for a person'),
     ('A sample of 60 papers is drawn', 'STATUS.md', '60 random open-access papers picked'),
     ('is not written up', 'STATUS.md', 'pairs per paper is not written yet'),
     ('8<small>of 44</small>', 'STATUS.md', 'of 44 named figures, 8 had a tier-1 pair on their page'),
@@ -111,7 +111,7 @@ def main():
         assert source in notes[name], f'docs/{name} no longer says "{source}": bring testing.html ("{said}") in step, then this list'
 
     home, outcomes = read('index.html'), open(os.path.join(ROOT, 'docs', 'OUTCOMES.md'), encoding='utf-8').read()
-    for count, row in ((396, 'Papers scanned, in the runs that kept count'), (15, 'Papers raised with the authors or in public (one comment each; a few cover more than one pair)'),
+    for count, row in ((367, 'Papers scanned, in the runs that kept count'), (15, 'Papers raised with the authors or in public (one comment each; a few cover more than one pair)'),
                    (2, 'The authors replied that a picture had been placed by mistake'), (13, 'No reply from the authors yet')):
         assert f'<p class="num">{count}</p>' in home and f'| {row} | {count} |' in outcomes, f'{row}: the home page and docs/OUTCOMES.md no longer give the same count'
     names = [r.split('|')[1].strip() for r in outcomes.split('## Contributors')[1].split('## Add yours')[0].splitlines() if r.startswith('| ') and '---' not in r][1:]

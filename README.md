@@ -68,6 +68,11 @@ replaces that report. Short guides: [before you submit](site/authors.html), [rev
 | `0 pairs to look at` from `run_local.sh` | Nothing reached the short list. The report says what was not scanned or held no picture panels. |
 | `0 cards` from `context_card.py`, `tier1 per paper: [0]` from `tiers.py` | Nothing reached tier 1. The run worked; no pair is left for a person to check. This is the usual result. |
 | `N pairs left without a card, in M papers: ...` from `context_card.py` | When the report holds several papers, each gets at most 8 cards, and there are at most 60 in all. The line names the papers and how many pairs each has left. Change it with `--per-paper N` (0: no limit) and with a number after the output folder. |
+| `not scanned: Python not found at …`, `not scanned: pdfimages not found` | The tool is not installed yet: make the `.venv` folder, or install poppler (Quick start above). Nothing was downloaded or scanned. |
+| `download failed, not scanned; run again` | The package could not be fetched. This says nothing about the paper. |
+| `preparing the figures failed`, `comparing the panels failed`, `sorting the hits failed`, each with `not scanned` | A step stopped. The line ends with the step's last message and the path of its log. The paper was not scanned; this is not a clean result. |
+| `the PDF holds no pictures` | The PDF's figures are drawn as lines and text, or it has none. Nothing to compare. |
+| `the PDF holds N pictures, all smaller than 600 x 500 pixels` | The pictures are there but too small for this pass. `run_local.sh` on the PDF draws whole pages and may still scan it. |
 | `no PDF in the open-access bucket` | The article is not in the PMC Open Access subset, or its package holds no PDF, so it cannot be scanned this way. |
 | `N images, skipped as too large for this pass` | The article has more than 45 figure images. This pass skips it to keep run time short; see METHOD.md for the limits. |
 | `already done` | `work/<PMCID>/triage/triage.json` exists. Delete `work/<PMCID>` to run it again. |
