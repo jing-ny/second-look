@@ -7,6 +7,8 @@ Panels are connected non-white regions of each figure image. A region of touchin
 full-height or full-width borders: a thin light or dark separator line, or an abrupt change in content (`split_panels.py`;
 `SECOND_LOOK_SPLIT=0` turns this off). Pairs are compared with SIFT keypoints (panels enlarged 3×, large ones less; see [Memory](#memory)),
 a ratio test, and a RANSAC similarity fit (shift, scale, rotation; also mirrored). A hit needs ≥10 consistent points.
+The ratio test is computed with one matrix product (`knn.py`) and gives the same matches as OpenCV's brute-force matcher
+(`tests/test_knn.py`).
 
 Only candidate pairs get that fit (`candidates.py`; `panelscan.py --exhaustive` fits every pair as before). One FLANN
 kd-tree holds every panel's RootSIFT descriptors, at most 1000 per panel (a random sample above that). Every panel queries

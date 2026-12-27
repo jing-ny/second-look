@@ -14,7 +14,7 @@ import sys, os, json, glob, itertools
 import numpy as np, cv2
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); from split_panels import split  # SECOND_LOOK_SPLIT=0: off
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import candidates
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import candidates, knn
 from enlarge import enlarge
 EXH = "--exhaustive" in sys.argv; sys.argv = [a for a in sys.argv if a != "--exhaustive"]
 MIN = int(sys.argv[3]) if len(sys.argv) > 3 else 10
@@ -47,18 +47,17 @@ if __name__ == "__main__":
             c = im[b[1]:b[3], b[0]:b[2]]
             P.append(dict(fig=os.path.basename(f), box=b, im=c, f=feats(c, False), ff=feats(c, True)))
         print(os.path.basename(f), sum(p["fig"] == os.path.basename(f) for p in P), "panels", flush=True)
-    bf = cv2.BFMatcher(); hits = []
+    hits = []
     for i, j in itertools.combinations(range(len(P)), 2) if EXH else candidates.pairs(P):
         a, b = P[i], P[j]
         (pa, da) = a["f"]
-        if da is not None: da = da.astype(np.float32)          # the matcher is several times slower on bytes
+        if da is not None: da = da.astype(np.float32)          # once here, not once per direction
         for flip in (False, True):
             pb, db = b["ff"] if flip else b["f"]
             if da is None or db is None or len(pa) < MIN or len(pb) < MIN: continue
-            good = {}; db = db.astype(np.float32)
-            for m in bf.knnMatch(da, db, k=2):
-                if len(m) == 2 and m[0].distance < 0.75 * m[1].distance:
-                    if m[0].trainIdx not in good or m[0].distance < good[m[0].trainIdx].distance: good[m[0].trainIdx] = m[0]
+            good = {}
+            for m in knn.good(da, db):
+                if m.trainIdx not in good or m.distance < good[m.trainIdx].distance: good[m.trainIdx] = m
             if len(good) < MIN: continue
             A = np.float32([pa[m.queryIdx] for m in good.values()]); B = np.float32([pb[m.trainIdx] for m in good.values()])
             M, inl = cv2.estimateAffinePartial2D(A, B, method=cv2.RANSAC, ransacReprojThreshold=1.5, maxIters=5000)
