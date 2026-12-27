@@ -12,6 +12,7 @@ the journal, or commented in public, and something came back.
 | The authors replied that a picture had been placed by mistake | 2 |
 | An ordinary explanation was given (shared control, inset, panel shown again) | 0 |
 | No reply from the authors yet | 14 |
+| Left for a person, not followed up | 0 |
 
 As of 2026-12-27. The 426 scanned papers are 29 in a first run, 328 in one random draw, 10 in a trial and 59 in a second contributor's random draw; earlier tests
 scanned more and kept no count. Sixteen papers are not a rate. The first six came from early tests, not from a random draw. Eight
@@ -32,9 +33,16 @@ Think before you choose a name: a name that you also use where you comment on pa
 
 ## Add yours
 
+Not sure what to do with a pair that was left for you? [NEXT.md](NEXT.md) goes through it step by step: how to compare the
+journal's figure, the ordinary explanations to look for, and three ways to ask (the authors, the journal, a public comment).
+
 Did you follow up a pair that this tool listed? Tell us how it ended, in a
 [lesson issue](https://github.com/jing-ny/second-look/issues/new?template=lesson.md): say only how many papers you scanned, the kind of outcome (one of
 the rows above, or a new kind) and how many papers. Do not name the paper, the authors or the journal, and do not link to
 your comment. If you want a line under Contributors, say which name to show. An ordinary explanation or no answer counts as much as a mistake: without them the table says nothing.
+
+**Did not follow it up?** That is a fair choice and it counts too: say how many papers had a pair left for a person that
+nobody raised. Without that row the table would show only the leads somebody acted on. This project does not raise a pair
+for anyone, and it does not take the names of papers, in an issue or anywhere else.
 
 Scanned a batch and found nothing to raise? That counts too: it adds to the first row. The owner adds to the table by hand. `tests/test_site.py` keeps the site's number in step with it.

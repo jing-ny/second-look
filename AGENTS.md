@@ -88,6 +88,8 @@ Then read the legend and methods for an ordinary explanation, such as a shared c
 - Each pair: where the two panels are, their printed labels, how well they match, and any explanation the paper gives.
 - That this is a lead, not a conclusion, and that a person must compare the journal's full-size figure by eye.
 - That the scan misses repeats, so an empty list does not mean the figures are fine. Name anything listed as not scanned.
+- What to do next, in plain steps, when a pair is left for them: follow [docs/NEXT.md](docs/NEXT.md). Do not assume that the
+  user has heard of PubPeer or knows how to write to a journal. Say that leaving it is a fair choice too.
 
 ## Do not
 
