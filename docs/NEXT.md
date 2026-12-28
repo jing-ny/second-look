@@ -73,8 +73,14 @@ Could the authors say whether these two panels come from the same sample?
 ```
 
 - **Say:** which two panels, what is printed on each, how they match (turned, resized, overlapping), and what you checked.
-- **Attach one picture** with the matching area boxed in the same colour in both panels. `report.html` holds such pictures,
-  and `scripts/overlay.py` draws one. PubPeer takes pictures up to about 3 MB.
+- **Attach three pictures, in this order,** and number them in the text in the order you upload them: (1) the whole first
+  figure with its printed labels, the panel boxed; (2) the whole second figure, the same way; (3) the two panels side by
+  side at the same size. A reader, or a moderator, must be able to see the labels without opening the paper: a PubPeer
+  moderator sent a comment of ours back because it showed only the cropped panels. `report.html` holds such pictures, and
+  `scripts/overlay.py` draws the third. PubPeer takes pictures up to about 3 MB each.
+- **Give each figure one or two sentences of context,** taken from its legend: what the figure shows, and what the rows
+  and columns stand for. Then say which panel the box marks.
+- **Check the numbering before you send:** every "image no." in the text has a picture, and no picture is left over.
 - **Leave out:** why it might have happened, anything about the people, and anything you did not check yourself.
 - On PubPeer write "no. 1", not "#1", which turns into a link to comment 1.
 - An assistant may write a first draft **if you ask it to and have compared the journal's figure yourself**. You revise it and
