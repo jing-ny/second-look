@@ -56,3 +56,26 @@ Aggregate observations only. No paper names. Add yours by PR or by a "lesson" is
   and were read with the old wording of the skill, so score them apart from cards drawn since, or draw them again.
 - `skills/read-labels.md` now says that a block headed "page N text" is not a legend (#22). It only concerns cards drawn with
   `--layout page+crop+legend`. Score readings of such cards made before this change apart from later ones.
+- Planted copies, a first measure of what the scan finds (#43, `scripts/plant_copies.py`, seed 1). 100 panels drawn from 226
+  figure images of 24 papers, each planted 11 ways, one change per scan: 1,100 scans. Found means that the pair reached the
+  list left for a person.
+
+  | Change to the copy | Photographs (94) | Wide grey strips (6) | Lost at |
+  |---|---|---|---|
+  | none | 94 | 6 | |
+  | turned 90° | 94 | 6 | |
+  | turned 180° | 94 | 6 | |
+  | turned 5° | 94 | 5 | no match: 1 strip |
+  | mirrored | 94 | 6 | |
+  | 0.6 of the size | 94 | 6 | |
+  | 1.5 times the size | 94 | 6 | |
+  | saved as JPEG, quality 40 | 73 | 6 | "similar": 13; set aside as another colour channel: 8 |
+  | the middle 0.7 of each side | 94 | 6 | |
+  | gamma 0.7 and contrast 1.2 | 89 | 5 | no match: 5 photographs, 1 strip |
+  | turned 5°, 0.7 of the size, JPEG quality 60 | 81 | 5 | another colour channel: 11; no match: 1 and 1 strip; no fit: 1 |
+
+  Geometry alone lost nothing among photographs. Heavy JPEG saving lost 21 of 94, and none of them at the matching step:
+  the pair was matched, and the rules after it put it down as merely similar or as two colour channels. That is where to
+  look next. Read the numbers with these limits: the papers are ones in which the scan had already listed a pair, not a
+  random draw; the copy stands alone on white beside the figure, which is easier than a copy inside another figure; six
+  strips are too few to say anything about blots; and one seed was run.
