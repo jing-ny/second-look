@@ -86,7 +86,8 @@ Aggregate observations only. No paper names. Add yours by PR or by a "lesson" is
   a grey correlation of 0.99 or more; only their weakest colour channel, 0.87 to 0.89, was just under the limit of 0.90.
 - Partial overlap is a different case from "the middle 0.7", which lies wholly inside the source. Two windows of one panel were
   planted that each show something the other does not. The script for this is not in the repository. Every panel stood free on
-  white and had no match in the untouched paper. A model sorted the panels into photographs and blots by eye. Found:
+  white and had no match in the untouched paper. A model sorted them by eye into photographs and
+  blots, and left out heat maps and drawings. Found:
 
   | Share of each window that both show | Photographs (177, from 47 papers) | Blots and gels (36, from 15 papers) |
   |---|---|---|
@@ -95,6 +96,7 @@ Aggregate observations only. No paper names. Add yours by PR or by a "lesson" is
   | 25% | 164 | 14 |
 
   An unchanged copy of the same 36 blots was found 35 times, so the loss comes with the partial windows, which are also smaller
-  than the panel (57 to 80% of its long side). Most lost blots had no match at all. Of the 13 photographs lost at 25%, 8 were matched but sorted "label", because the matched region is under 15% of the panel.
-  36 blots are few: 14 of 36 is anywhere from 25 to 55%. Not measured: panels under 120 px on the short side, panels that touch a
-  neighbour, and overlap together with turning, resizing or JPEG.
+  than the panel (57 to 80% of its long side). Most lost blots had no match at all. Of the 13 photographs lost at 25%, 8 were
+  matched but sorted "label", because the matched region is under 15% of the panel. 36 blots are few: 14 of 36 is anywhere from
+  25 to 55%. Not measured: panels under 120 px on the short side, panels that touch a neighbour, and overlap together with
+  turning, resizing or JPEG.
