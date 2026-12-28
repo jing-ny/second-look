@@ -100,3 +100,10 @@ Aggregate observations only. No paper names. Add yours by PR or by a "lesson" is
   matched but sorted "label", because the matched region is under 15% of the panel. 36 blots are few: 14 of 36 is anywhere from
   25 to 55%. Not measured: panels under 120 px on the short side, panels that touch a neighbour, and overlap together with
   turning, resizing or JPEG.
+
+  The photograph column holds for panels chosen as described, and is not a general rate. A second session, with other panels and
+  its own script, found 22, 19 and 17 of 24 at 75, 50 and 25%, with most losses set aside as "flat". One cause lies in how the
+  copies are planted: both scripts whiten the part of the source that is not to be shown. Where a panel touches a neighbour, this
+  leaves a white hole in the block, the cutter takes hole and window as one panel, and the white makes it "flat". In a first run
+  here that explained 14 of 15 such losses, which is why only free-standing panels are counted above. Whether it explains the
+  losses of the second session was not checked.
