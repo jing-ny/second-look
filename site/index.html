@@ -104,7 +104,66 @@
   </ul>
 </section>
 
-<section class="wrap sec why" id="why">
+<section class="wrap sec" id="start">
+  <div class="sec-head">
+    <h2>Start where you are</h2>
+  </div>
+  <div class="paths">
+    <div class="path a">
+      <p class="kicker">Got a manuscript?</p>
+      <h3>Check your own figures</h3>
+      <p>Run it on your manuscript and fix a mix-up while it is still a draft. Your files stay on your computer.</p>
+      <ul class="ticks">
+        <li><svg><use href="#i-check"/></svg>Takes a PDF or a folder of figures</li>
+        <li><svg><use href="#i-check"/></svg>Compares across every figure, supplement included</li>
+        <li><svg><use href="#i-check"/></svg>What to do when a pair turns up</li>
+      </ul>
+      <p class="need">You need a terminal (WSL on Windows), Git and Python 3.12 or newer.</p>
+      <a class="btn" href="authors.html">Guide for authors<svg><use href="#i-arrow"/></svg></a>
+    </div>
+    <div class="path b">
+      <p class="kicker">Reviewing or reading a paper?</p>
+      <h3>Check a paper</h3>
+      <p>Get measurements instead of an impression, then rule out the ordinary explanations before you say anything.</p>
+      <ul class="ticks">
+        <li><svg><use href="#i-check"/></svg>Takes the PDF as you downloaded it</li>
+        <li><svg><use href="#i-check"/></svg>A manuscript under review stays on your computer</li>
+        <li><svg><use href="#i-check"/></svg>Five checks, then what to say and to whom</li>
+      </ul>
+      <p class="need">You need a terminal (WSL on Windows), Git and Python 3.12 or newer.</p>
+      <a class="btn" href="readers.html">Guide for reviewers and readers<svg><use href="#i-arrow"/></svg></a>
+    </div>
+    <div class="path c">
+      <p class="kicker">Got spare AI credits?</p>
+      <h3>Help check published papers</h3>
+      <p>No lab background needed. Your AI assistant draws open-access papers at random, scans them and reads the labels. You look at the few pairs that are left.</p>
+      <ul class="ticks">
+        <li><svg><use href="#i-check"/></svg>Published, open-access papers only</li>
+        <li><svg><use href="#i-check"/></svg>In our one draw, usually an hour or two until the first pair</li>
+        <li><svg><use href="#i-check"/></svg>Plain steps for what to do with a pair, or to leave it</li>
+      </ul>
+      <p class="need">You need an AI assistant that can run commands, on your computer or in the cloud.</p>
+      <a class="btn" href="#batch">Get the message to send<svg><use href="#i-arrow"/></svg></a>
+    </div>
+  </div>
+  <div class="batch" id="batch">
+    <div>
+      <h3>One message, and your assistant does the scanning</h3>
+      <p>Copy it and send it. The repository has a page written for the assistant, <code>AGENTS.md</code>, which tells it how to draw the papers, what to set aside, and what to tell you. A pair it leaves for you is a lead, not a conclusion: <a href="https://github.com/jing-ny/second-look/blob/main/docs/NEXT.md">what to do next, step by step<svg class="out" aria-hidden="true"><use href="#i-out"/></svg></a>.</p>
+    </div>
+    <div class="term"><div class="bar"><span>A message to send</span></div><pre><span class="c">Clone https://github.com/jing-ny/second-look and read its AGENTS.md. Then scan random open-access papers with it until the first one that is left for a person, and stop after four rounds if there is none. Tell me how many were drawn and scanned, each pair that is left with its printed labels and what the legend says, and what I should do next.</span></pre></div>
+  </div>
+  <a class="strip" href="readers.html#agent">
+    <b>Have an AI assistant that runs commands? Give it the repository and one message.</b>
+    <span>See the message<svg><use href="#i-arrow"/></svg></span>
+  </a>
+  <a class="strip" href="testing.html#match">
+    <b>How can a script tell that two pictures are the same? In plain words, with three made-up pairs.</b>
+    <span>See how<svg><use href="#i-arrow"/></svg></span>
+  </a>
+</section>
+
+<section class="wrap sec why" id="why" style="padding-top:0">
   <div class="sec-head">
     <h2>A repeated picture is easy to make and hard to see</h2>
     <p>Papers use pictures as evidence: microscope fields, tissue sections, gels. A figure with twenty panels is easy to assemble wrongly; one file saved in the wrong folder is enough. Once a picture sits under two labels, a reader can no longer tell which experiment it shows.</p>
@@ -242,46 +301,6 @@
   </div>
 </section>
 
-<section class="wrap sec" id="start">
-  <div class="sec-head">
-    <h2>Start where you are</h2>
-  </div>
-  <div class="paths">
-    <div class="path a">
-      <p class="kicker">Before you submit</p>
-      <h3>Check your own figures</h3>
-      <p>Run it on your manuscript and fix a mix-up while it is still a draft. Your files stay on your computer.</p>
-      <ul class="ticks">
-        <li><svg><use href="#i-check"/></svg>Takes a PDF or a folder of figures</li>
-        <li><svg><use href="#i-check"/></svg>Compares across every figure, supplement included</li>
-        <li><svg><use href="#i-check"/></svg>What to do when a pair turns up</li>
-      </ul>
-      <p class="need">You need a terminal (WSL on Windows), Git and Python 3.12 or newer.</p>
-      <a class="btn" href="authors.html">Guide for authors<svg><use href="#i-arrow"/></svg></a>
-    </div>
-    <div class="path b">
-      <p class="kicker">Reviewing or reading</p>
-      <h3>Check a paper</h3>
-      <p>Get measurements instead of an impression, then rule out the ordinary explanations before you say anything.</p>
-      <ul class="ticks">
-        <li><svg><use href="#i-check"/></svg>Takes the PDF as you downloaded it</li>
-        <li><svg><use href="#i-check"/></svg>A manuscript under review stays on your computer</li>
-        <li><svg><use href="#i-check"/></svg>Five checks, then what to say and to whom</li>
-      </ul>
-      <p class="need">You need a terminal (WSL on Windows), Git and Python 3.12 or newer.</p>
-      <a class="btn" href="readers.html">Guide for reviewers and readers<svg><use href="#i-arrow"/></svg></a>
-    </div>
-  </div>
-  <a class="strip" href="readers.html#agent">
-    <b>Have an AI assistant that runs commands? Give it the repository and one message.</b>
-    <span>See the message<svg><use href="#i-arrow"/></svg></span>
-  </a>
-  <a class="strip" href="testing.html#match">
-    <b>How can a script tell that two pictures are the same? In plain words, with three made-up pairs.</b>
-    <span>See how<svg><use href="#i-arrow"/></svg></span>
-  </a>
-</section>
-
 <section class="wrap sec nots" style="padding-top:0">
   <div class="sec-head">
     <h2>What it will not do</h2>
@@ -396,6 +415,20 @@
   });
   again.addEventListener('click', function () { if (held(again)) return; picked = []; draw(); hold(); by.A.focus(); });
   report.addEventListener('click', function (e) { if (held(report)) e.preventDefault(); });
+})();
+</script>
+<script>
+// A Copy button for the message. Nothing is sent or stored.
+(function () {
+  var t = document.querySelector('.batch .term'); if (!t || !navigator.clipboard) return;
+  var bar = t.querySelector('.bar'), b = document.createElement('button');
+  b.type = 'button'; b.className = 'copy'; b.textContent = 'Copy';
+  b.addEventListener('click', function () {
+    navigator.clipboard.writeText(t.querySelector('.c').textContent).then(function () {
+      b.textContent = 'Copied'; setTimeout(function () { b.textContent = 'Copy'; }, 1600);
+    }, function () { b.textContent = 'Select and copy'; });
+  });
+  bar.appendChild(b);
 })();
 </script>
 </body>

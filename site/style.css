@@ -288,6 +288,8 @@ main:focus { outline: none; }
 .paths { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: 1.5rem; }
 .path { display: flex; flex-direction: column; align-items: flex-start; gap: 1rem; padding: clamp(1.4rem, 3vw, 2.2rem); border: 1px solid var(--line); border-top: 4px solid var(--ink); border-radius: 4px; }
 .path.a { border-top-color: #e6007e; } .path.b { border-top-color: var(--pair); }
+.batch { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: 1.25rem clamp(2rem, 5vw, 4rem); align-items: start; margin-top: 1.5rem; padding: clamp(1.4rem, 3vw, 2.2rem); border: 1px solid var(--line); border-radius: 4px; scroll-margin-top: 5rem; }
+.batch h3 { font-size: 1.25rem; font-weight: 800; line-height: 1.2; margin-bottom: .6rem; }
 .path h3 { font-size: 1.5rem; font-weight: 800; font-stretch: 112%; line-height: 1.12; }
 .path .btn { text-align: left; text-wrap: balance; }      /* a long label takes two even lines in a narrow card */
 .path .need { margin-top: auto; padding-top: .4rem; font: 500 .875rem/1.4 var(--display); color: var(--muted); }
