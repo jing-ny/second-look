@@ -1,4 +1,6 @@
-# second-look
+# SecondLook
+
+**Website: <https://jing-ny.github.io/second-look/>** — start there if you want to check a paper or try the tool. This page is for people who want the details.
 
 **Objective: give a careful reader a short, measured list of figure panels in a published paper that are worth checking by eye, and make that check repeatable by anyone.**
 
