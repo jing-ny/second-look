@@ -2,7 +2,13 @@
 
 For the idea in plain words, read [HOW-IT-WORKS.md](HOW-IT-WORKS.md) first.
 
-## Matching
+## Which pictures are scanned
+For a paper from the PMC open-access bucket, `prep_pdf_figs.py` takes the images inside the article PDF, the pages of
+supplementary PDFs, and the image files (TIFF, JPEG, PNG) that the article's XML lists as supplementary material. It leaves
+out the figure files that the XML lists under `<fig>`: on 23 papers those were the web-size copies, about 800 px on the long
+side against about 2,000 px inside the PDF, and one seventh of the pixels. Supplementary files in other formats (Word,
+PowerPoint, archives) are not opened.
+
 Panels are connected non-white regions of each figure image. A region of touching panels is then cut along straight
 full-height or full-width borders: a thin light or dark separator line, or an abrupt change in content (`split_panels.py`;
 `SECOND_LOOK_SPLIT=0` turns this off). Pairs are compared with SIFT keypoints (panels enlarged 3×, large ones less; see [Memory](#memory)),

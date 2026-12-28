@@ -107,3 +107,12 @@ Aggregate observations only. No paper names. Add yours by PR or by a "lesson" is
   leaves a white hole in the block, the cutter takes hole and window as one panel, and the white makes it "flat". In a first run
   here that explained 14 of 15 such losses, which is why only free-standing panels are counted above. Whether it explains the
   losses of the second session was not checked.
+- Supplementary image files were downloaded and never compared (#79). The bucket folder of a paper holds three kinds of
+  picture: the PDF, small copies of each figure, and whatever image files the authors gave as supplementary material. Only the
+  PDFs were read. On 24 papers of one author (not a random draw), 13 had such files, 31 pictures in all after small ones and
+  repeats were dropped. Scanning them added 30 pairs to the 37 that a person already had to read in those 13 papers. 27 of the
+  30 were one supplementary figure of plots that share a layout and differ in colouring, which is #76 and #77 again. Of the
+  other three, two had an ordinary reading (a full blot beside its cropped band; a gating example shown again in the main
+  figure) and one was left for a person: the same culture dish in two supplementary figures under different labels. One
+  reader looked at these, the same one who wrote the change. The idea that the small figure copies would be the better
+  picture was wrong, and measuring first showed it: see "Which pictures are scanned" in METHOD.md.
