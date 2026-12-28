@@ -26,7 +26,7 @@ each person reported; nobody here has checked them. An ordinary explanation coun
 
 | Name | Papers scanned | Papers raised | Answers from authors |
 |---|---|---|---|
-| amber-finch | 367 | 15 | 2 |
+| slate-wren | 367 | 15 | 2 |
 | quiet-heron | 59 | 1 | 0 |
 | anonymous | 6 | 1 | 0 |
 
