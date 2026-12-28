@@ -74,8 +74,36 @@ Aggregate observations only. No paper names. Add yours by PR or by a "lesson" is
   | gamma 0.7 and contrast 1.2 | 89 | 5 | no match: 5 photographs, 1 strip |
   | turned 5°, 0.7 of the size, JPEG quality 60 | 81 | 5 | another colour channel: 11; no match: 1 and 1 strip; no fit: 1 |
 
-  Geometry alone lost nothing among photographs. Heavy JPEG saving lost 21 of 94, and none of them at the matching step:
-  the pair was matched, and the rules after it put it down as merely similar or as two colour channels. That is where to
-  look next. Read the numbers with these limits: the papers are ones in which the scan had already listed a pair, not a
-  random draw; the copy stands alone on white beside the figure, which is easier than a copy inside another figure; six
+  "Photographs" means every panel that is not a wide grey strip, so some blots, gels and heat maps can be among them (9 of 58 in
+  the second draw, below). Geometry alone lost nothing among photographs. Heavy JPEG saving lost 21 of 94, and none of them at
+  the matching step: the pair was matched, and the rules after it put it down as merely similar or as two colour channels. That
+  is where to look next. Read the numbers with these limits: the papers are ones in which the scan had already listed a pair, not
+  a random draw; the copy stands alone on white beside the figure, which is easier than a copy inside another figure; six
   strips are too few to say anything about blots; and one seed was run.
+- Planted copies, checked again and extended to partial overlap (#43). Another session ran `scripts/plant_copies.py` with seed 2 on
+  60 panels, 58 of them not strips, from 32 papers of a random draw. The shares were close to the ones above: JPEG quality 40
+  found 47 of 58, contrast 56, mixed 50. Of the 11 JPEG losses, 10 were matched and then set aside. The 4 put down as "similar" had
+  a grey correlation of 0.99 or more; only their weakest colour channel, 0.87 to 0.89, was just under the limit of 0.90.
+- Partial overlap is a different case from "the middle 0.7", which lies wholly inside the source. Two windows of one panel were
+  planted that each show something the other does not. The script for this is not in the repository. Every panel stood free on
+  white and had no match in the untouched paper. A model sorted them by eye into photographs and
+  blots, and left out heat maps and drawings. Found:
+
+  | Share of each window that both show | Photographs (177, from 47 papers) | Blots and gels (36, from 15 papers) |
+  |---|---|---|
+  | 75% | 175 | 31 |
+  | 50% | 174 | 25 |
+  | 25% | 164 | 14 |
+
+  An unchanged copy of the same 36 blots was found 35 times, so the loss comes with the partial windows, which are also smaller
+  than the panel (57 to 80% of its long side). Most lost blots had no match at all. Of the 13 photographs lost at 25%, 8 were
+  matched but sorted "label", because the matched region is under 15% of the panel. 36 blots are few: 14 of 36 is anywhere from
+  25 to 55%. Not measured: panels under 120 px on the short side, panels that touch a neighbour, and overlap together with
+  turning, resizing or JPEG.
+
+  The photograph column holds for panels chosen as described, and is not a general rate. A second session, with other panels and
+  its own script, found 22, 19 and 17 of 24 at 75, 50 and 25%, with most losses set aside as "flat". One cause lies in how the
+  copies are planted: both scripts whiten the part of the source that is not to be shown. Where a panel touches a neighbour, this
+  leaves a white hole in the block, the cutter takes hole and window as one panel, and the white makes it "flat". In a first run
+  here that explained 14 of 15 such losses, which is why only free-standing panels are counted above. Whether it explains the
+  losses of the second session was not checked.
