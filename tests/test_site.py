@@ -111,14 +111,14 @@ def main():
         assert source in notes[name], f'docs/{name} no longer says "{source}": bring testing.html ("{said}") in step, then this list'
 
     home, outcomes = read('index.html'), open(os.path.join(ROOT, 'docs', 'OUTCOMES.md'), encoding='utf-8').read()
-    for count, row in ((426, 'Papers scanned, in the runs that kept count'), (16, 'Papers raised with the authors or in public (one comment each; a few cover more than one pair)'),
-                   (2, 'The authors replied that a picture had been placed by mistake'), (14, 'No reply from the authors yet')):
+    for count, row in ((432, 'Papers scanned, in the runs that kept count'), (17, 'Papers raised with the authors or in public (one comment each; a few cover more than one pair)'),
+                   (2, 'The authors replied that a picture had been placed by mistake'), (15, 'No reply from the authors yet')):
         assert f'<p class="num">{count}</p>' in home and f'| {row} | {count} |' in outcomes, f'{row}: the home page and docs/OUTCOMES.md no longer give the same count'
     names = [r.split('|')[1].strip() for r in outcomes.split('## Contributors')[1].split('## Add yours')[0].splitlines() if r.startswith('| ') and '---' not in r][1:]
     shown = home.split('<p class="by">')[1].split('</p>')[0]
     assert names and all(f'<span>{x}</span>' in shown for x in names) and shown.count('<span>') == len(names), \
         'the contributors on the home page are not those in docs/OUTCOMES.md'
-    assert 'So far: 16 papers raised, 2 confirmed as a mix-up by the authors' in home, \
+    assert 'So far: 17 papers raised, 2 confirmed as a mix-up by the authors' in home, \
         'the home page and docs/OUTCOMES.md no longer give the same count: change both'
 
     try: import cv2  # noqa: F401

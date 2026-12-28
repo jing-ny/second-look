@@ -7,17 +7,17 @@ the journal, or commented in public, and something came back.
 
 | Outcome | Count |
 |---|---|
-| Papers scanned, in the runs that kept count | 426 |
-| Papers raised with the authors or in public (one comment each; a few cover more than one pair) | 16 |
+| Papers scanned, in the runs that kept count | 432 |
+| Papers raised with the authors or in public (one comment each; a few cover more than one pair) | 17 |
 | The authors replied that a picture had been placed by mistake | 2 |
 | An ordinary explanation was given (shared control, inset, panel shown again) | 0 |
-| No reply from the authors yet | 14 |
+| No reply from the authors yet | 15 |
 | Left for a person, not followed up | 0 |
 
-As of 2026-12-27. The 426 scanned papers are 29 in a first run, 328 in one random draw, 10 in a trial and 59 in a second contributor's random draw; earlier tests
-scanned more and kept no count. Sixteen papers are not a rate. The first six came from early tests, not from a random draw. Eight
-came from one random draw (see [LESSONS.md](LESSONS.md)) one from a trial of ten papers that an assistant picked and one from a second contributor's random draw; the
-authors of those ten have not replied yet. Both confirmed cases are among the first six. Raising a pair is a question, not a finding, and the scan misses repeats.
+As of 2026-12-28. The 432 scanned papers are 29 in a first run, 328 in one random draw, 10 in a trial 59 in a second contributor's random draw and 6 in a third's; earlier tests
+scanned more and kept no count. Seventeen papers are not a rate. The first six came from early tests, not from a random draw. Eight
+came from one random draw (see [LESSONS.md](LESSONS.md)) one from a trial of ten papers that an assistant picked, one from a second contributor's random draw and one from a third's; the
+authors of those eleven have not replied yet. Both confirmed cases are among the first six. Raising a pair is a question, not a finding, and the scan misses repeats.
 
 ## Contributors
 
@@ -28,6 +28,7 @@ each person reported; nobody here has checked them. An ordinary explanation coun
 |---|---|---|---|
 | amber-finch | 367 | 15 | 2 |
 | quiet-heron | 59 | 1 | 0 |
+| anonymous | 6 | 1 | 0 |
 
 Think before you choose a name: a name that you also use where you comment on papers lets a reader connect the two.
 
