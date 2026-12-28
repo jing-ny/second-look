@@ -57,6 +57,19 @@ What it does to the results. A paper without a panel over the limit gives the sa
 the hit list changed a little: 1,307 hits before and 1,300 now. None of their 86 tier-1 pairs was lost, and 3 were added (one had no
 repeatable fit before, one was sorted similar, one was not found). Papers without a tier-1 pair were not compared.
 
+### Across papers
+`scan_together.py` takes a folder with one subfolder of figure images per paper, puts every panel in one pool and runs the
+same scripts on it. Matches inside one paper are dropped after `panelscan.py`; what is left goes through `triage.py` and
+`tiers.py` as usual and gets a card for each pair. It compares the papers that it is given, tens and not thousands. It is
+not a search of the literature.
+
+One measurement, on a 4-core cloud machine with other work running beside it: 24 papers drawn at random, 226 images,
+2,945 panels, 13 minutes, peak memory 4.3 GB. Every panel's keypoints are held at once, so memory grows with the number of
+panels and not only with the largest one. The scan found 50 matches between two papers and 1,861 inside one paper.
+All 50 were flat areas of one colour, and none was left for a person. These papers have nothing to do with each
+other, so that is the expected answer. It says nothing yet about papers that do share a picture: the only test of that
+is on made-up figures (`tests/test_scan_together.py`).
+
 ## Sorting (`triage.py`, `tiers.py`) — provisional thresholds
 Values live in `scripts/thresholds.py`; `tests/test_triage.py` has one synthetic case per type.
 
