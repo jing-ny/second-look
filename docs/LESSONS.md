@@ -135,6 +135,9 @@ Aggregate observations only. No paper names. Add yours by PR or by a "lesson" is
   figure) and one was left for a person: the same culture dish in two supplementary figures under different labels. One
   reader looked at these, the same one who wrote the change. The idea that the small figure copies would be the better
   picture was wrong, and measuring first showed it: see "Which pictures are scanned" in METHOD.md.
+  A later look at 404 papers drawn at random found such files in 22 of them, and in 15 of the 75 that mention imaging or blots
+  three times or more. Of the 69 files opened, none was 16-bit or float, which the first version turned white or black, but
+  3 had a see-through background: 2 of those came out mostly black, one with its axes and text gone. They are now laid on white.
 - Looking at the colour channels one by one found most of the planted JPEG copies that were lost (#78). The 13 copies lost as
   "similar" all had one channel with little in it, in both panels: its spread was under a third of the strongest channel's.
   JPEG saving scrambles such a channel, and the weakest-channel measure then read 0.62 to 0.89 for a picture whose grey
