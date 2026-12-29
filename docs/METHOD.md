@@ -95,8 +95,8 @@ Values live in `scripts/thresholds.py`; `tests/test_triage.py` has one synthetic
 | flat | a few grey levels dominate (tables, icons, charts, text) |
 | overlap | two boxes of one image that intersect |
 | different | after fitting, blurred grey correlation in the matched region < 0.8 |
-| channel | picture matches but one colour channel is absent or different. A channel that is faint in both panels (under a third of the strongest channel's spread) is not counted: heavy JPEG saving scrambles it. Exception, to tier 1: with ≥ 30 points, one channel agrees (≥ 0.95) while another, about as strong in both panels, does not (< 0.6): one staining layer the same, another not. `triage.json` keeps each channel's spread and correlation under `channels` |
-| label | matched region < 15% of the smaller panel |
+| channel | picture matches but one colour channel is absent or different. A channel that is faint in both panels (under a third of the strongest channel's spread) is not counted: heavy JPEG saving scrambles it. Exception, to tier 1: with ≥ 30 points and a non-graphic matched region, one channel agrees (≥ 0.95) while another, about as strong in both panels, does not (< 0.6): one staining layer the same, another not. `triage.json` keeps each channel's spread and correlation under `channels` |
+| label | matched region < 15% of the smaller panel, or the matched region looks like sharp printed strokes on a smooth ground (words in pathway drawings, docking residue labels, numeric tables, overlaid scale bars; #76). `triage.json` records `graphic` (`smooth`, `sharp`, `edge_p95`, `ortho` — rotation-invariant bidirectional orthogonal edge alignment `r4 * (1 - r2)`, so 1-directional parallel bands or fibers stay near 0) |
 | partial | < 30 points and the panels differ outside the matched region |
 | similar | correlation < 0.95 or weakest channel < 0.90, unless the match is strong: ≥ 100 points over ≥ 30% of the smaller panel, correlation ≥ 0.90, and no colour channel more than 0.03 below it. A strong match goes to tier 1 |
 | **tier 1** | the rest, or ≥ 50 points after a rotation, mirror or rescale |

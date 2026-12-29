@@ -148,3 +148,20 @@ Aggregate observations only. No paper names. Add yours by PR or by a "lesson" is
   nuclei. On made-up pictures it holds, and a picture beside its merge stays set aside, because there the added channel is much
   stronger on one side. On the 12 papers it fired once, on a few cells of a heat map, and now needs 30 points. Five pairs sorted
   "similar" in those papers were all a nuclear stain beside its merge, which is why the rule asks for equal strength.
+- Printed words in shaded pathway boxes, docking residue labels, numeric heat-map tables and overlaid scale bars slipped past
+  `flatness()` because gradients, multi-colour cells, JPEG ringing or dark backgrounds spread the grey histogram beyond three
+  exact levels (#76). Measuring smoothness (3×3 curvature away from edges), edge sharpness and rotation-invariant bidirectional
+  orthogonal stroke alignment (`r4 * (1 - r2)`, which stays near 0 on 1-directional parallel bands or fibers) on the matched
+  region sets these aside as `label` while keeping small photographs, fluorescence filaments (including with a white scale bar),
+  colony dishes and clean digital blots in tier 1. On a pooled scan of 16 open-access papers (118 images, 1,978 panels; Europe
+  PMC molecular-docking / pathway + western-blot draw, seed 76), across-paper pairs for a person stayed at 0 (72 cross-paper
+  matches) while total tier-1 pairs across all 1,847 matches fell from 90 to 63 (27 removed; all 27 checked by eye were printed
+  gene/pathway words, dark-background labels, heat-map tables, scale bars or cartoon icons, 0 photographs lost). On a pooled
+  scan of 8 open-access papers with Discovery Studio 2D interaction plots (105 images, 581 panels, seed 76), across-paper pairs
+  for a person stayed at 0 (30 cross-paper matches; 12 of 19 cross-paper residue-label matches moved from `partial` to `label`)
+  while total tier-1 pairs across all 1,664 matches fell from 114 to 20 (94 removed; all checked by eye were residue labels,
+  pathway text boxes or chemical-ring icons). Across 176 `photo_like` panels from 6 of those papers (174 photographs/blots plus
+  1 table and 1 pathway diagram), 0 of 174 real photographs were flagged at original size or at JPEG quality 40. Known limits:
+  standalone JPEG circular badges or round-only glyphs with low orthogonal alignment can still pass, and thresholds were tuned
+  with these two sets in view and need checking on fresh papers. One reader checked the removed pairs, the same one who wrote
+  the change.
