@@ -149,5 +149,12 @@ Aggregate observations only. No paper names. Add yours by PR or by a "lesson" is
 - A second rule from #78 has no real example yet: a pair in which one colour channel agrees and another, about as strong in
   both panels, does not, is left for a person. It is meant for a composite in which one staining layer is repeated under other
   nuclei. On made-up pictures it holds, and a picture beside its merge stays set aside, because there the added channel is much
-  stronger on one side. On the 12 papers it fired once, on a few cells of a heat map, and now needs 30 points. Five pairs sorted
+  stronger on one side. On the 12 papers it fired once, on a few cells of a heat map, and now needs 30 points.
+  A second session then ran both rules on 54 papers from a random draw: tier 1 went from 281 to 286 pairs, in the same 25
+  papers. The faint-channel rule added 2 of the 5: one ordinary, and one that was left for a person, which the weakest
+  channel had hidden before. The layer rule added 3, all ordinary and all for one reason: white labels, arrows and scale
+  bars are in every channel, so a channel with nothing else in it agreed. One of the three was a channel beside its merge.
+  The rule now looks at each channel without the near-white parts, and none of the 3 is left. It also reads pairs typed
+  "different": blue weighs little in the grey picture, but another green or red layer pulled the grey correlation under 0.8
+  and the rule was never asked. That added no pair in the 54 papers. Back to the first 12: five pairs sorted
   "similar" in those papers were all a nuclear stain beside its merge, which is why the rule asks for equal strength.
