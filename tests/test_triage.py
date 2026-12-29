@@ -7,6 +7,7 @@ import os, sys, json, subprocess, tempfile
 import numpy as np, cv2
 HERE = os.path.dirname(os.path.abspath(__file__)); S = os.path.join(HERE, '..', 'scripts')
 sys.path.insert(0, S); from tiers import tier   # the second-pass rule itself, applied to each triage hit
+import triage
 
 def texture(seed, n=220, bg=205):
     r = np.random.default_rng(seed); im = np.full((n, n, 3), bg, np.uint8)
@@ -79,6 +80,27 @@ def composite(green, blue_seed, blue=1.0, red_seed=None, red=1.0):
     if red_seed is not None: im[..., 2] = spots(red_seed, red)
     return im
 
+def word_box(text, dark=False, h=54, w=120):
+    """A printed word on a shaded drawing box or a dark plot background, saved as JPEG (#76)."""
+    if dark: im = np.full((h, w, 3), (10, 10, 12), np.uint8); fg = (240, 240, 230)
+    else:
+        y = np.linspace(165, 230, h, dtype=np.float32)[:, None]
+        im = np.repeat(np.repeat(y[:, :, None], w, axis=1), 3, axis=2).astype(np.uint8)
+        cv2.rectangle(im, (1, 1), (w - 2, h - 2), (70, 80, 90), 2); fg = (15, 15, 15)
+    cv2.putText(im, text, (8, h - 16), cv2.FONT_HERSHEY_SIMPLEX, 0.75, fg, 2, cv2.LINE_AA)
+    return jpeg(im, 55)
+
+def small_photo(seed, h=54, w=120):
+    """A textured photograph of the same size as word_box(), saved as JPEG (#76)."""
+    return jpeg(texture(seed, max(h, w))[:h, :w], 55)
+
+def fibers(seed, n=180):
+    """Bright parallel fluorescence filaments on a dark background: 1-directional edges must stay tier1 (#76)."""
+    r = np.random.default_rng(seed); im = np.full((n, n, 3), 5, np.uint8)
+    for y in range(12, n - 10, 14):
+        cv2.line(im, (8, y), (n - 8, y + int(r.integers(-3, 4))), (0, int(r.integers(180, 255)), 0), 2, cv2.LINE_AA)
+    return np.clip(cv2.GaussianBlur(im, (0, 0), 0.7) + r.normal(0, 2, im.shape), 0, 255).astype(np.uint8)
+
 CASES = [  # (paper id, expected type of the strongest hit, figure)
     ('FLAT', 'flat', lambda: figure(icon(), icon())),
     ('CHANNEL', 'channel', lambda: figure(texture(11), nochannel(texture(11)))),
@@ -87,6 +109,10 @@ CASES = [  # (paper id, expected type of the strongest hit, figure)
     ('STRONGER', 'channel', lambda: figure(composite(53, 5, red_seed=6, red=0.12), composite(53, 5, red_seed=7, red=0.45))),   # red differs, and is far stronger on one side
     ('FAINT', 'tier1', lambda: figure(composite(54, 8, blue=0.12), jpeg(composite(54, 8, blue=0.12), 40))),        # a faint channel, saved hard as JPEG (#78)
     ('LABEL', 'label', lambda: figure(labelled(21), labelled(22))),
+    ('WORD', 'label', lambda: figure(word_box('ARG 128'), word_box('ARG 128'))),                        # printed word in a shaded drawing box (#76)
+    ('DARKWORD', 'label', lambda: figure(word_box('LEU 245', dark=True), word_box('LEU 245', dark=True))),  # residue label on a dark plot background (#76)
+    ('SMALLPIC', 'tier1', lambda: figure(small_photo(61), small_photo(61))),                            # repeated photograph of the same size stays tier1 (#76)
+    ('FIBERS', 'tier1', lambda: figure(fibers(62), fibers(62))),                                        # parallel bright fluorescence filaments stay tier1 (#76)
     ('PARTIAL', 'partial', lambda: figure(strip(31), strip(32))),
     ('SIMILAR', 'similar', lambda: figure(cloud(False), cloud(True))),
     ('OVERLAP', 'overlap', overlap),
@@ -119,6 +145,19 @@ def main():
     if 'missing hit picture' not in r.stderr: bad += 1; print('FAIL tiers.py gave no warning for a missing hit picture')
     else: print('ok   tiers.py warns about a missing hit picture and finishes')
     if sorted(per) != sorted(ids): bad += 1; print('FAIL tiers.py did not report every case:', sorted(per))
+    # direct unit checks for triage.graphic(): bool vs uint8 masks, channel/dtype handling, empty inputs, and tier() without 'graphic'
+    wb = word_box('ARG 128'); m = np.zeros(wb.shape[:2], bool); m[6:-6, 6:-6] = True
+    gb = triage.graphic(wb, m); g1 = cv2.cvtColor(wb, cv2.COLOR_BGR2GRAY)
+    for u in (m.astype(np.uint8), m.astype(np.uint8) * 255):
+        assert triage.graphic(wb, u) == gb, (u.max(), triage.graphic(wb, u), gb)
+    assert triage.graphic(g1[:, :, None], m) == triage.graphic(g1, m)
+    assert triage.graphic(wb.astype(np.int32), m) == triage.graphic(wb.astype(np.float64), m)
+    z0 = dict(smooth=0.0, sharp=0.0, edge_p95=0.0, ortho=0.0)
+    assert triage.graphic(wb, np.zeros(wb.shape[:2], bool)) == z0
+    assert triage.graphic(np.zeros((0, 0, 3), np.uint8), np.zeros((0, 0), bool)) == z0
+    base_hit = dict(type='same', inliers=40, overlap_share=0.6, zncc=0.99, zncc_whole=0.95, min_channel=0.99, angle=0.0, scale=1.0, flip=False)
+    assert tier(base_hit) == 'tier1' and tier({**base_hit, 'graphic': {'smooth': 0.9}}) == 'tier1' and tier({**base_hit, 'graphic': {'ortho': 0.5}}) == 'tier1'
+    print('ok   triage.graphic handles bool, uint8, dtype/channel and empty masks cleanly')
     if bad: sys.exit(f'{bad} check(s) failed')
 
 if __name__ == '__main__': main()

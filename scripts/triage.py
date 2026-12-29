@@ -61,6 +61,26 @@ def zn(x, y):
     x = x - x.mean(); y = y - y.mean(); d = np.sqrt((x * x).sum() * (y * y).sum())
     return float((x * y).sum() / d) if d > 0 else 0.0
 
+def graphic(im, mask):
+    """Whether the matched region looks like sharp printed strokes on a smooth ground (#76)."""
+    mask = np.asarray(mask, dtype=bool)
+    if im.size == 0 or not mask.any(): return dict(smooth=0.0, sharp=0.0, edge_p95=0.0, ortho=0.0)
+    if im.ndim == 3 and im.shape[2] == 1: g = im[:, :, 0].astype(np.float32)
+    elif im.ndim == 3: g = cv2.cvtColor(im if im.dtype in (np.uint8, np.uint16, np.float32) else im.astype(np.float32), cv2.COLOR_BGR2GRAY).astype(np.float32)
+    else: g = im.astype(np.float32)
+    gx, gy = cv2.Sobel(g, cv2.CV_32F, 1, 0, ksize=3) / 4, cv2.Sobel(g, cv2.CV_32F, 0, 1, ksize=3) / 4
+    gm, lap = np.hypot(gx, gy), np.abs(g - cv2.blur(g, (3, 3)))
+    gm_m, lap_m, g_m = gm[mask], lap[mask], g[mask]
+    ne, nz, st = (gm_m < 25) & (g_m >= FLAT_DARK), gm_m >= 4, mask & (gm >= 15)
+    smooth = float((lap_m[ne] < 1.2).mean()) if ne.sum() >= 30 else 0.0
+    sharp = float((gm_m[nz] >= 35).mean()) if nz.sum() >= 20 else 0.0
+    if st.sum() >= 20:
+        w = gm[st]; u2 = ((gx[st] + 1j * gy[st]) / w) ** 2; ws = float(w.sum(dtype=np.float64))
+        # 4-fold * (1 - 2-fold): high for orthogonal strokes (letters, boxes, grids), near 0 for 1-way parallel bands/fibers
+        ortho = float(abs((w * (u2 * u2)).sum()) / ws * max(0.0, 1.0 - abs((w * u2).sum()) / ws))
+    else: ortho = 0.0
+    return dict(smooth=round(smooth, 3), sharp=round(sharp, 3), edge_p95=round(float(np.percentile(gm_m, 95)), 1), ortho=round(ortho, 3))
+
 def measure(a, b, flip, points=None):
     r = fit(a, b, flip, points)
     if r is None: return None
@@ -75,7 +95,8 @@ def measure(a, b, flip, points=None):
     whole = mask.copy(); mask = mask & hull
     if mask.sum() < MIN_COMPARE_PX: return None
     bl = lambda im: cv2.GaussianBlur(im.astype(np.float32), (0, 0), 1.0)
-    ga, gb = bl(cv2.cvtColor(wa, cv2.COLOR_BGR2GRAY)), bl(cv2.cvtColor(bb, cv2.COLOR_BGR2GRAY))
+    gray_b = cv2.cvtColor(bb, cv2.COLOR_BGR2GRAY)
+    ga, gb = bl(cv2.cvtColor(wa, cv2.COLOR_BGR2GRAY)), bl(gray_b)
     z = zn(ga[mask], gb[mask]); zw = zn(ga[whole], gb[whole]); ch = []; each = {}
     uv = [(bl(wa[..., i])[mask], bl(bb[..., i])[mask]) for i in range(3)]
     top = max(max(float(u.std()), float(v.std())) for u, v in uv)          # the spread of the strongest colour channel
@@ -88,7 +109,8 @@ def measure(a, b, flip, points=None):
     sx, sy, ratio = stretch(M); area = abs(float(np.linalg.det(M[:, :2])))   # area factor of the fit (sc*sc for one scale)
     share = float(mask.sum() / min(w * h, a.shape[0] * a.shape[1] * area))   # matched region as a share of the smaller panel
     return dict(refit_inliers=n, partial_inliers=r['partial_inliers'], fit=r['fit'], stretch_x=sx, stretch_y=sy, stretch_ratio=ratio,
-                zncc=round(z, 3), zncc_whole=round(zw, 3), min_channel=round(min(ch), 3) if ch else 1.0, channels=each, overlap_share=round(min(share, 1.0), 2))
+                zncc=round(z, 3), zncc_whole=round(zw, 3), min_channel=round(min(ch), 3) if ch else 1.0, channels=each,
+                graphic=graphic(gray_b, mask), overlap_share=round(min(share, 1.0), 2))
 
 if __name__ == '__main__':
     src, hj, out = sys.argv[1:4]; os.makedirs(out, exist_ok=True)
