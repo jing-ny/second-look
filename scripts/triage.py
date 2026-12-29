@@ -76,15 +76,19 @@ def measure(a, b, flip, points=None):
     if mask.sum() < MIN_COMPARE_PX: return None
     bl = lambda im: cv2.GaussianBlur(im.astype(np.float32), (0, 0), 1.0)
     ga, gb = bl(cv2.cvtColor(wa, cv2.COLOR_BGR2GRAY)), bl(cv2.cvtColor(bb, cv2.COLOR_BGR2GRAY))
-    z = zn(ga[mask], gb[mask]); zw = zn(ga[whole], gb[whole]); ch = []
-    for i in range(3):
-        u, v = bl(wa[..., i])[mask], bl(bb[..., i])[mask]; su, sv = u.std(), v.std()
+    z = zn(ga[mask], gb[mask]); zw = zn(ga[whole], gb[whole]); ch = []; each = {}
+    uv = [(bl(wa[..., i])[mask], bl(bb[..., i])[mask]) for i in range(3)]
+    top = max(max(float(u.std()), float(v.std())) for u, v in uv)          # the spread of the strongest colour channel
+    for i, (u, v) in enumerate(uv):
+        su, sv = float(u.std()), float(v.std()); minor = max(su, sv) < CH_MINOR_RATIO * top
+        each['bgr'[i]] = dict(spread_a=round(su, 1), spread_b=round(sv, 1), r=round(zn(u, v), 3), minor=bool(minor))   # for tiers.py and for a person
         if su < CH_EMPTY_STD and sv < CH_EMPTY_STD: continue    # channel empty in both
+        if minor: continue                                      # a faint channel in both: JPEG saving scrambles it and says nothing about the picture
         ch.append(0.0 if min(su, sv) < CH_WEAK_RATIO * max(su, sv) else zn(u, v))
     sx, sy, ratio = stretch(M); area = abs(float(np.linalg.det(M[:, :2])))   # area factor of the fit (sc*sc for one scale)
     share = float(mask.sum() / min(w * h, a.shape[0] * a.shape[1] * area))   # matched region as a share of the smaller panel
     return dict(refit_inliers=n, partial_inliers=r['partial_inliers'], fit=r['fit'], stretch_x=sx, stretch_y=sy, stretch_ratio=ratio,
-                zncc=round(z, 3), zncc_whole=round(zw, 3), min_channel=round(min(ch), 3) if ch else 1.0, overlap_share=round(min(share, 1.0), 2))
+                zncc=round(z, 3), zncc_whole=round(zw, 3), min_channel=round(min(ch), 3) if ch else 1.0, channels=each, overlap_share=round(min(share, 1.0), 2))
 
 if __name__ == '__main__':
     src, hj, out = sys.argv[1:4]; os.makedirs(out, exist_ok=True)
