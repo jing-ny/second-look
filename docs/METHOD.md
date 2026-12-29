@@ -92,7 +92,7 @@ Values live in `scripts/thresholds.py`; `tests/test_triage.py` has one synthetic
 | channel | picture matches but one colour channel is absent or different |
 | label | matched region < 15% of the smaller panel |
 | partial | < 30 points and the panels differ outside the matched region |
-| similar | correlation < 0.95 or weakest channel < 0.90 |
+| similar | correlation < 0.95 or weakest channel < 0.90, unless the match is strong: ≥ 100 points over ≥ 30% of the smaller panel, correlation ≥ 0.90, and no colour channel more than 0.03 below it. A strong match goes to tier 1 |
 | **tier 1** | the rest, or ≥ 50 points after a rotation, mirror or rescale |
 
 The fit used for these measures is first one scale (rotation, scale, shift). `triage.py` then refits the same matches with
