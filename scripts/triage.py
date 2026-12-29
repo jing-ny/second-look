@@ -86,6 +86,8 @@ def measure(a, b, flip, points=None):
         ch.append(0.0 if min(su, sv) < CH_WEAK_RATIO * max(su, sv) else zn(u, v))
     # each channel again without the near-white parts (labels, scale bars, their boxes, blank margins), for tiers.py and for a
     # person. White print is in every channel, so a channel with nothing else in it would agree perfectly between any two panels.
+    # A pixel is left out when it is near-white in either panel, so a merge bright enough to turn white loses that part as well.
+    # min_channel, above, is measured with the white parts in.
     white = ((wa.min(2) > PRINT_WHITE) | (bb.min(2) > PRINT_WHITE)).astype(np.uint8)
     pic = mask & (cv2.dilate(white, np.ones((PRINT_EDGE, PRINT_EDGE), np.uint8)) == 0)
     if pic.sum() >= MIN_COMPARE_PX:
