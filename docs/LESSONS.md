@@ -56,6 +56,35 @@ Aggregate observations only. No paper names. Add yours by PR or by a "lesson" is
   and were read with the old wording of the skill, so score them apart from cards drawn since, or draw them again.
 - `skills/read-labels.md` now says that a block headed "page N text" is not a legend (#22). It only concerns cards drawn with
   `--layout page+crop+legend`. Score readings of such cards made before this change apart from later ones.
+- Plots turned or mirrored (#77, `scripts/plot_match.py`). The first idea, to correlate the blurred clouds in 8 orientations, finds a
+  reflected plot and also finds plots that are not the same: on made-up clouds, two samples of the same populations agreed at 0.94 to
+  0.99, as well as a sample with itself. Flow plots of one staining all look like that. The points themselves tell them apart: with
+  the outline removed (blur of 1 less blur of 2, at 128 x 128) a sample saved again as a small JPEG agreed with itself at 0.52 or
+  more and with another sample at 0.24 at most (24 made-up clouds). A wider second blur let the edge of the cloud back in (0.63).
+- What that pass adds on real papers: 1 pair for a person, and the 183 papers in the table held no reflected plot that we know of.
+
+  | Papers with pictures | Plots with two axes | Pairs compared | Turned: for a person | As printed: counted only |
+  |---|---|---|---|---|
+  | 22 flow cytometry | 1,265 | 17,524 | 0 | 88 |
+  | 69 docking, pathway, specimen | 2,607 | 7,669 | 1 | 12 |
+  | 44 random imaging papers | 1,224 | 1,747 | 0 | 5 |
+  | 48 more, not used to set the rule (30 of them flow cytometry) | 3,689 | 29,981 | 0 | 295 |
+
+  The one pair is two box plots of one style, not a repeat. The papers come from Europe PMC searches and one draw from the bucket, with fixed
+  seeds. An earlier version without the limit on small marks added 15 pairs on the random papers: 12 of bar charts, 2 of gels, 1 of
+  contour plots, none a repeat. What it finds: one plot was drawn from each of 71 flow figures, turned or mirrored 4 ways, given new
+  axes and numbers, and saved again (284 copies for each row); the same with 75 plots of the 48 papers not used to set the rule (300 copies):
+
+  | Copy | Found, 71 plots | Found, 75 plots not used to set the rule |
+  |---|---|---|
+  | same size, JPEG quality 95 | 282 of 284 | 283 of 300 |
+  | 0.8 of the size, quality 75 | 281 | 277 |
+  | 0.7 of the size, quality 40 | 256 | 240 |
+  | 1.3 times the size, quality 40 | 280 | 286 |
+
+  All the plots drawn had at least 80 small marks and axes that this pass had already found, so this is not a rate for plots in
+  general. No real reflected pair has been tried here, apart from the check by hand in #77. A photograph turned by 90 degrees and mirrored
+  needs nothing new: the ordinary scan finds it in all 8 orientations on a made-up picture.
 - Planted copies, a first measure of what the scan finds (#43, `scripts/plant_copies.py`, seed 1). 100 panels drawn from 226
   figure images of 24 papers, each planted 11 ways, one change per scan: 1,100 scans. Found means that the pair reached the
   list left for a person.

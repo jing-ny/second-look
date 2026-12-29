@@ -63,6 +63,20 @@ What it does to the results. A paper without a panel over the limit gives the sa
 the hit list changed a little: 1,307 hits before and 1,300 now. None of their 86 tier-1 pairs was lost, and 3 were added (one had no
 repeatable fit before, one was sorted similar, one was not found). Papers without a tier-1 pair were not compared.
 
+### Plots, turned or mirrored (`plot_match.py`)
+A separate pass, not yet part of `run_local.sh`, `run_paper.sh` or `run_batch.py`: `scripts/plot_match.py <folder of figure png> <outdir>`.
+The panel scan matches small details. In a flow plot or a scatter plot those are the axis numbers and printed words, so when one plot
+shows the points of another reflected over the diagonal, no pair is proposed (#77). This pass looks for two dark axes that meet at
+the lower left (each at least 60 px), takes the area inside, leaves out long straight lines (frames, gates, quadrants), drops areas without scattered points (bar charts, curves), and compares
+every two such areas in 8 orientations: 4 turns, each with and without a mirror. What is compared is the fine detail (blur of 1 less
+blur of 2, at 128 x 128), not the outline of the cloud. A pair is **turned** when one orientation other than as printed agrees by
+0.35 or more and by 0.2 more than the next best. These get a card. Pairs that agree **as printed** (0.6 or more) are counted and
+listed in `plots.json` and get no card: most are one embedding coloured by several genes.
+
+Limits. Both plots need drawn, dark axes over the same range of values: with 2% of the range missing from one plot the pair was
+still found in 69 of 71 planted copies, with 4% in 44 and with 6% in 17. Printed words inside the data area are not taken out.
+Plots with grey, white or no axis lines are not found. The numbers are in [LESSONS.md](LESSONS.md).
+
 ### Across papers
 `scan_together.py` takes a folder with one subfolder of figure images per paper, puts every panel in one pool and runs the
 same scripts on it. Matches inside one paper are dropped after `panelscan.py`; what is left goes through `triage.py` and
