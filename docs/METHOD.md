@@ -63,12 +63,23 @@ same scripts on it. Matches inside one paper are dropped after `panelscan.py`; w
 `tiers.py` as usual and gets a card for each pair. It compares the papers that it is given, tens and not thousands. It is
 not a search of the literature.
 
-One measurement, on a 4-core cloud machine with other work running beside it: 24 papers drawn at random, 226 images,
+The output folder must be new or empty. A picture in the pool is named by the number of its paper, and the paper is looked up
+by that number, so folder names cannot be mistaken for one another. The run stops with an error, and writes no `across.json`,
+when a step leaves no result or when the cards do not match the pairs one for one. The first version (before #73 was reviewed)
+did none of this: it could merge two papers whose folder names differed only in underscores, count a match between two
+papers as one inside a paper, reuse results of an earlier run, stop at 500 cards without saying so, and delete pictures in a
+neighbouring folder when the output folder's name held `[`, `*` or `?`. An independent review found these with made-up
+folders; `tests/test_scan_together.py` now holds those cases.
+
+One measurement of whether it runs, not of what it finds, on a 4-core cloud machine with other work running beside it: 24 papers drawn at random, 226 images,
 2,945 panels, 13 minutes, peak memory 4.3 GB. Every panel's keypoints are held at once, so memory grows with the number of
 panels and not only with the largest one. The scan found 50 matches between two papers and 1,861 inside one paper.
-All 50 were flat areas of one colour, and none was left for a person. These papers have nothing to do with each
-other, so that is the expected answer. It says nothing yet about papers that do share a picture: the only test of that
-is on made-up figures (`tests/test_scan_together.py`).
+The 50 are matches between panels, not 50 pairs of papers. All 50 were sorted as flat areas of one colour by the rules, and
+no person checked that; none was left for a person. These papers have nothing to do with each other, so that is the expected
+answer. It says nothing about papers that do share a picture: no set with known shared pictures has been scanned, so there is
+no figure for how many it finds or misses, and the only test is on made-up figures (`tests/test_scan_together.py`). That
+measurement was made with the first version; the folder names in it held no underscores or pattern characters and each run
+had its own new folder, so the faults above are not expected to have touched it, but it was not run again.
 
 ## Sorting (`triage.py`, `tiers.py`) — provisional thresholds
 Values live in `scripts/thresholds.py`; `tests/test_triage.py` has one synthetic case per type.
