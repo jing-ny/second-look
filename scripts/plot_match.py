@@ -13,19 +13,25 @@ This is a second, separate pass for such plots:
   3. Compare the fine detail (the scattered points, not the outline of the cloud) of every two plots of one folder in the
      eight orientations, allowing a shift of a few percent. The outline alone does not work: two samples with the same
      populations agree in it as well as one sample with itself (docs/LESSONS.md).
+     Density plots (solid clouds coloured from blue to red) have few separate marks. Their colours are compared instead, at
+     BLOB_N x BLOB_N and at a middle scale: the colour levels draw the inside of the cloud, not only its outline.
   4. "turned": one orientation other than as printed agrees (PLOT_TURNED) and stands far above the next best (PLOT_GAP).
+     Colours must agree better (PLOT_BLOB_TURNED).
      These are left for a person. "as_printed": the two agree as they stand (PLOT_SAME). These are counted and kept in the
-     file and get no card: one embedding coloured by several genes is the usual case, and the panel scan sees many of them.
+     file and get no card: one embedding coloured by several genes is the usual case, and the panel scan sees many of them. Colours alone never put a
+     pair in that list: two samples stained and gated alike agree in them as they stand.
 
 Writes <outdir>/plots.json (both lists, with boxes in the pictures' own pixels) and turned_NNN.jpg, one card per turned pair:
 the first plot, the first plot's data area turned to fit the second, and the second plot. A pair is a lead for a person.
 Limits: both plots must have two drawn axes over the same range of values. Plots without axis lines, with a grey or white
-frame, or with an axis under MIN_AXIS px are not found. The values are provisional (thresholds.py)."""
+frame, or with an axis under MIN_AXIS px are not found. Contour plots and density plots in one colour or in other colours are
+not compared. A density plot with one plain round cloud can agree with another such plot. The values are provisional (thresholds.py)."""
 import os, sys, json, glob
 import numpy as np, cv2
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))   # python -I does not add the script's folder
 from thresholds import *
 MIN_AXIS, N, SHIFT = 60, 128, 6          # px in the picture; side of the compared square; largest shift in it (about 5%)
+BLOB_N, BLOB_SHIFT = 64, 3                # the same two for the colours of a density plot
 UPRIGHT = (0, False)
 
 def lines(dark, level):
@@ -64,6 +70,20 @@ def area(im, b):
     if (a.reshape(16, N // 16, 16, N // 16).max((1, 3)) > 0).sum() < PLOT_CELLS: return None      # a few marks in one corner agree with anything
     return a
 
+def blob(im, b):
+    """BLOB_N x BLOB_N x 3 map of the coloured ink of a density plot, 0 to 1. None for anything else: the ground must be white and
+    the largest coloured piece must run from blue to green, yellow or red. Black words, gates and numbers are left out."""
+    c = im[b[1] + 3:b[3] - 3, b[0] + 3:b[2] - 3]
+    if (c.min(2) > 225).mean() < PLOT_BLOB_WHITE: return None
+    m = (c.max(2).astype(np.int16) - c.min(2) > 40).astype(np.uint8)
+    n, lab, st, _ = cv2.connectedComponentsWithStats(cv2.morphologyEx(m, cv2.MORPH_CLOSE, np.ones((3, 3), np.uint8)))
+    if n < 2: return None
+    i = 1 + int(st[1:, 4].argmax())
+    if st[i, 4] < PLOT_BLOB_SIZE * m.size: return None
+    hue = cv2.cvtColor(c, cv2.COLOR_BGR2HSV)[..., 0][lab == i]             # OpenCV's scale: green 60, blue 120
+    if min(((hue >= 98) & (hue <= 135)).mean(), ((hue >= 20) & (hue < 98)).mean()) < PLOT_BLOB_HUES: return None
+    return cv2.resize((255 - c).astype(np.float32) * m[..., None], (BLOB_N, BLOB_N), interpolation=cv2.INTER_AREA) / 255
+
 def orientations(a):
     """((turn in degrees, counter-clockwise; mirrored left to right first), the picture so turned), as printed first."""
     for mirror in (False, True):
@@ -80,26 +100,51 @@ def compare(a, b):
     t = detail(b)[SHIFT:-SHIFT, SHIFT:-SHIFT]
     return sorted(((round(float(cv2.matchTemplate(detail(x), t, cv2.TM_CCOEFF_NORMED).max()), 3), o) for o, x in orientations(a)), key=lambda r: -r[0])
 
+def levels(a): return cv2.GaussianBlur(a, (0, 0), 1.5) - cv2.GaussianBlur(a, (0, 0), 4.0)
+def compare_blobs(L, t):
+    """The same for two density plots. L: levels() of the first in every orientation; t: levels() of the second."""
+    t = t[BLOB_SHIFT:-BLOB_SHIFT, BLOB_SHIFT:-BLOB_SHIFT]
+    return sorted(((round(float(cv2.matchTemplate(x, t, cv2.TM_CCOEFF_NORMED).max()), 3), o) for o, x in L), key=lambda r: -r[0])
+
 def inside(b, c): return b[0] >= c[0] - 8 and b[1] >= c[1] - 8 and b[2] <= c[2] + 8 and b[3] <= c[3] + 8
 def overlap(b, c): return min(b[2], c[2]) > max(b[0], c[0]) and min(b[3], c[3]) > max(b[1], c[1])
 
+def same_plot(B):
+    """For each box of one picture, the number of the plot it belongs to. Boxes come largest first. An outer frame and the axes
+    drawn inside it are one plot; a gate, much smaller than the plot it is in, is counted by itself."""
+    size = lambda b: (b[2] - b[0]) * (b[3] - b[1]); of = []
+    for i, b in enumerate(B): of.append(next((of[k] for k in range(i) if inside(b, B[k]) and size(b) > PLOT_NESTED * size(B[k])), i))
+    return of
+
+def frame(b, B, of):
+    """Is b an outer frame, with the axes of the same plot inside it and room for their numbers at the left and below? Its area
+    would bring the numbers and titles in, so only the axes are compared."""
+    k = of[B.index(b)]
+    return any(c != b and of[i] == k and inside(c, b) and c[0] - b[0] >= 12 and b[3] - c[3] >= 12 and c[0] - b[0] + b[3] - c[3] > b[2] - c[2] + c[1] - b[1] for i, c in enumerate(B))
+
 def scan(P):
-    """P: [dict(fig, box, map)]. Returns (turned, as_printed, pairs compared); a gate inside a listed plot is not listed again."""
-    V = [np.stack([outline(x) for _, x in orientations(p['map'])]) for p in P]; T, S, n = [], [], 0
+    """P: [dict(fig, box, plot, map, blob)]; map or blob may be None. Returns (turned, as_printed, pairs of plots compared); a gate
+    inside a listed plot is not listed again."""
+    V = [None if p['map'] is None else np.stack([outline(x) for _, x in orientations(p['map'])]) for p in P]; T, S, n = [], [], set()
+    B = [None if p['blob'] is None else [(o, levels(x)) for o, x in orientations(p['blob'])] for p in P]
     for j in range(len(P)):
         for i in range(j):
             if P[i]['fig'] == P[j]['fig'] and overlap(P[i]['box'], P[j]['box']): continue
-            n += 1
-            if (V[i] @ V[j][0]).max() < PLOT_OUTLINE: continue             # the clouds do not even have a like outline in any orientation
-            r = compare(P[i]['map'], P[j]['map']); (best, o), second = r[0], r[1][0]
-            if best < (PLOT_SAME if o == UPRIGHT else PLOT_TURNED) or best - second < PLOT_GAP: continue
-            (S if o == UPRIGHT else T).append(dict(a=P[i]['fig'], box_a=list(P[i]['box']), b=P[j]['fig'], box_b=list(P[j]['box']), agreement=best, next_best=second, turn=o[0], mirrored=o[1]))
+            points = V[i] is not None and V[j] is not None; colours = B[i] is not None and B[j] is not None
+            if points or colours: n.add((P[i]['plot'], P[j]['plot']))
+            def keep(L, r, by): (best, o), second = r[0], r[1][0]; L.append(dict(a=P[i]['fig'], box_a=list(P[i]['box']), b=P[j]['fig'], box_b=list(P[j]['box']), agreement=best, next_best=second, turn=o[0], mirrored=o[1], by=by))
+            if points and (V[i] @ V[j][0]).max() >= PLOT_OUTLINE:          # else the clouds do not even have a like outline in any orientation
+                r = compare(P[i]['map'], P[j]['map']); up = r[0][1] == UPRIGHT
+                if r[0][0] >= (PLOT_SAME if up else PLOT_TURNED) and r[0][0] - r[1][0] >= PLOT_GAP: keep(S if up else T, r, 'points'); continue
+            if colours:
+                r = compare_blobs(B[i], B[j][0][1])
+                if r[0][1] != UPRIGHT and r[0][0] >= PLOT_BLOB_TURNED and r[0][0] - r[1][0] >= PLOT_GAP: keep(T, r, 'colours')
     def once(L):
         size = lambda q: sum((b[2] - b[0]) * (b[3] - b[1]) for b in (q['box_a'], q['box_b'])); keep = []
         for q in sorted(L, key=lambda q: -size(q)):
             if not any(q['a'] == k['a'] and q['b'] == k['b'] and inside(q['box_a'], k['box_a']) and inside(q['box_b'], k['box_b']) for k in keep): keep.append(q)
         return sorted(keep, key=lambda q: -q['agreement'])
-    return once(T), once(S), n
+    return once(T), once(S), len(n)
 
 def card(src, q):
     """The first plot, its data area turned to fit the second, the second plot."""
@@ -122,13 +167,15 @@ def main():
     for f in files:
         im = cv2.imread(f)
         if im is None: print('could not be read:', os.path.basename(f), file=sys.stderr); continue
-        for b in plots(im):
-            m = area(im, b); found += 1
-            if m is not None: P.append(dict(fig=os.path.basename(f), box=b, map=m))
+        boxes = plots(im); of = same_plot(boxes); found += len(set(of))
+        for b, k in zip(boxes, of):
+            if frame(b, boxes, of): continue
+            m, c = area(im, b), blob(im, b)
+            if m is not None or c is not None: P.append(dict(fig=os.path.basename(f), box=b, plot=(f, k), map=m, blob=c))
     T, S, n = scan(P)
     for k, q in enumerate(T): q['card'] = f'turned_{k:03d}.jpg'; cv2.imwrite(os.path.join(out, q['card']), card(src, q))
-    json.dump(dict(images=len(files), plots=found, compared_plots=len(P), pairs_compared=n, turned=T, as_printed=S), open(os.path.join(out, 'plots.json'), 'w'), indent=1)
-    print(f'{len(files)} images, {found} plots with two axes, {n} pairs compared')
+    json.dump(dict(images=len(files), plots=found, compared_plots=len({p['plot'] for p in P}), pairs_compared=n, turned=T, as_printed=S), open(os.path.join(out, 'plots.json'), 'w'), indent=1)
+    print(f"{len(files)} images, {found} plots with two axes, {len({p['plot'] for p in P})} with points or density colours, {n} pairs compared")
     print(f'{len(T)} pair(s) that agree after a turn or a mirror, for a person to look at; {len(S)} that agree as printed (in plots.json, no card)')
 
 if __name__ == '__main__': main()

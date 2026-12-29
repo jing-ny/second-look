@@ -70,11 +70,15 @@ shows the points of another reflected over the diagonal, no pair is proposed (#7
 the lower left (each at least 60 px), takes the area inside, leaves out long straight lines (frames, gates, quadrants), drops areas without scattered points (bar charts, curves), and compares
 every two such areas in 8 orientations: 4 turns, each with and without a mirror. What is compared is the fine detail (blur of 1 less
 blur of 2, at 128 x 128), not the outline of the cloud. A pair is **turned** when one orientation other than as printed agrees by
-0.35 or more and by 0.2 more than the next best. These get a card. Pairs that agree **as printed** (0.6 or more) are counted and
-listed in `plots.json` and get no card: most are one embedding coloured by several genes.
+0.35 or more and by 0.2 more than the next best. Density plots (a white ground and a solid cloud that runs from blue to green, yellow
+or red) are compared by their colours instead, at 64 x 64 (blur of 1.5 less blur of 4), and must agree by 0.8 or more in the turned
+orientation, by 0.2 more than the next best. Turned pairs get a card. `plots.json` says for each pair whether points or colours found it. Pairs that agree **as printed** (0.6 or more) are counted and
+listed in `plots.json` and get no card: most are one embedding coloured by several genes. Colours alone never put a pair in that list.
 
 Limits. Both plots need drawn, dark axes over the same range of values: with 2% of the range missing from one plot the pair was
-still found in 69 of 71 planted copies, with 4% in 44 and with 6% in 17. Printed words inside the data area are not taken out.
+still found in 69 of 71 planted copies, with 4% in 44 and with 6% in 17. Printed words inside the data area are not taken out for the points; for the colours, black words are.
+Colours do not tell two samples with the same populations apart, and a plain cloud with one centre can agree with another one.
+Contour plots and density plots in one colour or in other colours are not compared.
 Plots with grey, white or no axis lines are not found. The numbers are in [LESSONS.md](LESSONS.md).
 
 ### Across papers

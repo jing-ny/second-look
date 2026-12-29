@@ -12,7 +12,7 @@ Updated 2026-12-26. Numbers behind this: [LESSONS.md](LESSONS.md). Open question
 | Fetch an open-access paper | `fetch_pmc_oa.sh`, `run_paper.sh` | works; a failed download is reported as such | 138 real packages, one rerun of 26 |
 | Check files on your own computer | `run_local.sh`, `prep_local.py`, `local_report.py` | works offline; not compared with `run_paper.sh` on a sample | made-up figures and one real paper |
 | Panel scan and sorting | `panelscan.py`, `triage.py`, `tiers.py` | works; thresholds provisional | about 5,300 raw matches in 29 random papers, 96% sorted away by type |
-| Plots turned or mirrored | `plot_match.py` | works by itself; not yet run by the other scripts | made-up plots, planted copies of real ones, 183 real papers (1 pair, not a repeat); no real reflected pair tried |
+| Plots turned or mirrored | `plot_match.py` | works by itself; not yet run by the other scripts | made-up plots, planted copies of real ones, 220 real papers (7 pairs in 4 papers, none a repeat); no real reflected pair tried |
 | Context cards with the legend | `context_card.py`, `pdf_legend.py` | works; reads the next page when a figure fills its page | 302 real cards; layouts compared in E4 (open) |
 | Label reading | `skills/read-labels.md` | works with any chat model that reads images | 23 cards scored; E3 (open) |
 | Data tables | `datarepeats.py` | works; one line per pair of sheets | Source Data of 14 papers: all finished, slowest 125 s. Of 51 more (E10), one was stopped unfinished after about 6 minutes: long columns of slowly changing values |
