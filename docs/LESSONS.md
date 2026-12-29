@@ -143,7 +143,7 @@ Aggregate observations only. No paper names. Add yours by PR or by a "lesson" is
   "similar" in those papers were all a nuclear stain beside its merge, which is why the rule asks for equal strength.
 - The figure label and caption can be had from files that are already downloaded (#79, second part). The pictures scanned
   come out of the PDF and carry no figure number; the bucket's small figure files do, through the XML. Matching the two as
-  thumbnails named 150 of the 161 pictures from the article PDFs of 24 papers of one author (not a random draw), and no two
+  thumbnails named 150 of the 161 pictures from the article PDFs of 25 papers of one author, one of which gave no picture (not a random draw), and no two
   pictures took the same figure file. The 11 without a name were figures that the PDF holds in pieces, and a logo or two;
   supplementary pictures have no figure file to match. Of 70 pairs for a person in those papers, both pictures had a label
   in 25, one in 8 and neither in 37, nearly all of the last being supplementary pages. One card was looked at, and its two
