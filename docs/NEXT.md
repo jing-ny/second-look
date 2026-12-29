@@ -41,7 +41,13 @@ If one of these explains the pair, it is an ordinary repeat. Set it aside.
 | The panels are not the same picture | Nothing. Tell us the scan was wrong (step 6) |
 | The same picture, and the paper explains it | Nothing. Count it as an ordinary explanation |
 | You are not sure they are the same | Ask one other person only this: "Are these the same picture?" |
+| The same picture under the same label in both places, and no number or statement in the paper disagrees | Nothing. A control or a treated group shown again is an ordinary repeat, even when no legend says so |
 | The same picture, the labels say it should differ, and nothing in the paper explains it | It may be worth a question. Go to step 4, or stop here if you prefer |
+
+**Same label, same picture is not enough.** We raised one such pair on PubPeer: the same two groups shown in two figures that
+the paper presents as two experiments. A moderator refused the comment, asking whether the conditions differed in any way that
+mattered. Before you ask about panels that carry the same label, find something in the paper that the shared picture contradicts,
+such as different numbers for the same group, and say that in your question.
 
 Stopping is a fair choice. You do not owe anyone a comment, and a lead that nobody follows up harms no one.
 
