@@ -11,6 +11,7 @@ Types (first rule that applies):
   The fit is first one scale (rotation, scale, shift); it is then refitted with separate x and y stretch, and the refit is
   used when it keeps clearly more points (AFFINE_MIN_GAIN) without shearing (fit = partial / affine). stretch_x, stretch_y and
   stretch_ratio are recorded for every measured hit; a ratio well away from 1 means one picture was resized unevenly.
+  printed   recorded for every measured hit: the matched region is a printed word or label in both panels (printed.py, #76)
   same      everything else: same picture content in both panels -> look at these
 Writes triage.json and same_NN.jpg contact sheets. Thresholds are provisional and live in thresholds.py."""
 import sys, os, json
@@ -19,6 +20,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))   # python -I doe
 from thresholds import *
 from enlarge import enlarge
 import knn
+from printed import printed
 
 def flatness(c):
     g = cv2.cvtColor(c, cv2.COLOR_BGR2GRAY); h = np.bincount(g.ravel(), minlength=256)
@@ -61,6 +63,12 @@ def zn(x, y):
     x = x - x.mean(); y = y - y.mean(); d = np.sqrt((x * x).sum() * (y * y).sum())
     return float((x * y).sum() / d) if d > 0 else 0.0
 
+def word(a, b, flip, M, pts, hull):
+    """Is the matched region a printed word or label in both panels? hull is that region in b, or in its mirror image."""
+    back = cv2.invertAffineTransform(M); m = np.zeros(a.shape[:2], np.uint8)          # the same region in a
+    if len(pts) >= 3: cv2.fillConvexPoly(m, cv2.convexHull((pts @ back[:, :2].T + back[:, 2]).astype(np.int32)), 1)
+    return printed(b, hull[:, ::-1] if flip else hull) and printed(a, cv2.dilate(m, np.ones((9, 9), np.uint8)) > 0)
+
 def measure(a, b, flip, points=None):
     r = fit(a, b, flip, points)
     if r is None: return None
@@ -88,7 +96,7 @@ def measure(a, b, flip, points=None):
     sx, sy, ratio = stretch(M); area = abs(float(np.linalg.det(M[:, :2])))   # area factor of the fit (sc*sc for one scale)
     share = float(mask.sum() / min(w * h, a.shape[0] * a.shape[1] * area))   # matched region as a share of the smaller panel
     return dict(refit_inliers=n, partial_inliers=r['partial_inliers'], fit=r['fit'], stretch_x=sx, stretch_y=sy, stretch_ratio=ratio,
-                zncc=round(z, 3), zncc_whole=round(zw, 3), min_channel=round(min(ch), 3) if ch else 1.0, channels=each, overlap_share=round(min(share, 1.0), 2))
+                zncc=round(z, 3), zncc_whole=round(zw, 3), min_channel=round(min(ch), 3) if ch else 1.0, channels=each, overlap_share=round(min(share, 1.0), 2), printed=word(a, b, flip, M, pts, hull))
 
 if __name__ == '__main__':
     src, hj, out = sys.argv[1:4]; os.makedirs(out, exist_ok=True)

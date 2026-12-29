@@ -11,6 +11,28 @@ Aggregate observations only. No paper names. Add yours by PR or by a "lesson" is
   with page-level cards it was 2 of 23.
 - Strong matches that are expected: one animal imaged at several time points; embedding plots coloured by different genes;
   imaging stages and holders; flow-plot axes; colocalization-plot axes.
+- Printed words are matched as panels, and are now set aside as "print" (#76, `scripts/printed.py`). A word in a shaded box, a residue
+  label in a docking plot, a number in a heat-map cell or a button on the journal's page has too many grey levels to be "flat"
+  and matches itself perfectly. Counted before and after on the same matches, on papers drawn by topic because they hold such
+  drawings (Europe PMC search, fixed seed; not a random draw):
+
+  | Pairs left for a person | before | after |
+  |---|---|---|
+  | 23 papers with docking plots, pooled: between two papers | 0 | 0 |
+  | the same 23 papers: inside one paper | 80 | 31 |
+  | 46 papers with pathway drawings or flow plots, pooled: between two papers | 42 | 0 |
+  | the same 46 papers: inside one paper | 381 | 327 |
+
+  The 42 were one button, "Check for updates", that a publisher prints on the first page. One model, the one that wrote the rule,
+  looked at all 145 pairs that moved: 144 were printed words or numbers and one was a drawn mouse; none was a photograph or a
+  blot. What it misses: of the 31 pairs still left in the first set, 15 are words (letters stretched wide, a grainy ground) and
+  one is a single letter. Single letters and rulers are not handled at all.
+  The other way round, does it take a photograph for print? `printed()` was asked about every panel of these papers and of 22
+  papers with specimen photographs that is not "flat", whole and its middle part: 5,766 panels, yes to 363. Two of the 363 are photographs (a blot
+  strip with numbers printed under its bands, a stained dish) and about 18 are bars, heat-map cells or a point cloud. On 24
+  random imaging papers that were not used to set the values: 986 panels, yes to 16, all printed. Of 1,741 panels that look like
+  photographs by the rule of `plant_copies.py`, none was called print. The values were set on part of the same papers as
+  the table, so expect a little less elsewhere.
 - A larger random run: 1,315 papers drawn, 328 scanned, and 122 of the 328 had at least one tier-1 pair. Article numbers were drawn
   at random, with fixed seeds, from the PMC open-access bucket (2014 to about 2022). Kept: papers with 4 to 45 figure files, a
   text file and a PDF, under 120 MB. Skipped (959): text that mentions imaging or blots fewer than three times, or that begins

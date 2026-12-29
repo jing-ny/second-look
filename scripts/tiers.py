@@ -1,6 +1,7 @@
 """Second pass over triage.json: split "same" into label / similar / tier1 and write a contact sheet of tier1.
 usage: tiers.py <work root> <out prefix> <PMCID> [<PMCID> ...]
   label    matched region under 15% of the smaller panel (scale bars, panel letters, label text)
+  print    what matched is a printed word or label on an even ground in both panels (printed.py, #76)
   partial  under 30 consistent points and the two panels differ outside the matched region (imaging stages, holders)
   channel  one staining layer the same and another, about as strong in both panels, not the same -> tier1 (#78);
            a channel beside its merge stays set aside
@@ -23,13 +24,14 @@ def strong(t):
 def layer(t):
     """One colour channel is the same picture and another, about as strong in both panels, is not. A channel beside its merge
     does not look like this: there the channel that differs is much stronger in one panel, because the merge adds to it."""
-    c = [v for v in t.get('channels', {}).values() if not v['minor']]
+    c = [] if t.get('printed') else [v for v in t.get('channels', {}).values() if not v['minor']]   # one word on two colours is no layer
     even = lambda v: min(v['spread_a'], v['spread_b']) >= LAYER_EVEN * max(v['spread_a'], v['spread_b'])
     return any(v['r'] >= LAYER_SAME for v in c) and any(even(v) and v['r'] < LAYER_OTHER for v in c)
 def tier(t):
     if t['type'] == 'channel' and layer(t) and t['overlap_share'] >= LABEL_SHARE and t['inliers'] >= PARTIAL_INLIERS: return 'tier1'   # not on a handful of points: heat-map cells do this
     if t['type'] != 'same': return t['type']
     if t['overlap_share'] < LABEL_SHARE: return 'label'
+    if t.get('printed'): return 'print'
     if t.get('zncc_whole', 1) < PARTIAL_ZNCC_WHOLE and t['inliers'] < PARTIAL_INLIERS: return 'partial'   # few points in a small region, rest of the panels differ (imaging stage, holder)
     if moved(t) and t['inliers'] >= MOVED_INLIERS: return 'tier1'          # many consistent points after a rotation, mirror or rescale
     if strong(t): return 'tier1'                                           # very many points on one placement and no channel apart from the grey picture
