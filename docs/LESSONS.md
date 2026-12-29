@@ -107,13 +107,20 @@ Aggregate observations only. No paper names. Add yours by PR or by a "lesson" is
   leaves a white hole in the block, the cutter takes hole and window as one panel, and the white makes it "flat". In a first run
   here that explained 14 of 15 such losses, which is why only free-standing panels are counted above. Whether it explains the
   losses of the second session was not checked.
-- A strong match is no longer set aside as "similar" only because recompression lowered the correlation (#75). A figure posted
+- A strong match is no longer set aside as "similar" only because its correlation is a little under the limit (#75). A figure posted
   in public as an exercise, with its answer, held two panels that share half their field: 603 matched points, no turn, overlap
   0.53, correlation 0.92 in grey and in the weakest channel. The rules put it down as "similar" and the report listed nothing.
   The exception in `scripts/tiers.py` now leaves such a pair for a person. On the 23 papers at hand that had triage files (papers in
   which the scan had listed a pair, not a random draw), tier 1 went from 117 to 119 pairs and "similar" from 46 to 44. Of 12
   "similar" pairs with many points that were looked at, 7 were one colour channel beside its merge; the channel condition keeps
-  those set aside.
+  those set aside. What the other 5 were was not written down, and only the author of the change looked at the 2 added pairs.
+  Why the example's correlation is 0.92 and not higher is not known. JPEG saving alone does not explain it: a second session
+  saved 91 photograph-like panels twice as JPEG, and none fell under 0.95 in grey at quality 40, 25 or 15 (6 did at quality
+  10 and 27 at quality 5); uneven brightness in one panel of a made-up figure did lower it to 0.92 to 0.94. The channel
+  condition cannot act on pictures printed in grey, where all channels are equal: in that session's random draw (61 papers
+  scanned, tier 1 from 349 to 350 pairs) the one added pair was two stains of one tissue section, each printed in grey, an
+  ordinary pair. The planted-copy rerun for this change ran partly on another branch; the 13 cases lost as "similar", the
+  only ones the rule can move, were run again on this one.
 - That exception does not help the planted JPEG copies, and was not expected to. `scripts/plant_copies.py`, seed 1, 100 panels, gave
   the same counts with it as without: JPEG quality 40 found 73 of 94 photographs, 13 lost as "similar" and 8 as "channel". All 13
   were run again alone: grey correlation 0.985 to 0.999 and 143 to 1,649 points, with the weakest colour channel at 0.62 to

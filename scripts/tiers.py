@@ -7,7 +7,8 @@ usage: tiers.py <work root> <out prefix> <PMCID> [<PMCID> ...]
   similar  blurred grey correlation under 0.95 or weakest colour channel under 0.90 (same layout, different data:
            embedding plots coloured by another gene, one animal at another time point, recoloured channels)
   strong   an exception to "similar" (#75): 100 or more consistent points over 30% of the smaller panel, grey correlation
-           0.90 or more and every colour channel within 0.03 of it -> tier1 (the same field in a recompressed picture)
+           0.90 or more and every colour channel within 0.03 of it -> tier1 (on pictures printed in grey the channel
+           condition always holds, because the channels are equal)
   tier1    the rest -> a person looks at these. "moved" marks rotation over 5 degrees, a mirror, or scale outside 0.9-1.1.
 Thresholds are provisional, come from the first baseline run and live in thresholds.py.
 A hit picture missing from <work root>/<PMCID>/panelscan/ is left off the contact sheet with a warning."""
@@ -31,7 +32,7 @@ def tier(t):
     if t['overlap_share'] < LABEL_SHARE: return 'label'
     if t.get('zncc_whole', 1) < PARTIAL_ZNCC_WHOLE and t['inliers'] < PARTIAL_INLIERS: return 'partial'   # few points in a small region, rest of the panels differ (imaging stage, holder)
     if moved(t) and t['inliers'] >= MOVED_INLIERS: return 'tier1'          # many consistent points after a rotation, mirror or rescale
-    if strong(t): return 'tier1'                                           # very many points on one placement: compression, not other data
+    if strong(t): return 'tier1'                                           # very many points on one placement and no channel apart from the grey picture
     if t['zncc'] < SIMILAR_ZNCC or t['min_channel'] < SIMILAR_CHANNEL: return 'similar'
     return 'tier1'
 if __name__ == '__main__':
