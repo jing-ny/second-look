@@ -79,12 +79,22 @@ def measure(a, b, flip, points=None):
     z = zn(ga[mask], gb[mask]); zw = zn(ga[whole], gb[whole]); ch = []; each = {}
     uv = [(bl(wa[..., i])[mask], bl(bb[..., i])[mask]) for i in range(3)]
     top = max(max(float(u.std()), float(v.std())) for u, v in uv)          # the spread of the strongest colour channel
-    for i, (u, v) in enumerate(uv):
-        su, sv = float(u.std()), float(v.std()); minor = max(su, sv) < CH_MINOR_RATIO * top
-        each['bgr'[i]] = dict(spread_a=round(su, 1), spread_b=round(sv, 1), r=round(zn(u, v), 3), minor=bool(minor))   # for tiers.py and for a person
+    for u, v in uv:
+        su, sv = float(u.std()), float(v.std())
         if su < CH_EMPTY_STD and sv < CH_EMPTY_STD: continue    # channel empty in both
-        if minor: continue                                      # a faint channel in both: JPEG saving scrambles it and says nothing about the picture
+        if max(su, sv) < CH_MINOR_RATIO * top: continue         # a faint channel in both: JPEG saving scrambles it and says nothing about the picture
         ch.append(0.0 if min(su, sv) < CH_WEAK_RATIO * max(su, sv) else zn(u, v))
+    # each channel again without the near-white parts (labels, scale bars, their boxes, blank margins), for tiers.py and for a
+    # person. White print is in every channel, so a channel with nothing else in it would agree perfectly between any two panels.
+    # A pixel is left out when it is near-white in either panel, so a merge bright enough to turn white loses that part as well.
+    # min_channel, above, is measured with the white parts in.
+    white = ((wa.min(2) > PRINT_WHITE) | (bb.min(2) > PRINT_WHITE)).astype(np.uint8)
+    pic = mask & (cv2.dilate(white, np.ones((PRINT_EDGE, PRINT_EDGE), np.uint8)) == 0)
+    if pic.sum() >= MIN_COMPARE_PX:
+        uv = [(bl(wa[..., i])[pic], bl(bb[..., i])[pic]) for i in range(3)]; top = max(max(float(u.std()), float(v.std())) for u, v in uv)
+        for i, (u, v) in enumerate(uv):
+            su, sv = float(u.std()), float(v.std())
+            each['bgr'[i]] = dict(spread_a=round(su, 1), spread_b=round(sv, 1), r=round(zn(u, v), 3), minor=bool(max(su, sv) < CH_MINOR_RATIO * top))
     sx, sy, ratio = stretch(M); area = abs(float(np.linalg.det(M[:, :2])))   # area factor of the fit (sc*sc for one scale)
     share = float(mask.sum() / min(w * h, a.shape[0] * a.shape[1] * area))   # matched region as a share of the smaller panel
     return dict(refit_inliers=n, partial_inliers=r['partial_inliers'], fit=r['fit'], stretch_x=sx, stretch_y=sy, stretch_ratio=ratio,

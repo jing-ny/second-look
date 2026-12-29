@@ -1,4 +1,5 @@
 """prep_pdf_figs.py takes the image files that the article's XML lists as supplementary material, and not the figure files.
+16-bit, float and see-through pictures keep their content, and a file name with & is found.
 Run: python tests/test_supp_images.py   (no network, no poppler: the made-up folder holds no PDF)"""
 import os, subprocess, sys, tempfile
 import numpy as np
@@ -31,6 +32,20 @@ def main():
         assert '2 kept' not in said and 'images kept 2' in said and '3 supplementary image files read' in said, said
         a = np.asarray(Image.open(os.path.join(d, 'with_xml', got[0])))
         assert any(np.array_equal(a, np.asarray(Image.open(os.path.join(src, s)).convert('RGB'))) for s in ('supp1.tif', 'supp2.png')), 'the picture is unchanged'
-    print('ok: 2 supplementary image files taken; 2 figure files, 1 unlisted file, 1 small file and 1 document left out; none without XML')
+        # pictures that a plain convert('RGB') would turn white, black or into what is hidden under the see-through part
+        src = os.path.join(d, 'deep'); os.makedirs(src); ramp = np.add.outer(np.arange(700), np.arange(900)) * 255 // 1598
+        grey = np.where((np.indices((700, 900)).sum(0) // 50) % 2, ramp, 255 - ramp).astype(np.uint8)
+        clear = np.zeros((700, 900, 4), np.uint8); clear[..., 3] = 255 - grey                        # black ink, see-through elsewhere
+        made = {'deep16.tif': grey.astype(np.uint16) * 257, 'dim16.tif': grey[::-1].astype(np.uint16) * 4,
+                'float.tif': (grey[:, ::-1] / 255).astype(np.float32), 'ink & clear.png': clear}
+        want = {'deep16.tif': grey, 'dim16.tif': grey[::-1], 'float.tif': grey[:, ::-1], 'ink & clear.png': grey}
+        for name, a in made.items(): Image.fromarray(a).save(os.path.join(src, name))
+        open(os.path.join(src, 'a.xml'), 'w').write('<article>' + ''.join(
+            f'<supplementary-material><media xlink:href="{n.replace("&", "&amp;")}"/></supplementary-material>' for n in made) + '</article>')
+        got, said = prep(src, os.path.join(d, 'deep_out')); assert len(got) == 4, f'all four are taken: {got} {said}'
+        for f, name in zip(got, sorted(made)):
+            g = np.asarray(Image.open(os.path.join(d, 'deep_out', f)).convert('L'), float)
+            assert g.std() > 40 and np.corrcoef(g.ravel(), want[name].ravel())[0, 1] > 0.99, f'{name}: the picture lost its content (mean {g.mean():.0f}, spread {g.std():.0f})'
+    print('ok: 2 supplementary image files taken; 2 figure files, 1 unlisted file, 1 small file and 1 document left out; none without XML; 16-bit, float and see-through pictures keep their content')
 
 if __name__ == '__main__': main()
