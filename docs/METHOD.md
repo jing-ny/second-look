@@ -8,7 +8,7 @@ supplementary PDFs, and the image files (TIFF, JPEG, PNG) that the article's XML
 out the figure files that the XML lists under `<fig>`: on 23 papers those were the web-size copies, about 800 px on the long
 side against about 2,000 px inside the PDF, and one seventh of the pixels. Supplementary files in other formats (Word,
 PowerPoint, archives) are not opened. A paper with more than 45 pictures is not scanned; supplementary image files are left
-out where they would take a paper over that limit, and the line that `run_paper.sh` prints says how many.
+out, the last in the order of their file names first, where they would take a paper over that limit, and the line that `run_paper.sh` prints says how many.
 
 Panels are connected non-white regions of each figure image. A region of touching panels is then cut along straight
 full-height or full-width borders: a thin light or dark separator line, or an abrupt change in content (`split_panels.py`;

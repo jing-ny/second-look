@@ -20,7 +20,7 @@ mkdir -p "$W"
 N=$(ls "$W/in"/*.png 2>/dev/null | wc -l | tr -d ' ')
 [ "$N" -gt 0 ] || { echo "$ID: $(sed -n 's/^nothing to scan: //p' "$W/prep.log" | tail -1 | grep . || echo 'no figure images')"; exit 0; }
 LEFT=0                                       # supplementary image files (X<n>.png) must not push a paper over the limit
-for F in $(cd "$W/in" && ls -r X*.png 2>/dev/null); do
+for F in $(cd "$W/in" && ls X*.png 2>/dev/null | sort -t X -k 2 -rn); do   # the last ones first: X10 before X9
   [ "$N" -gt 45 ] || break
   rm "$W/in/$F"; N=$((N - 1)); LEFT=$((LEFT + 1))
 done
