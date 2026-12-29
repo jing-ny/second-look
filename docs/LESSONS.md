@@ -143,6 +143,9 @@ Aggregate observations only. No paper names. Add yours by PR or by a "lesson" is
   real papers of one author (not a random draw): 68 pairs for a person became 70, and the two added ones were ordinary (one
   field with and without a faint third stain; a full blot beside a strip cut from it). One reader looked at them, the same
   one who wrote the change. One seed, and panels from papers in which the scan had already listed a pair.
+  A second seed, on which the value one third was not chosen, gave the same picture (seed 2, 100 other panels, the code before
+  and after the change run side by side): JPEG quality 40 went from 79 to 90 of 93 photographs, and turned, resized and saved
+  as JPEG from 83 to 90 of 93. What is still lost there: 2 as "similar" and 4 with no match.
 - A second rule from #78 has no real example yet: a pair in which one colour channel agrees and another, about as strong in
   both panels, does not, is left for a person. It is meant for a composite in which one staining layer is repeated under other
   nuclei. On made-up pictures it holds, and a picture beside its merge stays set aside, because there the added channel is much
