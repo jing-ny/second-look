@@ -22,7 +22,7 @@ for f in failed: print(f)
 if pdfs and len(failed) == len(pdfs): sys.exit('poppler could read none of the PDFs: ' + failed[-1])
 IMG = ('.tif', '.tiff', '.jpg', '.jpeg', '.png', '.gif', '.bmp')
 xml = ' '.join(open(x, encoding='utf-8', errors='replace').read() for x in sorted(glob.glob(os.path.join(src, '*.xml'))))
-figure = {os.path.basename(h) for f in re.findall(r'(?s)<fig\b.*?</fig>', xml) for h in re.findall(r'xlink:href="([^"]+)"', f)}
+figure = {os.path.basename(h) for f in re.findall(r'(?s)<fig[\s>].*?</fig>', xml) for h in re.findall(r'xlink:href="([^"]+)"', f)}
 listed = [os.path.basename(h) for m in re.findall(r'(?s)<supplementary-material\b.*?</supplementary-material>|<media\b[^>]*>', xml)
           for h in re.findall(r'xlink:href="([^"]+)"', m)]
 extra = 0

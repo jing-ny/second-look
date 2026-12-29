@@ -141,3 +141,12 @@ Aggregate observations only. No paper names. Add yours by PR or by a "lesson" is
   nuclei. On made-up pictures it holds, and a picture beside its merge stays set aside, because there the added channel is much
   stronger on one side. On the 12 papers it fired once, on a few cells of a heat map, and now needs 30 points. Five pairs sorted
   "similar" in those papers were all a nuclear stain beside its merge, which is why the rule asks for equal strength.
+- The figure label and caption can be had from files that are already downloaded (#79, second part). The pictures scanned
+  come out of the PDF and carry no figure number; the bucket's small figure files do, through the XML. Matching the two as
+  thumbnails named 150 of the 161 pictures from the article PDFs of 24 papers of one author (not a random draw), and no two
+  pictures took the same figure file. The 11 without a name were figures that the PDF holds in pieces, and a logo or two;
+  supplementary pictures have no figure file to match. Of 70 pairs for a person in those papers, both pictures had a label
+  in 25, one in 8 and neither in 37, nearly all of the last being supplementary pages. One card was looked at, and its two
+  labels were right; nobody has checked the labels one by one. A first version read `<fig-count>` as the start of a figure
+  and took a table's label for it: the test now holds that case. The idea is from `fetchpdf` (MIT) by The Metascience
+  Observatory.
