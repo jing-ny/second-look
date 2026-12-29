@@ -12,7 +12,7 @@ PowerPoint, archives) are not opened.
 The small figure files are still used, to say which figure a picture is. `figure_names.py` compares each scanned picture
 with them as a 48 × 48 grey thumbnail and, on a match (correlation ≥ 0.9, nearly the same shape), gives the picture the
 label ("Figure 4") and caption that the XML holds for that file. The card's first line then names the figure, and
-`cards.json` and `summary.json` carry `figure_a`, `caption_a`, `figure_b`, `caption_b`. A picture without a match gets no
+`cards.json` and `summary.json` carry `figure_a`, `caption_a`, `figure_b`, `caption_b`. When two figure files are the same picture, the label names both ("Figure 3 or Figure 8"). A picture without a match gets no
 label: a figure that the PDF holds in pieces, a supplementary page or file. Nothing is guessed from the order of pages. The
 caption on the card with `--layout page+crop+legend` still comes from the PDF's text; the two can be compared.
 

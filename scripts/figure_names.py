@@ -4,13 +4,15 @@ The XML ties each figure file to its <fig>: a label ("Figure 4") and a caption. 
 the PDF and carry no figure number, so each is compared with the figure files as a small grey thumbnail and takes the label
 of the one it matches: correlation at least MIN_R and nearly the same shape. A picture that matches no figure file gets no
 entry (a figure that the PDF holds in pieces, a supplementary page, a logo). Nothing is guessed from the order of pages.
-Writes {picture file: {label, caption, figure_file, r}}; an empty object when there is no XML or no figure file.
+When a second figure file with another label matches within TIE of the best, the label names both ("Figure 3 or Figure 8")
+and `also` holds the other entries: two figure files that are the same picture cannot be told apart here.
+Writes {picture file: {label, caption, figure_file, r[, also]}}; an empty object when there is no XML or no figure file.
 The idea of keeping label and caption beside each picture is from fetchpdf (MIT) by The Metascience Observatory."""
 import sys, os, re, glob, json, html
 import numpy as np
 from PIL import Image
 Image.MAX_IMAGE_PIXELS = None
-MIN_R, SHAPE, T = 0.9, 0.08, 48     # thumbnail correlation; allowed difference in width/height ratio; thumbnail side
+MIN_R, SHAPE, T, TIE = 0.9, 0.08, 48, 0.01   # thumbnail correlation; allowed difference in width/height ratio; thumbnail side; two files this close are both named
 IMG = ('.jpg', '.jpeg', '.png', '.gif', '.tif', '.tiff', '.bmp')
 
 def text(x): return re.sub(r'\s+', ' ', html.unescape(re.sub(r'<[^>]+>', ' ', x))).strip()
@@ -41,12 +43,17 @@ def main(src, pics, out):
     for p in sorted(glob.glob(os.path.join(pics, '*.png'))):
         try: shape, v = thumb(p)
         except Exception: continue
-        best = None
+        fits = []
         for label, caption, n, s, w in known:
             if abs(shape / s - 1) > SHAPE: continue
             d = float(np.linalg.norm(v) * np.linalg.norm(w)); r = float(v @ w) / d if d else 0.0
-            if r >= MIN_R and (best is None or r > best['r']): best = dict(label=label, caption=caption, figure_file=n, r=round(r, 3))
-        if best: names[os.path.basename(p)] = best
+            if r >= MIN_R: fits.append(dict(label=label, caption=caption, figure_file=n, r=round(r, 3)))
+        if not fits: continue
+        fits.sort(key=lambda f: -f['r']); best = fits[0]       # sorted() keeps the XML's order among equals
+        near = [f for f in fits[1:] if best['r'] - f['r'] <= TIE and f['label'] != best['label']]
+        if near:                                               # two figure files are the same picture: say both, choose neither
+            best = dict(best, label=' or '.join([best['label']] + [f['label'] for f in near]), also=[dict(f) for f in near])
+        names[os.path.basename(p)] = best
     json.dump(names, open(out, 'w', encoding='utf-8'), indent=1, ensure_ascii=False)
     print(f'{len(names)} of {len(glob.glob(os.path.join(pics, "*.png")))} pictures named, from {len(known)} figure files')
 

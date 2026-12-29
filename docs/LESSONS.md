@@ -154,6 +154,7 @@ Aggregate observations only. No paper names. Add yours by PR or by a "lesson" is
   pictures took the same figure file. The 11 without a name were figures that the PDF holds in pieces, and a logo or two;
   supplementary pictures have no figure file to match. Of 70 pairs for a person in those papers, both pictures had a label
   in 25, one in 8 and neither in 37, nearly all of the last being supplementary pages. One card was looked at, and its two
-  labels were right; nobody has checked the labels one by one. A first version read `<fig-count>` as the start of a figure
+  labels were right. A second session ran it on a random draw: 192 of 297 pictures named in 43 papers, none wrong, and one
+  case of two figure files that are the same picture, which now gets both labels ("Figure 3 or Figure 8"). A first version read `<fig-count>` as the start of a figure
   and took a table's label for it: the test now holds that case. The idea is from `fetchpdf` (MIT) by The Metascience
   Observatory.

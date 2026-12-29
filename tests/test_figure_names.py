@@ -7,7 +7,9 @@ S = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'scripts')
 XML = '''<article xmlns:xlink="http://www.w3.org/1999/xlink"><counts><fig-count count="2"/></counts>
 <table-wrap><label>Table 1</label></table-wrap>
 <fig id="F1"><label>Figure 1</label><caption><title>Made up.</title><p>Cells &amp; <italic>more</italic> cells.</p></caption><graphic xlink:href="art-g001.jpg"/></fig>
-<fig id="F2"><label>Figure 2</label><caption><p>Another one.</p></caption><graphic xlink:href="art-g002"/></fig></article>'''
+<fig id="F2"><label>Figure 2</label><caption><p>Another one.</p></caption><graphic xlink:href="art-g002"/></fig>
+<fig id="F3"><label>Figure 3</label><caption><p>Twin.</p></caption><graphic xlink:href="art-g003.jpg"/></fig>
+<fig id="F8"><label>Figure 8</label><caption><p>The same file again.</p></caption><graphic xlink:href="art-g008.jpg"/></fig></article>'''
 
 def picture(seed, w, h):
     """Soft coloured blobs: a picture that keeps its look when made small."""
@@ -21,17 +23,20 @@ def run(*a):
 def main():
     with tempfile.TemporaryDirectory() as d:
         src, work = os.path.join(d, 'data', 'P1'), os.path.join(d, 'work'); pics = os.path.join(work, 'P1', 'in'); os.makedirs(src); os.makedirs(pics)
-        one, two, other = picture(1, 1800, 1200), picture(2, 1500, 1500), picture(3, 1800, 1200)
-        for name, im in (('art-g001.jpg', one), ('art-g002.jpg', two)):               # the bucket's figure files: small JPEG copies
+        one, two, other, twin = picture(1, 1800, 1200), picture(2, 1500, 1500), picture(3, 1800, 1200), picture(4, 1600, 1200)
+        for name, im in (('art-g001.jpg', one), ('art-g002.jpg', two), ('art-g003.jpg', twin), ('art-g008.jpg', twin)):               # the bucket's figure files: small JPEG copies
             cv2.imwrite(os.path.join(src, name), cv2.resize(im, None, fx=0.4, fy=0.4, interpolation=cv2.INTER_AREA), [cv2.IMWRITE_JPEG_QUALITY, 70])
-        for name, im in (('p0-000.png', one), ('p0-001.png', two), ('p0-002.png', other), ('p0-003.png', one[:, :900])):   # last: half of figure 1
+        for name, im in (('p0-000.png', one), ('p0-001.png', two), ('p0-002.png', other), ('p0-003.png', one[:, :900]), ('p0-004.png', twin)):   # p0-003: half of figure 1; p0-004: two figure files hold it
             cv2.imwrite(os.path.join(pics, name), im)
         out = os.path.join(work, 'P1', 'figures.json')
         said = run(os.path.join(S, 'figure_names.py'), src, pics, out)
-        assert json.load(open(out)) == {} and '0 of 4' in said, f'without an XML file nothing is named: {said}'
+        assert json.load(open(out)) == {} and '0 of 5' in said, f'without an XML file nothing is named: {said}'
         open(os.path.join(src, 'P1.xml'), 'w').write(XML)
         run(os.path.join(S, 'figure_names.py'), src, pics, out); got = json.load(open(out, encoding='utf-8'))
-        assert sorted(got) == ['p0-000.png', 'p0-001.png'], f'two pictures match a figure file; another picture and a piece of a figure do not: {sorted(got)}'
+        assert sorted(got) == ['p0-000.png', 'p0-001.png', 'p0-004.png'], f'three pictures match a figure file; another picture and a piece of a figure do not: {sorted(got)}'
+        t = got['p0-004.png']
+        assert t['label'] == 'Figure 3 or Figure 8' and [f['label'] for f in t['also']] == ['Figure 8'] and 'also' not in got['p0-000.png'], \
+            f'two figure files that are the same picture: both labels are given, neither is chosen: {t}'
         assert got['p0-000.png']['label'] == 'Figure 1' and got['p0-000.png']['caption'] == 'Made up. Cells & more cells.', got['p0-000.png']
         assert got['p0-001.png']['label'] == 'Figure 2' and got['p0-001.png']['figure_file'] == 'art-g002.jpg', got['p0-001.png']
         # the card and cards.json
@@ -45,7 +50,7 @@ def main():
         os.remove(out); run(os.path.join(S, 'context_card.py'), tj, work, cards)
         c = json.load(open(os.path.join(cards, 'cards.json')))[0]
         assert 'figure_a' not in c, 'without figures.json the card is as before'
-    print('ok: 2 of 4 pictures named from 2 figure files (an unrelated picture and half a figure are not); fig-count is not a figure; '
+    print('ok: 3 of 5 pictures named from 4 figure files (an unrelated picture and half a figure are not); twin files give both labels; fig-count is not a figure; '
           'label and caption reach cards.json; nothing without XML or without figures.json')
 
 if __name__ == '__main__': main()
