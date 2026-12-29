@@ -64,6 +64,15 @@ def main():
         assert code == 0 and done and '1 images' in said, ('a paper with one usable picture is scanned', code, said)
         code, said, done = run('fine')
         assert code == 0 and 'already done' in said, (code, said)
+        # supplementary image files must not push a paper over the limit of 45 pictures
+        many = [picture(620, 520, 100 + k).quantize(4).convert('RGB') for k in range(44)]
+        p = os.path.join(d, 'pdfs-many'); os.mkdir(p); made['many'] = p
+        many[0].save(os.path.join(p, 'a.pdf'), save_all=True, append_images=many[1:])
+        for k in range(3): picture(620, 520, 200 + k).save(os.path.join(p, f's{k}.png'))
+        open(os.path.join(p, 'a.xml'), 'w').write('<article>' + ''.join(f'<supplementary-material><media xlink:href="s{k}.png"/></supplementary-material>' for k in range(3)) + '</article>')
+        code, said, done = run('many-scanfails', PYTHON=os.path.join(sc, 'failing-python'), FAIL_AT='panelscan.py')   # the scan itself is not needed here
+        kept = os.listdir(os.path.join(d, 'many-scanfails', 'work', 'PMC0000000', 'in'))
+        assert code == 1 and 'skipped as too large' not in said and sum(f.startswith('X') for f in kept) == 1 and sum(f.startswith('p') for f in kept) == 44, (code, said, sorted(kept)[:5])
     assert rb.why_not('PMC0000000: 60 images, skipped as too large for this pass') == 'more than 45 figure images'
     assert rb.why_not('') == 'no figures to scan'
     print('ok: missing Python, missing poppler, no PDF, no pictures, small pictures and three failed steps each print their own line')
