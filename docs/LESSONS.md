@@ -107,6 +107,18 @@ Aggregate observations only. No paper names. Add yours by PR or by a "lesson" is
   leaves a white hole in the block, the cutter takes hole and window as one panel, and the white makes it "flat". In a first run
   here that explained 14 of 15 such losses, which is why only free-standing panels are counted above. Whether it explains the
   losses of the second session was not checked.
+- A strong match is no longer set aside as "similar" only because recompression lowered the correlation (#75). A figure posted
+  in public as an exercise, with its answer, held two panels that share half their field: 603 matched points, no turn, overlap
+  0.53, correlation 0.92 in grey and in the weakest channel. The rules put it down as "similar" and the report listed nothing.
+  The exception in `scripts/tiers.py` now leaves such a pair for a person. On the 23 papers at hand that had triage files (papers in
+  which the scan had listed a pair, not a random draw), tier 1 went from 117 to 119 pairs and "similar" from 46 to 44. Of 12
+  "similar" pairs with many points that were looked at, 7 were one colour channel beside its merge; the channel condition keeps
+  those set aside.
+- That exception does not help the planted JPEG copies, and was not expected to. `scripts/plant_copies.py`, seed 1, 100 panels, gave
+  the same counts with it as without: JPEG quality 40 found 73 of 94 photographs, 13 lost as "similar" and 8 as "channel". All 13
+  were run again alone: grey correlation 0.985 to 0.999 and 143 to 1,649 points, with the weakest colour channel at 0.62 to
+  0.89. So heavy JPEG saving loses these copies through one colour channel, not through the grey picture. A channel beside its
+  merge gives the same numbers, so the two cannot be told apart by them; comparing the channels one by one is #78.
 - Supplementary image files were downloaded and never compared (#79). The bucket folder of a paper holds three kinds of
   picture: the PDF, small copies of each figure, and whatever image files the authors gave as supplementary material. Only the
   PDFs were read. On 24 papers of one author (not a random draw), 13 had such files, 31 pictures in all after small ones and

@@ -31,6 +31,25 @@ def main():
     alone = os.path.join(d, 'alone'); os.makedirs(os.path.join(alone, 'paper1')); cv2.imwrite(os.path.join(alone, 'paper1', 'fig1.png'), figure(1, 2))
     r = run(alone, os.path.join(d, 'out2'))
     assert r.returncode != 0 and 'at least 2 papers are needed' in r.stderr, r.stderr[-200:]
+    assert q['file_a'] == q['file_b'] == 'fig1.png' and q['card'] == 'card_000.jpg' and j['cards_written'] == 1, q
+    r = run(root, out)
+    assert r.returncode != 0 and 'exists and is not empty' in r.stderr, 'a second run into the same folder must be refused'
+    # Folder names that the first version took for one another, or read as a pattern. One shared panel each time, between the two named.
+    for k, (shared, other) in enumerate(((('paper__a', 'paper_b'), 'paper_a'), (('A', 'A_'), 'B'), (('lab___x', 'z'), 'lab'), (('lab[1]', 'B'), 'lab1'))):
+        root = os.path.join(d, f'names{k}')
+        for name, seeds in ((shared[0], (11, 12)), (shared[1], (13, 11)), (other, (14, 15))):
+            os.makedirs(os.path.join(root, name)); cv2.imwrite(os.path.join(root, name, 'f.png'), figure(*seeds))
+        out = os.path.join(d, f'names{k}_out'); r = run(root, out); assert r.returncode == 0, r.stderr[-600:]
+        j = json.load(open(os.path.join(out, 'across.json')))
+        assert j['papers'] == 3 and j['images'] == 3, (shared, other, j['papers'], j['images'])
+        assert j['by_two_papers'] == [dict(papers=sorted(shared), pairs=1)], (shared, other, j['by_two_papers'])
+    # An output folder whose name is also a pattern must not touch its neighbour.
+    near = os.path.join(d, 'out1', 'POOL', 'in'); os.makedirs(near); keep = os.path.join(near, 'keep.png'); cv2.imwrite(keep, figure(1))
+    r = run(os.path.join(d, 'papers'), os.path.join(d, 'out[1]'))
+    assert r.returncode == 0 and os.path.exists(keep) and os.path.exists(os.path.join(d, 'out[1]', 'across.json')), 'out[1] must be written and out1 left alone'
+    print('ok: 3 papers pooled; the panel shared by two papers is listed with a card; the repeat inside one paper is not; one paper alone is refused; '
+          'look-alike and pattern-like folder names are kept apart; a used output folder is refused')
+    return
     print('ok: 3 papers pooled; the panel shared by two papers is listed with a card; the repeat inside one paper is not; one paper alone is refused')
 
 if __name__ == '__main__': main()

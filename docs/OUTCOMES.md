@@ -11,13 +11,16 @@ the journal, or commented in public, and something came back.
 | Papers raised with the authors or in public (one comment each; a few cover more than one pair) | 17 |
 | The authors replied that a picture had been placed by mistake | 2 |
 | An ordinary explanation was given (shared control, inset, panel shown again) | 0 |
-| No reply from the authors yet | 15 |
+| A public comment was refused by the site's moderator, so the question was never shown | 1 |
+| No reply from the authors yet | 14 |
 | Left for a person, not followed up | 0 |
 
 As of 2026-12-28. The 432 scanned papers are 29 in a first run, 328 in one random draw, 10 in a trial 59 in a second contributor's random draw and 6 in a third's; earlier tests
 scanned more and kept no count. Seventeen papers are not a rate. The first six came from early tests, not from a random draw. Eight
 came from one random draw (see [LESSONS.md](LESSONS.md)) one from a trial of ten papers that an assistant picked, one from a second contributor's random draw and one from a third's; the
-authors of those eleven have not replied yet. Both confirmed cases are among the first six. Raising a pair is a question, not a finding, and the scan misses repeats.
+authors of ten of those eleven have not replied yet. The eleventh, from the second contributor's draw, was a comment that a PubPeer
+moderator refused: the two panels carried the same label in both figures, and the moderator saw no real difference between the
+conditions ([NEXT.md](NEXT.md), step 3). It still counts as raised, because a person asked; nobody was able to answer. Both confirmed cases are among the first six. Raising a pair is a question, not a finding, and the scan misses repeats.
 
 ## Contributors
 
