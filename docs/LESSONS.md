@@ -128,3 +128,16 @@ Aggregate observations only. No paper names. Add yours by PR or by a "lesson" is
   figure) and one was left for a person: the same culture dish in two supplementary figures under different labels. One
   reader looked at these, the same one who wrote the change. The idea that the small figure copies would be the better
   picture was wrong, and measuring first showed it: see "Which pictures are scanned" in METHOD.md.
+- Looking at the colour channels one by one found most of the planted JPEG copies that were lost (#78). The 13 copies lost as
+  "similar" all had one channel with little in it, in both panels: its spread was under a third of the strongest channel's.
+  JPEG saving scrambles such a channel, and the weakest-channel measure then read 0.62 to 0.89 for a picture whose grey
+  version agreed at 0.99. That channel is now left out. `scripts/plant_copies.py`, seed 1, the same 100 panels: JPEG
+  quality 40 went from 73 to 91 of 94 photographs, and turned, resized and saved as JPEG from 81 to 92 of 94. The cost on 12
+  real papers of one author (not a random draw): 68 pairs for a person became 70, and the two added ones were ordinary (one
+  field with and without a faint third stain; a full blot beside a strip cut from it). One reader looked at them, the same
+  one who wrote the change. One seed, and panels from papers in which the scan had already listed a pair.
+- A second rule from #78 has no real example yet: a pair in which one colour channel agrees and another, about as strong in
+  both panels, does not, is left for a person. It is meant for a composite in which one staining layer is repeated under other
+  nuclei. On made-up pictures it holds, and a picture beside its merge stays set aside, because there the added channel is much
+  stronger on one side. On the 12 papers it fired once, on a few cells of a heat map, and now needs 30 points. Five pairs sorted
+  "similar" in those papers were all a nuclear stain beside its merge, which is why the rule asks for equal strength.
