@@ -165,6 +165,6 @@ Aggregate observations only. No paper names. Add yours by PR or by a "lesson" is
   supplementary pictures have no figure file to match. Of 70 pairs for a person in those papers, both pictures had a label
   in 25, one in 8 and neither in 37, nearly all of the last being supplementary pages. One card was looked at, and its two
   labels were right. A second session ran it on a random draw: 192 of 297 pictures named in 43 papers, none wrong, and one
-  case of two figure files that are the same picture, which now gets both labels ("Figure 3 or Figure 8"). A first version read `<fig-count>` as the start of a figure
+  case where a figure file is also the unlabelled graphical abstract, which gave "Figure 10 or " with nothing after it: an unlabelled copy now gives way to the labelled one. Two labelled figure files that are the same picture get both labels ("Figure 3 or Figure 8"); that case is made up for the test and was not seen in the draw. A first version read `<fig-count>` as the start of a figure
   and took a table's label for it: the test now holds that case. The idea is from `fetchpdf` (MIT) by The Metascience
   Observatory.

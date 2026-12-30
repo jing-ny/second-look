@@ -49,8 +49,10 @@ def main(src, pics, out):
             d = float(np.linalg.norm(v) * np.linalg.norm(w)); r = float(v @ w) / d if d else 0.0
             if r >= MIN_R: fits.append(dict(label=label, caption=caption, figure_file=n, r=round(r, 3)))
         if not fits: continue
-        fits.sort(key=lambda f: -f['r']); best = fits[0]       # sorted() keeps the XML's order among equals
-        near = [f for f in fits[1:] if best['r'] - f['r'] <= TIE and f['label'] != best['label']]
+        fits.sort(key=lambda f: -f['r'])                       # sorted() keeps the XML's order among equals
+        top = fits[0]['r']; tied = [f for f in fits if top - f['r'] <= TIE]
+        best = next((f for f in tied if f['label']), fits[0])  # a figure file without a label (a graphical abstract) gives way
+        near = [f for f in tied if f['label'] and f['label'] != best['label']]
         if near:                                               # two figure files are the same picture: say both, choose neither
             best = dict(best, label=' or '.join([best['label']] + [f['label'] for f in near]), also=[dict(f) for f in near])
         names[os.path.basename(p)] = best
