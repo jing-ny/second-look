@@ -6,6 +6,7 @@ import os, sys, json, subprocess, tempfile
 import numpy as np, cv2
 HERE = os.path.dirname(os.path.abspath(__file__)); S = os.path.join(HERE, '..', 'scripts'); sys.path.insert(0, HERE)
 from test_synthetic import texture
+from test_triage import word_box, small_photo
 
 def run(*a): return subprocess.run([sys.executable, os.path.join(S, 'scan_together.py'), *a], capture_output=True, text=True)
 
@@ -47,9 +48,22 @@ def main():
     near = os.path.join(d, 'out1', 'POOL', 'in'); os.makedirs(near); keep = os.path.join(near, 'keep.png'); cv2.imwrite(keep, figure(1))
     r = run(os.path.join(d, 'papers'), os.path.join(d, 'out[1]'))
     assert r.returncode == 0 and os.path.exists(keep) and os.path.exists(os.path.join(d, 'out[1]', 'across.json')), 'out[1] must be written and out1 left alone'
+    # Printed words repeated across two papers are not left for a person, while a repeated photograph of the same size still is (#76).
+    wroot = os.path.join(d, 'words')
+    w1, w2, sp = word_box('ARG 128'), word_box('LEU 245', dark=True), small_photo(61)
+    for name in ('draw1', 'draw2'):
+        p = os.path.join(wroot, name); os.makedirs(p)
+        fig = np.full((240, 520, 3), 255, np.uint8)
+        for k, tile in enumerate((w1, w2, sp)): fig[80:80 + tile.shape[0], 40 + 160 * k:40 + 160 * k + tile.shape[1]] = tile
+        cv2.imwrite(os.path.join(p, 'fig.png'), fig)
+    wout = os.path.join(d, 'words_out'); r = run(wroot, wout)
+    assert r.returncode == 0, r.stderr[-600:]
+    wj = json.load(open(os.path.join(wout, 'across.json')))
+    assert wj['matches_across_papers'] >= 3, wj['matches_across_papers']
+    assert wj['pairs_for_a_person'] == 1, [(q['box_a'], q['box_b'], q.get('graphic_a'), q.get('graphic_b')) for q in wj['pairs']]
+    assert min(wj['pairs'][0]['box_a'][0], wj['pairs'][0]['box_b'][0]) >= 340, wj['pairs'][0]   # only the photograph (third tile) stayed
     print('ok: 3 papers pooled; the panel shared by two papers is listed with a card; the repeat inside one paper is not; one paper alone is refused; '
-          'look-alike and pattern-like folder names are kept apart; a used output folder is refused')
-    return
-    print('ok: 3 papers pooled; the panel shared by two papers is listed with a card; the repeat inside one paper is not; one paper alone is refused')
+          'look-alike and pattern-like folder names are kept apart; a used output folder is refused; '
+          'printed words across two drawings are set aside while a photograph of the same size stays')
 
 if __name__ == '__main__': main()

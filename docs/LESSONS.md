@@ -74,6 +74,10 @@ Aggregate observations only. No paper names. Add yours by PR or by a "lesson" is
   one pair of overlapping fields on a light ground. On randomly drawn papers it moves 1 of 174 pairs in 24 papers (one
   field under two labels, no new card) and, counted by the second session, 2 of 434 in 54 papers (one field shown
   again with boxes and lines drawn on it, 2 more cards). Each session sorted its own pairs by eye, alone.
+  With the printed-words check of #76 in as well, the pair of two different pictures is set aside again, because what
+  matched in it was the print: 10 of the 1786 move, and the other ten are the same pairs as before. On the 16 papers
+  that had moved a pair, triaged again, every one of 4414 hits is sorted as under #76's rules alone, except where this
+  rule fires.
   Not helped: smaller print. With a grey correlation of 0.8 to 0.95 the pair is typed "similar" and this rule is never
   asked. With white print put on 40 real dark panels, that was 12 of the 40 at a correlation around 0.87.
 - Two groups of authors, each asked about a pair that these scripts listed, replied that a picture had been used by mistake.
@@ -256,3 +260,29 @@ Aggregate observations only. No paper names. Add yours by PR or by a "lesson" is
   case where a figure file is also the unlabelled graphical abstract, which gave "Figure 10 or " with nothing after it: an unlabelled copy now gives way to the labelled one. Two labelled figure files that are the same picture get both labels ("Figure 3 or Figure 8"); that case is made up for the test and was not seen in the draw. A first version read `<fig-count>` as the start of a figure
   and took a table's label for it: the test now holds that case. The idea is from `fetchpdf` (MIT) by The Metascience
   Observatory.
+- Printed words in shaded pathway boxes, docking residue labels and numeric heat-map tables slipped past `flatness()` because
+  gradients, multi-colour cells, JPEG ringing or dark backgrounds spread the grey histogram beyond three exact levels (#76).
+  A first version checked only smoothness, sharpness, gradient magnitude and bidirectional orthogonal alignment (`r4 * (1 - r2)`)
+  on the second panel; on 118 open-access papers that cut pairs for a person from 882 to 656, but a panel frame, white gaps
+  between blot rows, a scale bar or a printed name laid over a picture (especially blue DAPI hidden by greyscale luminance)
+  also passed, catching about 30 of 3,200 picture panels (21 self-paired as `label`) plus 3 repeated plots (1 flow plot, 2 box
+  plots) and 1 bar chart in a 45-paper set, and swapping panel order changed 7 of the 30. Requiring ≥ 2 aligned letter-like
+  strokes to account for ≥ 50% of interior max-channel RGB gradient energy (`glyph`), measuring both panels on their native
+  pixels (`graphic_a`, `graphic_b`) and setting a pair aside only when both agree fixes those cases while keeping repeated bar
+  charts, box plots, violin plots, flow plots, blots with white gaps and named fluorescence pictures in tier 1. On 14 open-access papers
+  spanning docking/pathway drawings, western blots, fluorescence micrographs and statistical plots (1,279 non-flat panels, seed
+  86), self-panel flags fell from 98 (first version, including 16 blots, 1 named fluorescence micrograph, 4 bar charts and 3
+  line plots) to 26 (25 printed word boxes, residue labels or numeric tables and 1 dense dendrogram strip; 0 photographs,
+  blots, fluorescence micrographs or charts), and within-paper tier-1 pairs (1,856 hits: 52 base, 50 first version, 52 after)
+  recovered a real blue/red DAPI micrograph with a `100µm` scale bar that the first version had dropped. Checked on two further
+  unseen open-access draws across docking/pathway, western-blot/DAPI and flow/box/violin/bar papers: (a) 18 papers (2024, seed
+  2026, 1,469 non-flat panels) flagged 22 panels (all 22 printed gene nodes or workflow boxes, 0 photographs/blots/charts) and
+  cut within-paper tier-1 pairs from 93 to 88 (all 5 removed were short shared gene-name pairs; 0 of 15 high-glyph pairs
+  flipped on panel swap), which prompted lowering the minimum aligned glyph count from 3 to 2 and setting the wide-core check
+  to `cw >= 22`; (b) a second unseen draw run after that change (12 papers, 2023, seed 2023, 1,315 non-flat panels) flagged 9
+  panels (6 self-paired as `label`: 3 printed labels, 1 dendrogram strip, 2 heat-map barcode strips; 0 photographs, blots,
+  micrographs or charts) and cut within-paper tier-1 pairs from 37 to 35 (both removed were printed-label matches: a `DAPI`/`DA`
+  pair and two distinct micrographs matched only on their overlaid text legend; 0 of 6 high-glyph pairs flipped on swap).
+  Known limits: rotated non-axis-aligned words (e.g. 45°), round-only glyphs with low orthogonal alignment and narrow-column
+  barcode heat maps remain edge cases. One reader checked the flagged panels and removed pairs by eye, the same one who wrote
+  the change.

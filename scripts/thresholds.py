@@ -34,6 +34,14 @@ LAYER_OTHER = 0.6         # ... correlates under this: one staining layer the sa
 UNDER_PRINT = 0.90        # under print: every colour channel that is not minor agrees at least this well once near-white pixels are left out ...
 UNDER_PRINT_SPREAD = 8    # ... and one of them has at least this spread there, so there is a picture under the print to compare (#92)
 UNDER_PRINT_SHARE = 0.5   # ... and at least this share of the matched region is left then: on a light ground nearly all of it would go, and with it whatever differs
+# graphic / printed-word check on the matched region (#76)
+GRAPHIC_SMOOTH = 0.55       # smooth non-dark ground share (outside edges, 3x3 curvature < 1.2)
+GRAPHIC_SHARP = 0.25        # share of non-flat pixels (gradient >= 4) with a sharp edge (>= 35)
+GRAPHIC_EDGE = 70.0         # 95th-percentile gradient magnitude in the matched region
+GRAPHIC_ORTHO = 0.15        # bidirectional orthogonal stroke alignment: 4-fold * (1 - 2-fold), near 0 for 1-way bands/fibers
+GRAPHIC_GLYPH = 0.50        # share of interior RGB gradient energy on aligned letter-like strokes (keeps plots, blots and photos)
+GRAPHIC_STROKE = 105.0      # crisp strokes on dark or coloured ground (above soft photographic edges) ...
+GRAPHIC_STROKE_SHARP = 0.40 # ... making up at least this share of non-flat pixels
 # plot_match.py (#77)
 PLOT_INK = (0.004, 0.7)   # a data area with less or more than this share printed is not compared
 PLOT_CELLS = 16           # ... nor one with something printed in fewer of its 256 squares (16 x 16) than this

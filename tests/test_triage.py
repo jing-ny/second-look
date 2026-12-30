@@ -7,6 +7,7 @@ import os, sys, json, subprocess, tempfile
 import numpy as np, cv2
 HERE = os.path.dirname(os.path.abspath(__file__)); S = os.path.join(HERE, '..', 'scripts')
 sys.path.insert(0, S); from tiers import tier   # the second-pass rule itself, applied to each triage hit
+import triage
 
 def texture(seed, n=220, bg=205):
     r = np.random.default_rng(seed); im = np.full((n, n, 3), bg, np.uint8)
@@ -87,6 +88,102 @@ def printed(seed):
     cv2.putText(im, 'Merge', (6, 24), cv2.FONT_HERSHEY_SIMPLEX, 0.75, (255, 255, 255), 2)
     return im
 
+def word_box(text, dark=False, h=54, w=120):
+    """A printed word on a shaded drawing box or a dark plot background, saved as JPEG (#76)."""
+    if dark: im = np.full((h, w, 3), (10, 10, 12), np.uint8); fg = (240, 240, 230)
+    else:
+        y = np.linspace(165, 230, h, dtype=np.float32)[:, None]
+        im = np.repeat(np.repeat(y[:, :, None], w, axis=1), 3, axis=2).astype(np.uint8)
+        cv2.rectangle(im, (1, 1), (w - 2, h - 2), (70, 80, 90), 2); fg = (15, 15, 15)
+    cv2.putText(im, text, (8, h - 16), cv2.FONT_HERSHEY_SIMPLEX, 0.75, fg, 2, cv2.LINE_AA)
+    return jpeg(im, 55)
+
+def small_photo(seed, h=54, w=120):
+    """A textured photograph of the same size as word_box(), saved as JPEG (#76)."""
+    return jpeg(texture(seed, max(h, w))[:h, :w], 55)
+
+def fibers(seed, n=180):
+    """Bright parallel fluorescence filaments on a dark background: 1-directional edges must stay tier1 (#76)."""
+    r = np.random.default_rng(seed); im = np.full((n, n, 3), 5, np.uint8)
+    for y in range(12, n - 10, 14):
+        cv2.line(im, (8, y), (n - 8, y + int(r.integers(-3, 4))), (0, int(r.integers(180, 255)), 0), 2, cv2.LINE_AA)
+    return np.clip(cv2.GaussianBlur(im, (0, 0), 0.7) + r.normal(0, 2, im.shape), 0, 255).astype(np.uint8)
+
+def blot_gaps(seed, rows=3, h=180, w=220):
+    """Western blot rows separated by white gaps inside a thin frame: must stay tier1 (#76)."""
+    r = np.random.default_rng(seed); im = np.full((h, w, 3), 245, np.uint8)
+    rh = (h - 24 - (rows - 1) * 8) // rows
+    for k in range(rows):
+        y0 = 12 + k * (rh + 8); s = np.clip(215 + r.normal(0, 5, (rh, w - 24)), 170, 245)
+        for x in range(22, w - 42, 36):
+            cv2.ellipse(s, (x, int(r.integers(rh // 3, 2 * rh // 3))), (int(r.integers(7, 13)), int(r.integers(3, 6))), 0, 0, 360, float(r.integers(35, 110)), -1)
+        s = np.clip(cv2.GaussianBlur(s.astype(np.float32), (0, 0), 2.0) + r.normal(0, 4, s.shape), 0, 255).astype(np.uint8)
+        im[y0:y0 + rh, 12:w - 12] = s[:, :, None]; cv2.rectangle(im, (12, y0), (w - 13, y0 + rh - 1), (40, 40, 40), 2)
+    cv2.rectangle(im, (2, 2), (w - 3, h - 3), (60, 60, 60), 2)
+    return jpeg(im, 65)
+
+def fluor_named(seed, n=180):
+    """Sparse blue DAPI + red fluorescence picture with a white scale bar and printed name: must stay tier1 (#76)."""
+    r = np.random.default_rng(seed); im = np.full((n, n, 3), 4, np.uint8)
+    b, red = np.zeros((n, n), np.float32), np.zeros((n, n), np.float32)
+    for _ in range(12):
+        cx, cy = int(r.integers(32, n - 32)), int(r.integers(45, n - 45))
+        cv2.circle(b, (cx, cy), int(r.integers(5, 9)), 245, -1)
+        cv2.circle(red, (cx + int(r.integers(-5, 6)), cy + int(r.integers(-5, 6))), int(r.integers(2, 5)), 180, -1)
+    im[..., 0] = np.uint8(cv2.GaussianBlur(b, (0, 0), 1.3)); im[..., 2] = np.uint8(cv2.GaussianBlur(red, (0, 0), 1.1))
+    cv2.putText(im, 'DAPI', (10, 28), cv2.FONT_HERSHEY_SIMPLEX, 0.72, (255, 255, 255), 2, cv2.LINE_AA)
+    cv2.rectangle(im, (n - 66, n - 18), (n - 12, n - 12), (255, 255, 255), -1)
+    cv2.putText(im, '100 um', (n - 72, n - 24), cv2.FONT_HERSHEY_SIMPLEX, 0.48, (255, 255, 255), 1, cv2.LINE_AA)
+    return jpeg(im, 75)
+
+def framed_plot(seed, h=220, w=240):
+    """Repeated framed plot (coloured bars + error bars + axes + tick labels on a shaded canvas): must stay tier1 (#76)."""
+    r = np.random.default_rng(seed)
+    bg = np.clip(np.linspace(215, 248, h, dtype=np.float32)[:, None] + r.normal(0, 3, (h, w)), 190, 255).astype(np.uint8)
+    im = np.repeat(bg[:, :, None], 3, axis=2)
+    cv2.rectangle(im, (36, 16), (w - 14, h - 34), (25, 25, 25), 2)
+    cols = ((195, 95, 65), (65, 160, 95), (75, 95, 205), (190, 145, 55))
+    for i, (c, v, nm) in enumerate(zip(cols, (85, 130, 58, 112), ('Ctrl', 'Low', 'Med', 'High'))):
+        x0, y0 = 50 + i * 44, h - 35 - v
+        cv2.rectangle(im, (x0, y0), (x0 + 26, h - 35), c, -1); cv2.rectangle(im, (x0, y0), (x0 + 26, h - 35), (25, 25, 25), 1)
+        cv2.line(im, (x0 + 13, y0 - 12), (x0 + 13, y0 + 12), (20, 20, 20), 1)
+        cv2.line(im, (x0 + 8, y0 - 12), (x0 + 18, y0 - 12), (20, 20, 20), 1)
+        cv2.putText(im, nm, (x0 - 2, h - 14), cv2.FONT_HERSHEY_SIMPLEX, 0.42, (20, 20, 20), 1, cv2.LINE_AA)
+    for val, y in (('0', h - 31), ('50', h - 95), ('100', h - 159)):
+        cv2.putText(im, val, (6, y), cv2.FONT_HERSHEY_SIMPLEX, 0.42, (20, 20, 20), 1, cv2.LINE_AA)
+    return jpeg(im, 65)
+
+def box_plot(seed, h=220, w=260):
+    """Repeated filled box plot with whiskers and tick labels: must stay tier1 (#76)."""
+    r = np.random.default_rng(seed)
+    bg = np.clip(np.linspace(225, 250, h, dtype=np.float32)[:, None] + r.normal(0, 2.5, (h, w)), 200, 255).astype(np.uint8)
+    im = np.repeat(bg[:, :, None], 3, axis=2)
+    cv2.line(im, (40, 16), (40, h - 36), (25, 25, 25), 2); cv2.line(im, (40, h - 36), (w - 14, h - 36), (25, 25, 25), 2)
+    cols = ((180, 110, 70), (80, 155, 95), (90, 95, 195), (185, 140, 70))
+    for i, ((cx, y1, y2, ym), c) in enumerate(zip(((72, 68, 128, 98), (122, 58, 118, 88), (172, 74, 134, 104), (222, 62, 122, 92)), cols)):
+        cv2.rectangle(im, (cx - 14, y1), (cx + 14, y2), c, -1); cv2.rectangle(im, (cx - 14, y1), (cx + 14, y2), (25, 25, 25), 1)
+        cv2.line(im, (cx - 14, ym), (cx + 14, ym), (15, 15, 15), 2)
+        cv2.line(im, (cx, y1 - 24), (cx, y1), (25, 25, 25), 1); cv2.line(im, (cx, y2), (cx, y2 + 24), (25, 25, 25), 1)
+        cv2.line(im, (cx - 7, y1 - 24), (cx + 7, y1 - 24), (25, 25, 25), 1); cv2.line(im, (cx - 7, y2 + 24), (cx + 7, y2 + 24), (25, 25, 25), 1)
+        cv2.putText(im, f'G{i + 1}', (cx - 9, h - 16), cv2.FONT_HERSHEY_SIMPLEX, 0.42, (20, 20, 20), 1, cv2.LINE_AA)
+    return jpeg(im, 75)
+
+def violin_plot(seed, wide=False, h=220, w=280):
+    """Repeated filled violin plot (bimodal or wide Gaussian with median white dots): must stay tier1 (#76)."""
+    r = np.random.default_rng(seed)
+    bg = np.clip(np.linspace(225, 250, h, dtype=np.float32)[:, None] + r.normal(0, 2.5, (h, w)), 200, 255).astype(np.uint8)
+    im = np.repeat(bg[:, :, None], 3, axis=2)
+    cv2.line(im, (34, 16), (34, h - 36), (25, 25, 25), 2); cv2.line(im, (34, h - 36), (w - 10, h - 36), (25, 25, 25), 2)
+    cols = ((185, 115, 75), (85, 155, 100), (95, 100, 195), (185, 145, 75)); ys = np.arange(34, 168)
+    prof = (22 * np.exp(-0.5 * ((ys - 101) / 26.0) ** 2) if wide
+            else 12 * (0.85 * np.exp(-0.5 * ((ys - 76) / 14.0) ** 2) + 0.95 * np.exp(-0.5 * ((ys - 126) / 16.0) ** 2)))
+    for i, (cx, c) in enumerate(zip((64, 124, 184, 244), cols)):
+        pts = np.vstack([np.column_stack([np.round(cx - prof), ys]), np.column_stack([np.round(cx + prof), ys])[::-1]]).astype(np.int32)
+        cv2.fillPoly(im, [pts], c); cv2.polylines(im, [pts], True, (25, 25, 25), 1, cv2.LINE_AA)
+        cv2.line(im, (cx, 66), (cx, 138), (20, 20, 20), 2); cv2.circle(im, (cx, 101), 3, (255, 255, 255), -1)
+        cv2.putText(im, f'V{i + 1}', (cx - 9, h - 16), cv2.FONT_HERSHEY_SIMPLEX, 0.42, (20, 20, 20), 1, cv2.LINE_AA)
+    return jpeg(im, 75)
+
 def dark(seed):
     """A micrograph on a dark ground: nothing in it is near white, so white print on it stands apart."""
     return np.uint8(texture(seed, bg=40) * 0.7)
@@ -142,6 +239,17 @@ CASES = [  # (paper id, expected type of the strongest hit, figure)
     ('MIDDLE', 'different', lambda: figure(dark(76), middle(76, 77))),                               # one picture with another in its middle: the channels do not agree
     ('BARONLY', 'different', lambda: figure(bar(dark(73)), bar(dark(74)))),                           # two pictures under the same white print stay set aside
     ('LABEL', 'label', lambda: figure(labelled(21), labelled(22))),
+    ('WORD', 'label', lambda: figure(word_box('ARG 128'), word_box('ARG 128'))),                        # printed word in a shaded drawing box (#76)
+    ('SHORTWORD', 'label', lambda: figure(word_box('AR2', w=74), word_box('AR3', w=74))),               # 2-letter shared prefix across two gene boxes (#76)
+    ('DARKWORD', 'label', lambda: figure(word_box('LEU 245', dark=True), word_box('LEU 245', dark=True))),  # residue label on a dark plot background (#76)
+    ('SMALLPIC', 'tier1', lambda: figure(small_photo(61), small_photo(61))),                            # repeated photograph of the same size stays tier1 (#76)
+    ('FIBERS', 'tier1', lambda: figure(fibers(62), fibers(62))),                                        # parallel bright fluorescence filaments stay tier1 (#76)
+    ('BLOTGAPS', 'tier1', lambda: figure(blot_gaps(63), blot_gaps(63))),                                # blot with white gaps between rows stays tier1 (#76)
+    ('FLUORNAME', 'tier1', lambda: figure(fluor_named(64), fluor_named(64))),                           # fluorescence with scale bar and printed name stays tier1 (#76)
+    ('FRAMEDPLT', 'tier1', lambda: figure(framed_plot(65), framed_plot(65))),                           # repeated framed bar chart stays tier1 (#76)
+    ('BOXPLOT', 'tier1', lambda: figure(box_plot(66), box_plot(66))),                                   # repeated filled box plot with whiskers stays tier1 (#76)
+    ('VIOLIN', 'tier1', lambda: figure(violin_plot(67), violin_plot(67))),                              # repeated bimodal violin plot with median dots stays tier1 (#76)
+    ('WVIOLIN', 'tier1', lambda: figure(violin_plot(68, wide=True), violin_plot(68, wide=True))),       # repeated wide Gaussian violin plot with median dots stays tier1 (#76)
     ('PARTIAL', 'partial', lambda: figure(strip(31), strip(32))),
     ('SIMILAR', 'similar', lambda: figure(cloud(False), cloud(True))),
     ('OVERLAP', 'overlap', overlap),
@@ -174,6 +282,39 @@ def main():
     if 'missing hit picture' not in r.stderr: bad += 1; print('FAIL tiers.py gave no warning for a missing hit picture')
     else: print('ok   tiers.py warns about a missing hit picture and finishes')
     if sorted(per) != sorted(ids): bad += 1; print('FAIL tiers.py did not report every case:', sorted(per))
+    # direct unit checks for triage.graphic(): bool vs uint8 masks, channel/dtype handling, empty inputs, symmetry in both orders, and tier() without 'graphic'
+    wb = word_box('ARG 128'); m = np.zeros(wb.shape[:2], bool); m[6:-6, 6:-6] = True
+    gb = triage.graphic(wb, m); g1 = cv2.cvtColor(wb, cv2.COLOR_BGR2GRAY)
+    for u in (m.astype(np.uint8), m.astype(np.uint8) * 255):
+        assert triage.graphic(wb, u) == gb, (u.max(), triage.graphic(wb, u), gb)
+    assert triage.graphic(g1[:, :, None], m) == triage.graphic(g1, m)
+    assert triage.graphic(wb.astype(np.int32), m) == triage.graphic(wb.astype(np.float64), m)
+    z0 = dict(smooth=0.0, sharp=0.0, edge_p95=0.0, ortho=0.0, glyph=0.0)
+    assert triage.graphic(wb, np.zeros(wb.shape[:2], bool)) == z0
+    assert triage.graphic(np.zeros((0, 0, 3), np.uint8), np.zeros((0, 0), bool)) == z0
+    # both orders: swapping panel A and panel B must give the same tier (including flip=True), and only a pair where BOTH panels look printed is set aside (#76)
+    wb_big = cv2.resize(wb, (150, 68), interpolation=cv2.INTER_CUBIC)
+    for fl in (False, True):
+        b_im = cv2.flip(wb_big, 1) if fl else wb_big
+        m_ab, m_ba = triage.measure(wb, b_im, fl), triage.measure(b_im, wb, fl)
+        assert m_ab is not None and m_ba is not None
+        assert tier(dict(type='same', inliers=m_ab['refit_inliers'], angle=0.0, scale=m_ab['stretch_x'], flip=fl, **m_ab)) == 'label'
+        assert tier(dict(type='same', inliers=m_ba['refit_inliers'], angle=0.0, scale=m_ba['stretch_x'], flip=fl, **m_ba)) == 'label'
+    # asymmetric pair: one side printed word, the other side textured picture -> both orders stay tier1
+    base_hit = dict(type='same', inliers=40, overlap_share=0.6, zncc=0.99, zncc_whole=0.95, min_channel=0.99, angle=0.0, scale=1.0, flip=False)
+    yes_g = dict(smooth=0.7, sharp=0.5, edge_p95=180.0, ortho=0.4, glyph=0.85)
+    no_g = dict(smooth=0.6, sharp=0.2, edge_p95=90.0, ortho=0.3, glyph=0.1)
+    assert tier({**base_hit, 'graphic_a': yes_g, 'graphic_b': no_g}) == 'tier1'
+    assert tier({**base_hit, 'graphic_a': no_g, 'graphic_b': yes_g}) == 'tier1'
+    assert tier({**base_hit, 'graphic_a': yes_g, 'graphic_b': yes_g}) == 'label'
+    assert tier(base_hit) == 'tier1' and tier({**base_hit, 'graphic': {'smooth': 0.9}}) == 'tier1' and tier({**base_hit, 'graphic': {'ortho': None}}) == 'tier1'
+    # real picture pair in both orders (fluorescence with scale bar & name at two scales -> both orders stay tier1)
+    fn_a = fluor_named(64); fn_b = cv2.resize(fn_a, (160, 160), interpolation=cv2.INTER_AREA)
+    f_ab, f_ba = triage.measure(fn_a, fn_b, False), triage.measure(fn_b, fn_a, False)
+    assert f_ab is not None and f_ba is not None
+    assert tier(dict(type='same', inliers=f_ab['refit_inliers'], angle=0.0, scale=f_ab['stretch_x'], flip=False, **f_ab)) == 'tier1'
+    assert tier(dict(type='same', inliers=f_ba['refit_inliers'], angle=0.0, scale=f_ba['stretch_x'], flip=False, **f_ba)) == 'tier1'
+    print('ok   triage.graphic handles bool, uint8, dtype/channel, empty masks and both panel orders cleanly')
     if bad: sys.exit(f'{bad} check(s) failed')
 
 if __name__ == '__main__': main()
