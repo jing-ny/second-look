@@ -47,8 +47,9 @@ Aggregate observations only. No paper names. Add yours by PR or by a "lesson" is
 - A first recall pass on notice-named problems (E2) looked humbling at figure level: 8 of 44 named figures had a tier-1
   pair on their page. It read too low, because nobody checked whether the file still showed the repeat.
 - Before counting a miss on a corrected paper, look at the file. Of 79 papers whose notice names two panels, the
-  open-access bucket already held the corrected figure in 27, and the named figure was not among the scanned pictures in
-  12. Only 35 still showed the repeat. On those the named pair was on the list for a person in 21: 60%, with a 95%
+  open-access bucket already held the corrected figure in 24, and the named figure was not among the scanned pictures in
+  12. Only 35 still showed the repeat. A first reading called 27 corrected; a check against the figures in the notices
+  found that 3 of them still held the original, with the two named panels not showing as one picture. On the 35 the named pair was on the list for a person in 21: 60%, with a 95%
   interval of 44% to 74%.
 - On those 35, half of the misses were lost before any comparison: in seven a named panel was not cut out as a panel of
   its own (three flow plots, two blot strips, a pale tissue picture, a tight grid). Blots were not the largest cause.
