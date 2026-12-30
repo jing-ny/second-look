@@ -74,6 +74,10 @@ Aggregate observations only. No paper names. Add yours by PR or by a "lesson" is
   one pair of overlapping fields on a light ground. On randomly drawn papers it moves 1 of 174 pairs in 24 papers (one
   field under two labels, no new card) and, counted by the second session, 2 of 434 in 54 papers (one field shown
   again with boxes and lines drawn on it, 2 more cards). Each session sorted its own pairs by eye, alone.
+  With the printed-words check of #76 in as well, the pair of two different pictures is set aside again, because what
+  matched in it was the print: 10 of the 1786 move, and the other ten are the same pairs as before. On the 16 papers
+  that had moved a pair, triaged again, every one of 4414 hits is sorted as under #76's rules alone, except where this
+  rule fires.
   Not helped: smaller print. With a grey correlation of 0.8 to 0.95 the pair is typed "similar" and this rule is never
   asked. With white print put on 40 real dark panels, that was 12 of the 40 at a correlation around 0.87.
 - Two groups of authors, each asked about a pair that these scripts listed, replied that a picture had been used by mistake.
