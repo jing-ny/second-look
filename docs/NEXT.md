@@ -99,8 +99,9 @@ Do not start with social media, the authors' employer or their funders. Those ar
 
 ## 6. Afterwards
 
-- **If someone explains it,** say so in the same place, as visibly as your question. An ordinary explanation is a good
-  outcome.
+- **If someone explains it elsewhere** (in an email, or in a correction), say so under your question, as visibly as the
+  question. An ordinary explanation is a good outcome.
+- **If the authors answer in full where you asked,** leave it there. A thank-you in public costs a moderator's time.
 - **Tell us how it ended,** as numbers only: see [Add yours in OUTCOMES.md](OUTCOMES.md#add-yours). How many papers you
   scanned, and how many ended as: scan was wrong, ordinary explanation, not followed up, raised with no reply yet, comment
   refused by a moderator, mistake confirmed. Do not name the paper, the authors or the journal, here or in an issue.

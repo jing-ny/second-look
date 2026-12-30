@@ -38,7 +38,7 @@ If, after checking the journal's own full-size figure, you still think a pair ne
 - **This project does not ask for you.** It sends nothing, it does not take the names of papers, and nobody here will raise
   a pair that you found.
 
-- **Raise it yourself, under your own name or your own PubPeer account.** Nobody posts for you, and nothing in this repository writes the post. An assistant may write a first draft if you ask for one after checking the figure yourself; you revise it and post it. You read the figure, you decide, you answer for it.
+- **Raise it yourself, under your own name or your own PubPeer account.** Nobody posts for you, and the scan writes no post. The site's [Found something?](https://jing-ny.github.io/second-look/found.html) page puts one neutral question together from blanks you fill in, in your browser, once you have compared the journal's figure. An assistant may write a first draft if you ask for one after checking the figure yourself; you revise it and post it. You read the figure, you decide, you answer for it.
 - **Describe, do not accuse.** Say which panels look alike, where, and what you checked (legend, Methods, supplement, existing corrections). Leave out guesses about why it happened. Read [PubPeer's FAQ and commenting rules](https://pubpeer.com/static/faq) before you post.
 - **Box a matching region in one colour.** Use the same colour in both panels, and a new colour for each further pair (`overlay.py` takes the colour as its last argument). On PubPeer, write "no. 1" rather than "#1", which turns into a link to comment 1.
 - **Know the usual routes.** Journals and institutions handle concerns under [COPE](https://publicationethics.org/) guidance. COPE's [flowchart for image concerns about a published article](https://publicationethics.org/resources/flowcharts/image-manipulation-published-article) shows the steps an editor is expected to take when a reader raises one. Writing to the journal or the authors is often the better first step.
@@ -49,7 +49,7 @@ If, after checking the journal's own full-size figure, you still think a pair ne
 ## What it does not do
 
 - It does not decide what a match means. A match is a prompt to look, nothing more.
-- It does not write, format or send comments, reports or messages to anyone. The human checks the journal's original figure and owns whatever they do next.
+- It does not send comments, reports or messages to anyone, and the scan does not write them. One page of the site lays out a single neutral question from what a person types, for that person to revise and send. The human checks the journal's original figure and owns whatever they do next.
 - It holds no list of papers, authors or results. Share methods and aggregate numbers here, not names.
 - It does not get around paywalls, logins or bot checks.
 

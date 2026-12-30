@@ -128,8 +128,10 @@ def main():
             '| The journal replied that it has opened a case; no reply from the authors yet | 1 |', '| A public comment was refused by the site\'s moderator, so the question was never shown | 1 |',
             '| No reply from the authors or the journal yet | 13 |')
     assert said in found and all(r in outcomes for r in rows), 'found.html (step 6) and docs/OUTCOMES.md no longer give the same counts: change both, then this line'
-    for s in ('Describe, do not accuse', 'Stopping is a fair choice', 'Same label, same picture is not enough', 'Do not start with social media, the authors\' employer or their funders'):
+    for s in ('Describe, do not accuse', 'Stopping is a fair choice', 'Same label, same picture is not enough', 'Do not start with social media, the authors\' employer or their funders', 'A thank-you in public costs a moderator\'s time'):
         assert s in found and s in nxt, f'found.html and docs/NEXT.md no longer both say: {s}'
+    assert "$('f-gate').checked = false" in found and "if (!$('f-leg').checked) return [false" in found and found.count('spellcheck="false"') == found.count('type="text"'), \
+        'found.html: another panel clears the tick, no message before the legends are read, and no text box is spell-checked'
     assert 'id="f-gate"' in found and "if (!$('f-gate').checked) return [false" in found and '<noscript' not in found and 'id="sample"' in found, \
         'found.html: no message without the tick that the journal\'s figure was compared; the sample message stays for readers without scripts'
     names = [r.split('|')[1].strip() for r in outcomes.split('## Contributors')[1].split('## Add yours')[0].splitlines() if r.startswith('| ') and '---' not in r][1:]

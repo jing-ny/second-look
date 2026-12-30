@@ -140,16 +140,16 @@
         <li>The whole second figure, the same way.</li>
         <li>The two panels side by side at the same size.</li>
       </ol>
-      <p>A reader must be able to see the labels without opening the paper. Give each figure a sentence or two of context from its legend. PubPeer takes pictures up to about 3 MB each; there, write "no. 1", not "#1", which turns into a link.</p>
+      <p>A reader must be able to see the labels without opening the paper. Give each figure a sentence or two of context from its legend. PubPeer takes pictures up to about 3 MB each; there, write "no. 1", not "#1", which turns into a link. Before you send, check that every "image no." in the text has a picture, and that no picture is left over.</p>
     </div>
     <div>
       <div class="build" id="build" hidden>
         <p class="kicker">Fill in the blanks for one message. It is put together in your browser; nothing is sent or stored.</p>
         <div class="pairf">
-          <label>First panel<input id="f-a" type="text" autocomplete="off" placeholder="Figure 2B"></label>
-          <label>Printed on it<input id="f-la" type="text" autocomplete="off" placeholder="control, 24 h"></label>
-          <label>Second panel<input id="f-b" type="text" autocomplete="off" placeholder="Figure 5A"></label>
-          <label>Printed on it<input id="f-lb" type="text" autocomplete="off" placeholder="treated, 48 h"></label>
+          <label>First panel<input id="f-a" type="text" autocomplete="off" spellcheck="false" autocapitalize="off" placeholder="Figure 2B"></label>
+          <label>Printed on it, or what the legend calls it<input id="f-la" type="text" autocomplete="off" spellcheck="false" autocapitalize="off" placeholder="control, 24 h"></label>
+          <label>Second panel<input id="f-b" type="text" autocomplete="off" spellcheck="false" autocapitalize="off" placeholder="Figure 5A"></label>
+          <label>Printed on it, or what the legend calls it<input id="f-lb" type="text" autocomplete="off" spellcheck="false" autocapitalize="off" placeholder="treated, 48 h"></label>
         </div>
         <fieldset><legend>How the second matches the first</legend>
           <label class="ck"><input id="f-turn" type="checkbox">turned</label>
@@ -162,15 +162,16 @@
           <label class="ck"><input id="f-meth" type="checkbox">the Methods</label>
           <label class="ck"><input id="f-supp" type="checkbox">the supplement</label>
           <label class="ck"><input id="f-corr" type="checkbox">the journal's page, for a correction</label>
+          <label class="ck"><input id="f-pp" type="checkbox">PubPeer, by the DOI</label>
         </fieldset>
-        <label id="f-whyrow" hidden>Both panels carry the same label. What in the paper says they should differ?<input id="f-why" type="text" autocomplete="off" placeholder="Figure 2C gives 12 cells per field for this group, Figure 5B gives 31"></label>
+        <label id="f-whyrow" hidden>Both panels carry the same label. What in the paper says they should differ?<input id="f-why" type="text" autocomplete="off" spellcheck="false" autocapitalize="off" placeholder="Figure 2C gives 12 cells per field for this group, Figure 5B gives 31"></label>
         <fieldset><legend>Who it is for</legend>
           <label class="ck"><input name="f-to" type="radio" value="authors" checked>the authors</label>
           <label class="ck"><input name="f-to" type="radio" value="journal">the journal</label>
           <label class="ck"><input name="f-to" type="radio" value="pubpeer">PubPeer</label>
         </fieldset>
-        <label class="ck gate"><input id="f-gate" type="checkbox">I compared the full-size figures on the journal's website myself, and found the same small things in both panels.</label>
-        <div class="term"><div class="bar"><span>Your message, to revise before you send it</span><button type="button" class="copy" id="f-copy" disabled>Copy</button></div><pre id="f-out" aria-live="polite"></pre></div>
+        <label class="ck gate"><input id="f-gate" type="checkbox">I compared the full-size figures on the journal's website myself, and found the same small things in these two panels. Changing a panel clears this tick.</label>
+        <div class="term"><div class="bar"><span id="f-state" role="status">Your message, to revise before you send it</span><button type="button" class="copy" id="f-copy" disabled>Copy</button></div><pre id="f-out"></pre></div>
       </div>
       <div class="term" id="sample"><div class="bar"><span>A sample message</span></div><pre><span class="c">In Figure 2B, the panel labelled "control, 24 h" and, in Figure 5A, the panel labelled "treated, 48 h" appear to show the same picture, the second turned. I compared the full-size figures on the journal's website (image no. 1: Figure 2 with the panel boxed; image no. 2: Figure 5 with the panel boxed; image no. 3: the two panels side by side). I found no note in the legends or the Methods that the two panels share an image.
 
@@ -185,8 +186,8 @@ Could the authors say whether these two panels come from the same sample?</span>
     </div>
     <div>
       <div class="rows">
-        <div><b>If someone explains it</b><p>Say so in the same place, as visibly as your question. An ordinary explanation is a good outcome.</p></div>
-        <div><b>If the authors answer in full</b><p>Leave it there. A thank-you in public costs a moderator's time.</p></div>
+        <div><b>If someone explains it elsewhere</b><p>In an email, or in a correction: say so under your question, as visibly as the question. An ordinary explanation is a good outcome.</p></div>
+        <div><b>If the authors answer in full where you asked</b><p>Leave it there. A thank-you in public costs a moderator's time.</p></div>
         <div><b>If nobody answers</b><p>That is the usual case. You asked; you owe nothing more.</p></div>
         <div><b>Tell us how it ended, as numbers only</b><p>How many you looked at, and how each ended. No paper, author or journal. <a href="https://github.com/jing-ny/second-look/blob/main/docs/OUTCOMES.md#add-yours">Add yours<svg class="out" aria-hidden="true"><use href="#i-out"/></svg></a>.</p></div>
       </div>
@@ -250,34 +251,41 @@ Could the authors say whether these two panels come from the same sample?</span>
   function val(id) { return $(id).value.replace(/\s+/g, ' ').trim(); }
   function list(a) { return a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' or ' + a[a.length - 1]; }
   function fig(s) { var m = /^(.*?\d+)\s*[A-Za-z]?\b/.exec(s); return m ? m[1] : s; }       // "Figure 2B" -> "Figure 2"
+  function key(s) { return s.toLowerCase().replace(/[\s,;.]+/g, ''); }               // "control, 24 h" and "control 24h" are one label; + and - stay
   function make() {
     var a = val('f-a'), b = val('f-b'), la = val('f-la'), lb = val('f-lb'), why = val('f-why'), how = [], seen = [], to, same, t;
-    same = la && lb && la.toLowerCase() === lb.toLowerCase(); $('f-whyrow').hidden = !same;
+    same = la && lb && key(la) === key(lb); $('f-whyrow').hidden = !same;
     if (!a || !b || !la || !lb) return [false, 'Fill in both panels and what is printed on each.'];
     if (same && !why) return [false, 'Both panels carry the same label. The same sample shown twice is usually an ordinary repeat, and such a question was refused by a moderator before. If something in the paper says the two should differ, write it in the box above. If nothing does, this is a good place to stop.'];
+    if (!$('f-leg').checked) return [false, 'Read the legends of both figures first, and tick where you looked for an explanation.'];
     if (!$('f-gate').checked) return [false, 'Compare the full-size figures on the journal\'s website first, then tick the last box.'];
     if ($('f-turn').checked) how.push('turned'); if ($('f-mirror').checked) how.push('mirrored'); if ($('f-size').checked) how.push('shown at another size');
     if ($('f-leg').checked) seen.push('the legends'); if ($('f-meth').checked) seen.push('the Methods'); if ($('f-supp').checked) seen.push('the supplement');
     to = document.querySelector('input[name="f-to"]:checked').value;
     t = 'In ' + a + ', the panel labelled "' + la + '" and, in ' + b + ', the panel labelled "' + lb + '" appear to show ' +
-        ($('f-part').checked ? 'the same picture in part' : 'the same picture') + (how.length ? ', the second ' + how.join(' and ') : '') + '. ' +
+        ($('f-part').checked ? 'part of the same picture' : 'the same picture') + (how.length ? ', the second ' + list(how).replace(' or ', ' and ') : '') + '. ' +
         'I compared the full-size figures on the journal\'s website (image no. 1: ' + fig(a) + ' with the panel boxed; image no. 2: ' +
         (fig(b) === fig(a) ? 'the same figure with the second panel boxed' : fig(b) + ' with the panel boxed') + '; image no. 3: the two panels side by side' +
         ($('f-part').checked ? ', the shared part marked' : '') + ').';
     if (same) t += ' ' + why.replace(/[.\s]+$/, '') + '.';
     if (seen.length) t += ' I found no note in ' + list(seen) + ' that the two panels share an image.';
     if ($('f-corr').checked) t += ' I found no correction on the journal\'s page for the article.';
-    t += '\n\nCould the authors say whether these two panels ' + (same ? 'were meant to show the same sample' : 'come from the same sample') + (to === 'pubpeer' ? ', and share the original images?' : '?');
+    if ($('f-pp').checked && to !== 'pubpeer') t += ' I found no earlier question about these panels on PubPeer.';
+    t += '\n\nCould the authors say whether these two panels ' + (same ? 'were meant to show the same sample' : 'come from the same sample') + '?';
     if (to === 'authors') t = 'Subject: A question about ' + a + ' and ' + b + ' of your article [title, journal, year]\n\nDear Dr [name],\n\n' + t + '\n\nThank you for your time.\n[your name]';
     if (to === 'journal') t = 'Subject: A question about two figure panels in [title, DOI]\n\nDear editors,\n\n' + t.replace('Could the authors say', 'Could you ask the authors') + '\n\nThank you for your time.\n[your name]';
-    if (!seen.length) return [true, t, 'Tick where you looked for an explanation, so that the message can say so.'];
     return [true, t];
   }
   function show() {
-    var r = make(); out.textContent = r[1] + (r[2] ? '\n\n(' + r[2] + ')' : ''); out.className = r[0] ? 'c' : 'o'; copy.disabled = !r[0] || !navigator.clipboard;
-    copy.dataset.text = r[0] ? r[1] : '';
+    var r = make(), s = r[0] ? 'Your message is ready, to revise before you send it' : 'Your message, to revise before you send it';
+    out.textContent = r[1]; out.className = r[0] ? 'c' : 'o'; copy.disabled = !r[0] || !navigator.clipboard; copy.dataset.text = r[0] ? r[1] : '';
+    if ($('f-state').textContent !== s) $('f-state').textContent = s;      // said once when it becomes ready, not at every key
   }
-  box.addEventListener('input', show); box.addEventListener('change', show);
+  box.addEventListener('input', function (e) {                      // another panel or label is another pair: the tick is for one pair only
+    if (/^f-(a|b|la|lb)$/.test(e.target.id)) $('f-gate').checked = false;
+    show();
+  });
+  box.addEventListener('change', show);
   copy.addEventListener('click', function () {
     navigator.clipboard.writeText(copy.dataset.text).then(function () {
       copy.textContent = 'Copied'; setTimeout(function () { copy.textContent = 'Copy'; }, 1600);
