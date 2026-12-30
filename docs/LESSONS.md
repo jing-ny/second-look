@@ -66,37 +66,45 @@ Aggregate observations only. No paper names. Add yours by PR or by a "lesson" is
   cloud, at a middle scale (blur of 1.5 less blur of 4, at 64 x 64). The blurred colours as they are gave 38 false pairs at 0.8 on
   19,017 pairs of such plots in 73 papers; with the wide blur taken away, 3. This cannot tell two samples with the same populations
   apart, so pairs that agree as printed are not listed from colours, and a plain cloud with one centre can agree with another one.
-- What that pass adds on real papers: 7 pairs for a person in 4 of 220 papers. None is a repeat, and the papers held no reflected
-  plot that we know of. An outer frame and the axes inside it now count as one plot.
+- Which plots count as density plots (#77). The first rule asked for blue and for green or yellow, 5% of the cloud each. It lost the
+  figure behind the issue: there blue is a thin rim, 2 or 3% of the cloud. Lowering the blue share alone to 1% let in 98
+  more plots of the 220 papers, mostly bars, curves and clouds in one shade of green, and turned pairs by colour went from 6 to 41. Now blue may
+  go down to 1% only when at least 10% is red. That lets in 19 more plots and no more pairs. None of the 19 is a density plot, so
+  these papers do not show how often the change helps.
+- What that pass adds on real papers: 11 pairs for a person in 6 of 257 papers. Two of them, in one paper, are real reflections with a
+  plain cause: two shares that add up to 100%, drawn in two plots, are each other upside down. The other nine are not repeats.
+  An outer frame and the axes inside it now count as one plot.
 
   | Papers with pictures | Plots with two axes | Pairs compared | Turned: for a person | As printed: counted only |
   |---|---|---|---|---|
-  | 22 flow cytometry | 1,200 | 17,572 | 2 | 86 |
-  | 69 docking, pathway, specimen | 2,265 | 7,599 | 1 | 12 |
-  | 44 random imaging papers | 1,111 | 1,921 | 0 | 5 |
-  | 48 more (30 of them flow cytometry) | 3,336 | 34,776 | 1 | 293 |
-  | 37 more flow cytometry, drawn after all the values were set | 2,219 | 37,269 | 3 | 190 |
+  | 22 flow cytometry | 1,200 | 17,576 | 2 | 86 |
+  | 69 docking, pathway, specimen | 2,265 | 7,671 | 1 | 12 |
+  | 44 random imaging papers | 1,111 | 1,922 | 0 | 5 |
+  | 48 more (30 of them flow cytometry) | 3,336 | 34,971 | 1 | 293 |
+  | 37 more flow cytometry, not used to set the agreement values | 2,219 | 37,278 | 3 | 190 |
+  | 37 more flow cytometry, first looked at after everything was set | 2,113 | 21,514 | 4 | 95 |
 
-  One pair is two box plots of one style, found by the points. The other six are density plots with one plain cloud, in 3 papers.
+  Of the nine, seven are density plots with one plain cloud, found by the colours, and one more is two different density plots found
+  by the points. The last is two box plots of one style.
   The papers come from Europe PMC searches and one draw from the bucket, with fixed seeds. An earlier version without the limit on
   small marks added 15 pairs on the random papers: 12 of bar charts, 2 of gels, 1 of contour plots, none a repeat.
 - What it finds: one plot was drawn from each flow figure that had one, turned or mirrored 4 ways, given new axes and numbers, and
-  saved again. Plots with points: 71 from the first set, and 75 from the 48 papers. Density colours, with or without points: 159
-  from the flow, pathway and random papers above, and 77 from the 37 papers of the last row, which were not used to set the values.
+  saved again. Plots with points: 71 from the first set, and 75 from the 48 papers. Density colours, with or without points: 163
+  from the flow, pathway and random papers above, 78 from the 37 papers of the fifth row, and 89 from the 37 of the last row.
 
-  | Copy | Points, 71 plots | Points, 75 plots | Density colours, 159 plots | Density colours, 77 plots |
-  |---|---|---|---|---|
-  | same size, JPEG quality 95 | 282 of 284 | 283 of 300 | 591 of 636 | 284 of 308 |
-  | 0.8 of the size, quality 75 | 281 | 273 | 569 | 279 |
-  | 0.7 of the size, quality 40 | 256 | 236 | 524 | 262 |
-  | 0.5 of the size, quality 40 | not tried | not tried | 435 | 237 |
-  | 1.3 times the size, quality 40 | 280 | 286 | not tried | not tried |
+  | Copy | Points, 71 plots | Points, 75 plots | Colours, 163 plots | Colours, 78 plots | Colours, 89 plots, last row |
+  |---|---|---|---|---|---|
+  | same size, JPEG quality 95 | 282 of 284 | 283 of 300 | 609 of 652 | 284 of 312 | 324 of 356 |
+  | 0.8 of the size, quality 75 | 281 | 273 | 585 | 279 | 311 |
+  | 0.7 of the size, quality 40 | 256 | 236 | 545 | 262 | 307 |
+  | 0.5 of the size, quality 40 | not tried | not tried | 456 | 237 | 264 |
+  | 1.3 times the size, quality 40 | 280 | 286 | not tried | not tried | not tried |
 
-  Of the density plots, 44 and 15 had too few separate marks for the first rule and hang on the colours alone. Of their copies,
-  143 of 176 and 44 of 60 were found at the same size, 113 and 39 at 0.7 and quality 40. Most misses are clouds that look much the
-  same in two orientations. All plots drawn had axes that this pass had already found, so this is not a rate for plots in general.
-  No real reflected pair has been tried here, apart from the check by hand in #77. A photograph turned by 90 degrees and mirrored
-  needs nothing new: the ordinary scan finds it in all 8 orientations on a made-up picture.
+  Of the density plots, 44, 16 and 24 had too few separate marks for the first rule and hang on the colours alone. Of their copies,
+  145 of 176, 44 of 64 and 76 of 96 were found at the same size, and 118, 39 and 66 at 0.7 and quality 40. Most misses are clouds that
+  look much the same in two orientations. All plots drawn had axes that this pass had already found, so this is not a rate for plots
+  in general. A photograph turned by 90 degrees and mirrored needs nothing new: the ordinary scan finds it in all 8 orientations on a
+  made-up picture.
 - Planted copies, a first measure of what the scan finds (#43, `scripts/plant_copies.py`, seed 1). 100 panels drawn from 226
   figure images of 24 papers, each planted 11 ways, one change per scan: 1,100 scans. Found means that the pair reached the
   list left for a person.

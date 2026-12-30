@@ -71,8 +71,8 @@ shows the points of another reflected over the diagonal, no pair is proposed (#7
 the lower left (each at least 60 px), takes the area inside, leaves out long straight lines (frames, gates, quadrants), drops areas without scattered points (bar charts, curves), and compares
 every two such areas in 8 orientations: 4 turns, each with and without a mirror. What is compared is the fine detail (blur of 1 less
 blur of 2, at 128 x 128), not the outline of the cloud. A pair is **turned** when one orientation other than as printed agrees by
-0.35 or more and by 0.2 more than the next best. Density plots (a white ground and a solid cloud that runs from blue to green, yellow
-or red) are compared by their colours instead, at 64 x 64 (blur of 1.5 less blur of 4), and must agree by 0.8 or more in the turned
+0.35 or more and by 0.2 more than the next best. Density plots (a white ground and a solid cloud that runs from blue to green or yellow;
+where blue is only a thin rim, with a red core too) are compared by their colours instead, at 64 x 64 (blur of 1.5 less blur of 4), and must agree by 0.8 or more in the turned
 orientation, by 0.2 more than the next best. Turned pairs get a card. `plots.json` says for each pair whether points or colours found it. Pairs that agree **as printed** (0.6 or more) are counted and
 listed in `plots.json` and get no card: most are one embedding coloured by several genes. Colours alone never put a pair in that list.
 

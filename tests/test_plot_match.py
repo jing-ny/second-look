@@ -35,10 +35,11 @@ def plot(p, titles=('CD4', 'CD8'), first=0, size=190, colour=(190, 70, 30), fram
     im = cv2.resize(im, (W, W), interpolation=cv2.INTER_AREA)
     return cv2.imdecode(cv2.imencode('.jpg', im, [cv2.IMWRITE_JPEG_QUALITY, quality])[1], cv2.IMREAD_COLOR) if quality else im
 
-def density(p, titles=('CD4', 'CD8'), first=0, size=150, quality=40, word='P3 41.5%'):
-    """The same axes with a solid cloud coloured by density, a printed word inside, and a grey outer frame, as a small JPEG."""
+def density(p, titles=('CD4', 'CD8'), first=0, size=150, quality=40, word='P3 41.5%', rim=False):
+    """The same axes with a solid cloud coloured by density, a printed word inside, and a grey outer frame, as a small JPEG.
+    rim: most of the cloud is red and blue is only a thin line round it."""
     im = plot(np.zeros((0, 2)), titles, first, size); h = np.histogram2d(1 - p[:, 1], p[:, 0], bins=size, range=[[0, 1], [0, 1]])[0]
-    h = cv2.GaussianBlur(h.astype(np.float32), (0, 0), size / 45); h = h / h.max(); c = cv2.applyColorMap((np.clip(0.12 + 0.88 * h ** 0.6, 0, 1) * 255).astype(np.uint8), cv2.COLORMAP_JET)
+    h = cv2.GaussianBlur(h.astype(np.float32), (0, 0), size / 45); h = h / h.max(); c = cv2.applyColorMap(((np.interp(h, (0.02, 0.05, 0.1, 0.4), (0.3, 0.4, 0.55, 0.95)) if rim else np.clip(0.12 + 0.88 * h ** 0.6, 0, 1)) * 255).astype(np.uint8), cv2.COLORMAP_JET)
     y, x = 13, 47; area = im[y:y + size - 2, x:x + size - 2]; k = h[:size - 2, :size - 2] > 0.02; area[k] = c[:size - 2, :size - 2][k]
     cv2.putText(im, word, (x + 6, y + 16), cv2.FONT_HERSHEY_SIMPLEX, 0.35, (0, 0, 0), 1, cv2.LINE_AA)
     cv2.rectangle(im, (1, 1), (im.shape[1] - 3, im.shape[0] - 3), (110, 110, 110), 1)
@@ -89,10 +90,14 @@ def main():
         assert len(j['turned']) == 1 and not j['as_printed'], f'density plots {seed}: expected the one reflected pair, got {j["turned"]} and {j["as_printed"]}'
         q = j['turned'][0]; assert (q['turn'], q['mirrored']) in ((270, True), (90, True)) and q['by'] == 'colours', q
         j = scan(figure([density(a), density(a, ('FL1', 'FL2'), 2)]))[0]; assert not j['turned'], f'density plots {seed}: a plot shown twice as it is was called turned'
+    a = points(1); x, y = density(a, rim=True), density(diagonal(a), ('FSC-A', 'CD19'), 1, 120, word='P7 8.2%', rim=True)
+    j = scan(figure([x, density(points(21), rim=True)], [y, density(points(41), rim=True)]))[0]
+    assert len(j['turned']) == 1 and j['turned'][0]['by'] == 'colours', f'red clouds with a thin blue rim: {j["turned"]}'
+    teal = x.copy(); k = teal.max(2).astype(int) - teal.min(2) > 40; teal[k] = (150, 140, 20); assert pm.blob(teal, pm.plots(teal)[-1]) is None, 'a cloud in one colour is no density plot'
     im = np.full((400, 400, 3), 255, np.uint8); cv2.line(im, (50, 30), (50, 350), (0, 0, 0), 2); cv2.line(im, (50, 350), (370, 350), (0, 0, 0), 2)
     for i, c in enumerate(((200, 60, 30), (40, 40, 210), (60, 170, 60))): cv2.rectangle(im, (80 + 90 * i, 150 + 40 * i), (140 + 90 * i, 335), c, -1)
     assert pm.blob(im, pm.plots(im)[0]) is None, 'coloured bars are no density plot'
     print(f'ok: 6 reflected plots reported among 30 made-up plots and no other pair; the ordinary scan lists {ordinary} pair(s) in the last figure; '
-          'all orientations named rightly; other samples of the same clouds not reported; 6 reflected density plots reported among 30, each counted once')
+          'all orientations named rightly; other samples of the same clouds not reported; 6 reflected density plots reported among 30, each counted once, and 1 with a thin blue rim')
 
 if __name__ == '__main__': main()

@@ -72,7 +72,8 @@ def area(im, b):
 
 def blob(im, b):
     """BLOB_N x BLOB_N x 3 map of the coloured ink of a density plot, 0 to 1. None for anything else: the ground must be white and
-    the largest coloured piece must run from blue to green, yellow or red. Black words, gates and numbers are left out."""
+    the largest coloured piece must run from blue to green or yellow. Where blue is only a thin rim, it must have a red core too, or
+    plots in one shade of green would pass. Black words, gates and numbers are left out."""
     c = im[b[1] + 3:b[3] - 3, b[0] + 3:b[2] - 3]
     if (c.min(2) > 225).mean() < PLOT_BLOB_WHITE: return None
     m = (c.max(2).astype(np.int16) - c.min(2) > 40).astype(np.uint8)
@@ -80,8 +81,9 @@ def blob(im, b):
     if n < 2: return None
     i = 1 + int(st[1:, 4].argmax())
     if st[i, 4] < PLOT_BLOB_SIZE * m.size: return None
-    hue = cv2.cvtColor(c, cv2.COLOR_BGR2HSV)[..., 0][lab == i]             # OpenCV's scale: green 60, blue 120
-    if min(((hue >= 98) & (hue <= 135)).mean(), ((hue >= 20) & (hue < 98)).mean()) < PLOT_BLOB_HUES: return None
+    hue = cv2.cvtColor(c, cv2.COLOR_BGR2HSV)[..., 0][lab == i]             # OpenCV's scale: red 0 and 180, green 60, blue 120
+    blue, middle, red = ((hue >= 98) & (hue <= 135)).mean(), ((hue >= 20) & (hue < 98)).mean(), ((hue < 20) | (hue >= 160)).mean()
+    if middle < PLOT_BLOB_HUES or blue < (PLOT_BLOB_RIM if red >= PLOT_BLOB_CORE else PLOT_BLOB_HUES): return None
     return cv2.resize((255 - c).astype(np.float32) * m[..., None], (BLOB_N, BLOB_N), interpolation=cv2.INTER_AREA) / 255
 
 def orientations(a):
