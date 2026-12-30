@@ -13,7 +13,7 @@ This is a second, separate pass for such plots:
   3. Compare the fine detail (the scattered points, not the outline of the cloud) of every two plots of one folder in the
      eight orientations, allowing a shift of a few percent. The outline alone does not work: two samples with the same
      populations agree in it as well as one sample with itself (docs/LESSONS.md).
-     Density plots (solid clouds coloured from blue to red) have few separate marks. Their colours are compared instead, at
+     Density plots (solid clouds coloured from blue or violet to red) have few separate marks. Their colours are compared instead, at
      BLOB_N x BLOB_N and at a middle scale: the colour levels draw the inside of the cloud, not only its outline.
   4. "turned": one orientation other than as printed agrees (PLOT_TURNED) and stands far above the next best (PLOT_GAP).
      Colours must agree better (PLOT_BLOB_TURNED).
@@ -72,8 +72,7 @@ def area(im, b):
 
 def blob(im, b):
     """BLOB_N x BLOB_N x 3 map of the coloured ink of a density plot, 0 to 1. None for anything else: the ground must be white and
-    the largest coloured piece must run from blue to green or yellow. Where blue is only a thin rim, it must have a red core too, or
-    plots in one shade of green would pass. Black words, gates and numbers are left out."""
+    the largest coloured piece must run from violet or blue to green or yellow. Black words, gates and numbers are left out."""
     c = im[b[1] + 3:b[3] - 3, b[0] + 3:b[2] - 3]
     if (c.min(2) > 225).mean() < PLOT_BLOB_WHITE: return None
     m = (c.max(2).astype(np.int16) - c.min(2) > 40).astype(np.uint8)
@@ -81,9 +80,8 @@ def blob(im, b):
     if n < 2: return None
     i = 1 + int(st[1:, 4].argmax())
     if st[i, 4] < PLOT_BLOB_SIZE * m.size: return None
-    hue = cv2.cvtColor(c, cv2.COLOR_BGR2HSV)[..., 0][lab == i]             # OpenCV's scale: red 0 and 180, green 60, blue 120
-    blue, middle, red = ((hue >= 98) & (hue <= 135)).mean(), ((hue >= 20) & (hue < 98)).mean(), ((hue < 20) | (hue >= 160)).mean()
-    if middle < PLOT_BLOB_HUES or blue < (PLOT_BLOB_RIM if red >= PLOT_BLOB_CORE else PLOT_BLOB_HUES): return None
+    hue = cv2.cvtColor(c, cv2.COLOR_BGR2HSV)[..., 0][lab == i]             # OpenCV's scale: green 60, blue 120, violet 140
+    if min(((hue >= 98) & (hue < 160)).mean(), ((hue >= 20) & (hue < 98)).mean()) < PLOT_BLOB_HUES: return None
     return cv2.resize((255 - c).astype(np.float32) * m[..., None], (BLOB_N, BLOB_N), interpolation=cv2.INTER_AREA) / 255
 
 def orientations(a):
