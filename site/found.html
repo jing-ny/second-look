@@ -251,7 +251,7 @@ Could the authors say whether these two panels come from the same sample?</span>
   function val(id) { return $(id).value.replace(/\s+/g, ' ').trim(); }
   function list(a) { return a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' or ' + a[a.length - 1]; }
   function fig(s) { var m = /^(.*?\d+)\s*[A-Za-z]?\b/.exec(s); return m ? m[1] : s; }       // "Figure 2B" -> "Figure 2"
-  function key(s) { return s.toLowerCase().replace(/[\s,;.]+/g, ''); }               // "control, 24 h" and "control 24h" are one label; + and - stay
+  function key(s) { return s.toLowerCase().replace(/[\s;]+|[,.](?!\d)/g, ''); }    // "control, 24 h" and "control 24h" are one label; 1.5 and 15 are not, nor + and -
   function make() {
     var a = val('f-a'), b = val('f-b'), la = val('f-la'), lb = val('f-lb'), why = val('f-why'), how = [], seen = [], to, same, t;
     same = la && lb && key(la) === key(lb); $('f-whyrow').hidden = !same;
