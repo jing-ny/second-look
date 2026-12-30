@@ -81,7 +81,7 @@ Aggregate observations only. No paper names. Add yours by PR or by a "lesson" is
   figure behind the issue. Lowering the blue share to 1% let in 98 more plots of 220 papers, mostly bars, curves and clouds in one
   shade of green, and turned pairs by colour went from 6 to 41. Asking for a red core with little blue added no pair, and still lost
   the figure. The shares measured on it (blue 2 to 3%, green to yellow 30%, red about 1%) leave two thirds of the cloud in the one
-  band that no rule looked at: violet. Its colours run from violet to yellow, and blue is only the step between. The rule now takes
+  band that no rule looked at: violet. So its colours seem to run from violet to yellow, with blue as the step between. The rule now takes
   blue and violet together as the low end. On 257 papers that lets in 52 more plots, none of them a density plot of this kind, and no
   more pairs. So these papers show that the change does little harm, not how often it helps. List all shares, with what is left over,
   before moving a limit.
