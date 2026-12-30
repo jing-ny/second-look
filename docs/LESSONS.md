@@ -44,8 +44,15 @@ Aggregate observations only. No paper names. Add yours by PR or by a "lesson" is
 - The axis rule (steps, logs) left out 2,181 columns there, and 884 pairs of axes still came through: times, wavelengths and
   concentrations with uneven or rounded steps. In 731 of the 884 the column's own heading says so ("Time", "Wavelength",
   "Axis"). The script reads that heading as the label and does not use it.
-- A first recall pass on notice-named problems (E2) is humbling at figure level: 8 of 44 named figures had a tier-1 pair on
-  their page. Many notices concern figures whose files are no longer in the open-access bucket.
+- A first recall pass on notice-named problems (E2) looked humbling at figure level: 8 of 44 named figures had a tier-1
+  pair on their page. It read too low, because nobody checked whether the file still showed the repeat.
+- Before counting a miss on a corrected paper, look at the file. Of 79 papers whose notice names two panels, the
+  open-access bucket already held the corrected figure in 27, and the named figure was not among the scanned pictures in
+  12. Only 35 still showed the repeat. On those the named pair was on the list for a person in 21 (about six in ten).
+- The largest cause of a miss on those 35 was not blots. Four pairs were the same field moved sideways, matched on many
+  points over more than half of the panel, and typed "different" because the pixels disagree: another brightness, arrows
+  drawn on, another colour overlay (#92). Flow plots were three, blot strips two. Passing every such "different" pair
+  would add 167 cards in 37 of 157 papers, so the fix has to tell them apart, not only let them through.
 - Two groups of authors, each asked about a pair that these scripts listed, replied that a picture had been used by mistake.
   One wrote that the journal had been asked for a correction, the other that it would be. Neither paper is named here until
   a correction is published, and two replies say nothing about how often a listed pair is a mistake.

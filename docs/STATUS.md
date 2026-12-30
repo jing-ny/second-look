@@ -1,7 +1,7 @@
 # Status
 
 **Early, usable, not validated.** Every part below runs and has tests that need no network. None of the thresholds is
-validated, and recall on real published problems is barely measured. Treat every output as a lead for a person to check.
+validated, and recall on real published problems is measured once, on 35 papers. Treat every output as a lead for a person to check.
 
 Updated 2026-12-26. Numbers behind this: [LESSONS.md](LESSONS.md). Open questions: [../EXPERIMENTS.md](../EXPERIMENTS.md).
 
@@ -26,9 +26,17 @@ Updated 2026-12-26. Numbers behind this: [LESSONS.md](LESSONS.md). Open question
 
 - **False flags on ordinary papers (E1):** 60 random open-access papers picked with `pick_sample.py`; the table of tier-1
   pairs per paper is not written yet.
-- **Recall on published problems (E2):** a first, coarse pass on 24 papers whose correction notice names a repeated image
-  panel: of 44 named figures, 8 had a tier-1 pair on their page. That is figure level, not panel level, and the panel-level
-  count is still open. Retracted papers mostly keep no figures in the open-access bucket, which limits this test.
+- **Recall on published problems (E2):** one pass at panel level, on correction notices from 2026 that name two panels
+  of one paper as showing the same picture. Of 86 such papers, 79 were scanned (6 had too many pictures for the scan and
+  1 had no PDF in the bucket). A model that had not seen the scan's answer then opened the pictures of each paper. In 35
+  the repeat was still in the file; in 27 the bucket already held the corrected figure; in 12 the named figure was not
+  among the scanned pictures; 5 could not be judged. **Of the 35, the named pair was on the list for a person in 21,
+  was found but set aside in 7, and was never compared in 7.** That is about six in ten, on 35 papers, judged by models
+  and not yet by a person. The misses by cause: the same field moved sideways at another brightness or with marks drawn
+  on, typed "different" (4, #92); flow plots (3, #77); blot strips across two figures (2, #2); a shared region under the
+  size limits (2); panels not cut apart or cut wrongly (2); a pale picture with an inset box, across two figures (1).
+  An earlier figure-level pass (8 of 44 named figures) did not check whether the file still held the repeat, so it read
+  too low.
 - **Label reading (E3):** too few cards to give an agreement rate. The 23 scored cards were drawn before the two panels of
   a pair were renamed from A and B to first and second, on the cards and in the skill.
 - **Data tables (E10):** hits on 14 papers sorted by hand (see METHOD.md); a random sample of 30 is still open.
