@@ -7,7 +7,8 @@ For a paper from the PMC open-access bucket, `prep_pdf_figs.py` takes the images
 supplementary PDFs, and the image files (TIFF, JPEG, PNG) that the article's XML lists as supplementary material. It leaves
 out the figure files that the XML lists under `<fig>`: on 23 papers those were the web-size copies, about 800 px on the long
 side against about 2,000 px inside the PDF, and one seventh of the pixels. Supplementary files in other formats (Word,
-PowerPoint, archives) are not opened.
+PowerPoint, archives) are not opened. A paper with more than 45 pictures is not scanned; supplementary image files are left
+out, the last in the order of their file names first, where they would take a paper over that limit, and the line that `run_paper.sh` prints says how many.
 
 The small figure files are still used, to say which figure a picture is. `figure_names.py` compares each scanned picture
 with them as a 48 × 48 grey thumbnail and, on a match (correlation ≥ 0.9, nearly the same shape), gives the picture the
@@ -102,7 +103,7 @@ Values live in `scripts/thresholds.py`; `tests/test_triage.py` has one synthetic
 | flat | a few grey levels dominate (tables, icons, charts, text) |
 | overlap | two boxes of one image that intersect |
 | different | after fitting, blurred grey correlation in the matched region < 0.8 |
-| channel | picture matches but one colour channel is absent or different. A channel that is faint in both panels (under a third of the strongest channel's spread) is not counted: heavy JPEG saving scrambles it. Exception, to tier 1: with ≥ 30 points, one channel agrees (≥ 0.95) while another, about as strong in both panels, does not (< 0.6): one staining layer the same, another not. `triage.json` keeps each channel's spread and correlation under `channels` |
+| channel | picture matches but one colour channel is absent or different. A channel that is faint in both panels (under a third of the strongest channel's spread) is not counted: heavy JPEG saving scrambles it. Exception, to tier 1, also for a pair typed "different": with ≥ 30 points over ≥ 15% of the smaller panel, one channel agrees (≥ 0.95) while another, about as strong in both panels, does not (< 0.6): one staining layer the same, another not. For this exception alone, the near-white parts of either panel are left out, because white labels, arrows and scale bars are in every channel and would make an empty channel agree; where a merge is so bright that it turns white, that part is left out too. The weakest channel (`min_channel`) is still measured with the white parts in. `triage.json` keeps each channel's spread and correlation, measured without them, under `channels` |
 | label | matched region < 15% of the smaller panel |
 | partial | < 30 points and the panels differ outside the matched region |
 | similar | correlation < 0.95 or weakest channel < 0.90, unless the match is strong: ≥ 100 points over ≥ 30% of the smaller panel, correlation ≥ 0.90, and no colour channel more than 0.03 below it. A strong match goes to tier 1 |
