@@ -88,10 +88,13 @@ Aggregate observations only. No paper names. Add yours by PR or by a "lesson" is
   papers, and both are look-alikes, not repeats (a flow plot, letters of an alignment). In papers with more than 8 pairs
   each takes the card of another pair, so the number of cards stays 102. On 24 papers with a published notice it moves
   none of 120. On the made-up print of the 40 panels all 12 "similar" pairs at a correlation around 0.87 now go to a
-  person, 6 of 6 at 0.72, and 5 of 8 where the print is tiny. No real pair of this kind has been found yet, so what is
-  shown is that the rule works on made-up print and costs little. One session chose the rule and counted it on the same
-  54 papers; on 1,200 made-up pairs on a light ground, and on 150 pairs of two pictures under the same large print, it
-  moves none.
+  person, 6 of 6 at 0.72, and 5 of 8 where the print is tiny. One session chose the rule and counted it on the same 54
+  papers. A second session, which did not write it, counted it on 118 other open-access papers: 8 of 436 "similar" pairs
+  move, in 5 papers. Two of them are what the rule is for, one field under different small white print, and both are
+  ordinary (a stain beside its merge). The other 6 are false: 3 flow histograms with one frame and 3 words in drawings.
+  Cards at 8 a paper go from 283 to 285, and in three more places a histogram pair takes the card of another pair. So
+  over both counts 2 of the 10 moved pairs show one field, and none of them points to a mistake. On 1,200 made-up pairs
+  on a light ground, and on 150 pairs of two pictures under the same large print, it moves none.
 - Two groups of authors, each asked about a pair that these scripts listed, replied that a picture had been used by mistake.
   One wrote that the journal had been asked for a correction, the other that it would be. Neither paper is named here until
   a correction is published, and two replies say nothing about how often a listed pair is a mistake.
