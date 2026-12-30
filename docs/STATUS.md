@@ -1,9 +1,9 @@
 # Status
 
 **Early, usable, not validated.** Every part below runs and has tests that need no network. None of the thresholds is
-validated, and recall on real published problems is barely measured. Treat every output as a lead for a person to check.
+validated, and recall on real published problems is measured once, on 35 papers. Treat every output as a lead for a person to check.
 
-Updated 2026-12-26. Numbers behind this: [LESSONS.md](LESSONS.md). Open questions: [../EXPERIMENTS.md](../EXPERIMENTS.md).
+Updated 2026-12-30. Numbers behind this: [LESSONS.md](LESSONS.md). Open questions: [../EXPERIMENTS.md](../EXPERIMENTS.md).
 
 ## Parts
 
@@ -26,9 +26,24 @@ Updated 2026-12-26. Numbers behind this: [LESSONS.md](LESSONS.md). Open question
 
 - **False flags on ordinary papers (E1):** 60 random open-access papers picked with `pick_sample.py`; the table of tier-1
   pairs per paper is not written yet.
-- **Recall on published problems (E2):** a first, coarse pass on 24 papers whose correction notice names a repeated image
-  panel: of 44 named figures, 8 had a tier-1 pair on their page. That is figure level, not panel level, and the panel-level
-  count is still open. Retracted papers mostly keep no figures in the open-access bucket, which limits this test.
+- **Recall on published problems (E2):** one pass at panel level, on correction notices from 2026 that name two panels
+  of one paper as showing the same picture. One pair is counted per paper: the first that the notice names. Of 86 such
+  papers, 79 were scanned without the notice (6 had too many pictures for the scan and 1 had no PDF in the bucket).
+  Models then opened the pictures of each paper, first to say whether the repeat is still in the file, then whether the
+  scan had listed it. In 35 the repeat was still in the file; in 27 the bucket already held the corrected figure; in 12
+  the named figure was not among the scanned pictures; 5 could not be judged. **Of the 35, the named pair was on the
+  list for a person in 21, was found but set aside in 7, and was never compared in 7.** That is 60% (95% interval 44% to
+  74%), on 35 papers. A second model checked 24 of the 35 against the notices,
+  all 14 misses among them, and agreed. The 27, the 12 and the 5 have not been checked a second time by eye. By date,
+  22 of the 27 "already corrected" have figure files in the bucket that are newer than the notice; 5 have older files,
+  so for those the call rests on the model's eye alone. If all 5 were misses, the count would be 21 of 40.
+  The misses, by the step that lost them. Seven were never compared, because a named panel was not cut out as a panel of
+  its own: three flow plots (#77), two blot strips (#2), one pale tissue picture, and one tight grid. Four were typed
+  "different" (#92). In three of those the pictures agree, and white print (a scale bar, a label, arrows, the gaps
+  between pictures) made the difference. The fourth has another colour overlay. Three were set aside by a limit: a
+  shared region under 15% of the panel, too few matched points, and one colour channel that differs.
+  An earlier figure-level pass (8 of 44 named figures) did not check whether the file still held the repeat, so it read
+  too low.
 - **Label reading (E3):** too few cards to give an agreement rate. The 23 scored cards were drawn before the two panels of
   a pair were renamed from A and B to first and second, on the cards and in the skill.
 - **Data tables (E10):** hits on 14 papers sorted by hand (see METHOD.md); a random sample of 30 is still open.
