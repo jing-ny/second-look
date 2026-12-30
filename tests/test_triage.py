@@ -188,10 +188,10 @@ def dark(seed):
     """A micrograph on a dark ground: nothing in it is near white, so white print on it stands apart."""
     return np.uint8(texture(seed, bg=40) * 0.7)
 
-def few(seed, n):
+def few(seed, n, colour=(0, 150, 0)):
     """A blue picture on black with n bright cells of another colour on top: a channel, or its merge with a sparse second one."""
     im = np.zeros((220, 220, 3), np.uint8); im[..., 0] = cv2.cvtColor(dark(seed), cv2.COLOR_BGR2GRAY) * 2; r = np.random.default_rng(seed + 1)
-    for _ in range(n): cv2.circle(im, (int(r.integers(15, 205)), int(r.integers(15, 205))), 5, (0, 150, 0), -1)   # faint beside the blue: a minor channel
+    for _ in range(n): cv2.circle(im, (int(r.integers(15, 205)), int(r.integers(15, 205))), 5, colour, -1)   # faint beside the blue: a minor channel
     return im
 
 def pieces(*groups):
@@ -216,6 +216,15 @@ def bar(im):
     cv2.putText(im, 'Control', (8, 34), cv2.FONT_HERSHEY_SIMPLEX, 1.0, (255, 255, 255), 3)
     return im
 
+def dot(im):
+    """The same picture with one small white bar on it, no text (#101)."""
+    im = im.copy(); cv2.rectangle(im, (170, 204), (208, 208), (255, 255, 255), -1); return im
+
+def little(im):
+    """The same picture with a small white scale bar and a two-letter label: the grey correlation stays over 0.8 (#101)."""
+    im = im.copy(); cv2.rectangle(im, (160, 202), (208, 207), (255, 255, 255), -1)
+    cv2.putText(im, 'WT', (8, 26), cv2.FONT_HERSHEY_SIMPLEX, 0.7, (255, 255, 255), 2); return im
+
 def arrows(im):
     """The same picture with a white time label and white arrowheads printed on it (#92)."""
     im = im.copy(); cv2.putText(im, '24 h', (120, 40), cv2.FONT_HERSHEY_SIMPLEX, 1.1, (255, 255, 255), 3)
@@ -238,6 +247,9 @@ CASES = [  # (paper id, expected type of the strongest hit, figure)
     ('LIGHT', 'different', lambda: figure(pieces((127, 3), (1127, 8)), pieces((127, 3), (2127, 8)))),   # a light ground: three pieces shared, eight more in each panel only
     ('MIDDLE', 'different', lambda: figure(dark(76), middle(76, 77))),                               # one picture with another in its middle: the channels do not agree
     ('BARONLY', 'different', lambda: figure(bar(dark(73)), bar(dark(74)))),                           # two pictures under the same white print stay set aside
+    ('SMALLBAR', 'tier1', lambda: figure(dark(78), little(dark(78)))),                                # one picture, a small white bar and a short label on one copy (#101)
+    ('SMALLFEW', 'similar', lambda: figure(dot(few(81, 0)), few(81, 5, (0, 0, 100)))),               # a picture beside its merge with a few faint red cells, and a small white bar, stays set aside
+    ('SMALLLIT', 'similar', lambda: figure(pieces((101, 8), (1101, 1)), pieces((101, 8), (2101, 1)))),   # a light ground: eight pieces shared, one more in each panel only
     ('LABEL', 'label', lambda: figure(labelled(21), labelled(22))),
     ('WORD', 'label', lambda: figure(word_box('ARG 128'), word_box('ARG 128'))),                        # printed word in a shaded drawing box (#76)
     ('SHORTWORD', 'label', lambda: figure(word_box('AR2', w=74), word_box('AR3', w=74))),               # 2-letter shared prefix across two gene boxes (#76)
@@ -315,6 +327,13 @@ def main():
     assert tier(dict(type='same', inliers=f_ab['refit_inliers'], angle=0.0, scale=f_ab['stretch_x'], flip=False, **f_ab)) == 'tier1'
     assert tier(dict(type='same', inliers=f_ba['refit_inliers'], angle=0.0, scale=f_ba['stretch_x'], flip=False, **f_ba)) == 'tier1'
     print('ok   triage.graphic handles bool, uint8, dtype/channel, empty masks and both panel orders cleanly')
+    # small white print (#101): the made-up case is the one the issue describes, and every condition is needed
+    a, b = dark(78), little(dark(78)); m = triage.measure(a, b, False); t = dict(m, type='same', inliers=m['refit_inliers'], angle=0.0, scale=1.0, flip=False)
+    assert 0.8 <= t['zncc'] < 0.95 <= t['zncc_not_white'] and t['points_not_white'] >= 30 and tier(t) == 'tier1', t
+    grey = lambda r: {c: dict(v, r=r) for c, v in t['channels'].items()}
+    for less in (dict(zncc_not_white=0.94), dict(points_not_white=29), dict(not_white=0.49), dict(channels=grey(0.89)), dict(channels={})): assert tier({**t, **less}) == 'similar', less
+    assert tier({k: v for k, v in t.items() if k not in ('zncc_not_white', 'points_not_white')}) == 'similar'   # a triage.json from before the change is sorted as before
+    print('ok   small white print: each condition alone keeps the pair set aside')
     if bad: sys.exit(f'{bad} check(s) failed')
 
 if __name__ == '__main__': main()

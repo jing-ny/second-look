@@ -12,6 +12,9 @@ usage: tiers.py <work root> <out prefix> <PMCID> [<PMCID> ...]
            under half of the matched region is left (a light ground)
   similar  blurred grey correlation under 0.95 or weakest colour channel under 0.90 (same layout, different data:
            embedding plots coloured by another gene, one animal at another time point, recoloured channels)
+  similar, small print   an exception to "similar" (#101): the white print is smaller, so the grey correlation stays at 0.8 or
+           more and the pair is typed "same". With near-white pixels left out it meets the limits of tier 1 itself (grey 0.95,
+           channels 0.90, and the conditions of #92), and 30 or more consistent points lie outside the print -> tier1
   strong   an exception to "similar" (#75): 100 or more consistent points over 30% of the smaller panel, grey correlation
            0.90 or more and every colour channel within 0.03 of it -> tier1 (on pictures printed in grey the channel
            condition always holds, because the channels are equal)
@@ -54,6 +57,10 @@ def under_print(t):
     one_sided = any(max(v['spread_a'], v['spread_b']) >= CH_EMPTY_STD and min(v['spread_a'], v['spread_b']) < CH_WEAK_RATIO * max(v['spread_a'], v['spread_b']) for v in every)
     if t.get('not_white', 0) < UNDER_PRINT_SHARE: return False   # a light ground: most of the region is left out, and what only one panel has goes with it
     return bool(c and not one_sided and all(v['r'] >= UNDER_PRINT for v in c) and any(max(v['spread_a'], v['spread_b']) >= UNDER_PRINT_SPREAD for v in c))
+def small_print(t):
+    """The same, with less white print: the pair is typed "same" and only just misses tier 1. The points have to lie on the picture:
+    two plots, or two pictures under the same print, also match on the print itself."""
+    return bool(under_print(t) and t.get('zncc_not_white', 0) >= SIMILAR_ZNCC and t.get('points_not_white', 0) >= PARTIAL_INLIERS)
 def tier(t):
     if t['type'] == 'different' and under_print(t) and t['overlap_share'] >= LABEL_SHARE and t['inliers'] >= PARTIAL_INLIERS and not graphic_match(t): return 'tier1'   # #92
     if t['type'] in ('channel', 'different') and layer(t) and t['overlap_share'] >= LABEL_SHARE and t['inliers'] >= PARTIAL_INLIERS and not graphic_match(t): return 'tier1'   # not on a handful of points: heat-map cells do this
@@ -62,6 +69,7 @@ def tier(t):
     if t.get('zncc_whole', 1) < PARTIAL_ZNCC_WHOLE and t['inliers'] < PARTIAL_INLIERS: return 'partial'   # few points in a small region, rest of the panels differ (imaging stage, holder)
     if moved(t) and t['inliers'] >= MOVED_INLIERS: return 'tier1'          # many consistent points after a rotation, mirror or rescale
     if strong(t): return 'tier1'                                           # very many points on one placement and no channel apart from the grey picture
+    if small_print(t): return 'tier1'                                      # only white print on one panel kept it under the limits below (#101)
     if t['zncc'] < SIMILAR_ZNCC or t['min_channel'] < SIMILAR_CHANNEL: return 'similar'
     return 'tier1'
 if __name__ == '__main__':

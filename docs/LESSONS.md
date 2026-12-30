@@ -78,8 +78,20 @@ Aggregate observations only. No paper names. Add yours by PR or by a "lesson" is
   matched in it was the print: 10 of the 1786 move, and the other ten are the same pairs as before. On the 16 papers
   that had moved a pair, triaged again, every one of 4414 hits is sorted as under #76's rules alone, except where this
   rule fires.
-  Not helped: smaller print. With a grey correlation of 0.8 to 0.95 the pair is typed "similar" and this rule is never
-  asked. With white print put on 40 real dark panels, that was 12 of the 40 at a correlation around 0.87.
+  Not helped by it: smaller print. With a grey correlation of 0.8 to 0.95 the pair is sorted "similar" and this rule is
+  never asked. With white print put on 40 real dark panels, that was 12 of the 40 at a correlation around 0.87.
+- For smaller white print the same conditions are not enough (#101). On 54 randomly drawn papers they would move 17 of
+  212 "similar" pairs, in 8 papers, and in none of them was it print that hid a repeat: flow plots matched on their
+  white axes and numbers, sequence alignments, rows of scans with arrowheads, one field in two stains. So the rule asks
+  two more things, with near white left out: the grey correlation has to reach the limit of tier 1 itself (0.95), and 30
+  or more of the consistent points have to lie on the picture and not on the print. That moves 2 of the 212, in 2
+  papers, and both are look-alikes, not repeats (a flow plot, letters of an alignment). In papers with more than 8 pairs
+  each takes the card of another pair, so the number of cards stays 102. On 24 papers with a published notice it moves
+  none of 120. On the made-up print of the 40 panels all 12 "similar" pairs at a correlation around 0.87 now go to a
+  person, 6 of 6 at 0.72, and 5 of 8 where the print is tiny. No real pair of this kind has been found yet, so what is
+  shown is that the rule works on made-up print and costs little. One session chose the rule and counted it on the same
+  54 papers; on 1,200 made-up pairs on a light ground, and on 150 pairs of two pictures under the same large print, it
+  moves none.
 - Two groups of authors, each asked about a pair that these scripts listed, replied that a picture had been used by mistake.
   One wrote that the journal had been asked for a correction, the other that it would be. Neither paper is named here until
   a correction is published, and two replies say nothing about how often a listed pair is a mistake.
