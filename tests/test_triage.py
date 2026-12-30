@@ -87,6 +87,30 @@ def printed(seed):
     cv2.putText(im, 'Merge', (6, 24), cv2.FONT_HERSHEY_SIMPLEX, 0.75, (255, 255, 255), 2)
     return im
 
+def dark(seed):
+    """A micrograph on a dark ground: nothing in it is near white, so white print on it stands apart."""
+    return np.uint8(texture(seed, bg=40) * 0.7)
+
+def few(seed, n):
+    """A blue picture on black with n bright cells of another colour on top: a channel, or its merge with a sparse second one."""
+    im = np.zeros((220, 220, 3), np.uint8); im[..., 0] = cv2.cvtColor(dark(seed), cv2.COLOR_BGR2GRAY) * 2; r = np.random.default_rng(seed + 1)
+    for _ in range(n): cv2.circle(im, (int(r.integers(15, 205)), int(r.integers(15, 205))), 5, (0, 150, 0), -1)   # faint beside the blue: a minor channel
+    return im
+
+def bar(im):
+    """The same picture with a white scale bar, its text and a white label printed on it (#92)."""
+    im = im.copy(); cv2.rectangle(im, (118, 186), (206, 198), (255, 255, 255), -1)
+    cv2.putText(im, '100 um', (112, 176), cv2.FONT_HERSHEY_SIMPLEX, 0.8, (255, 255, 255), 2)
+    cv2.putText(im, 'Control', (8, 34), cv2.FONT_HERSHEY_SIMPLEX, 1.0, (255, 255, 255), 3)
+    return im
+
+def arrows(im):
+    """The same picture with a white time label and white arrowheads printed on it (#92)."""
+    im = im.copy(); cv2.putText(im, '24 h', (120, 40), cv2.FONT_HERSHEY_SIMPLEX, 1.1, (255, 255, 255), 3)
+    for x, y in ((40, 70), (150, 120), (70, 170), (180, 190), (110, 90)):
+        cv2.fillConvexPoly(im, np.array([(x, y), (x - 22, y - 9), (x - 22, y + 9)], np.int32), (255, 255, 255))
+    return im
+
 CASES = [  # (paper id, expected type of the strongest hit, figure)
     ('FLAT', 'flat', lambda: figure(icon(), icon())),
     ('CHANNEL', 'channel', lambda: figure(texture(11), nochannel(texture(11)))),
@@ -96,6 +120,10 @@ CASES = [  # (paper id, expected type of the strongest hit, figure)
     ('STRONGER', 'channel', lambda: figure(composite(53, 5, red_seed=6, red=0.12), composite(53, 5, red_seed=7, red=0.45))),   # red differs, and is far stronger on one side
     ('FAINT', 'tier1', lambda: figure(composite(54, 8, blue=0.12), jpeg(composite(54, 8, blue=0.12), 40))),        # a faint channel, saved hard as JPEG (#78)
     ('PRINT', 'channel', lambda: figure(printed(61), printed(62))),                                  # green agrees only through the white print on both
+    ('WHITEBAR', 'tier1', lambda: figure(dark(71), bar(dark(71)))),                                   # one picture, a white scale bar and labels on one copy (#92)
+    ('ARROWS', 'tier1', lambda: figure(bar(dark(72)), arrows(dark(72)))),                             # one picture under two different sets of white print (#92)
+    ('FEWCELLS', 'different', lambda: figure(bar(few(75, 0)), few(75, 5))),                          # a picture beside its merge with a few cells in another colour stays set aside
+    ('BARONLY', 'different', lambda: figure(bar(dark(73)), bar(dark(74)))),                           # two pictures under the same white print stay set aside
     ('LABEL', 'label', lambda: figure(labelled(21), labelled(22))),
     ('PARTIAL', 'partial', lambda: figure(strip(31), strip(32))),
     ('SIMILAR', 'similar', lambda: figure(cloud(False), cloud(True))),
