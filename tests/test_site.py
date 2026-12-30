@@ -2,7 +2,7 @@
 1. Nothing loads from another server: every picture, font, stylesheet and script a page uses is a file in site/ that exists.
 2. The scripts send nothing and store nothing, and none comes from a file.
 3. Each font the stylesheet names is there, with its licence text.
-4. The four pages link to each other, start with a link that skips to the content, and close their tags in order.
+4. The pages link to each other, start with a link that skips to the content, and close their tags in order.
 5. The example is real: scanning site/img/example-figure.jpg again gives one pair, panels B and F, and the numbers the pages
    quote are the ones in site/img/example.json, which site/make_figures.py wrote from that scan. The lines of the report
    that the home page shows are in the example report word for word.
@@ -12,7 +12,7 @@ run: python tests/test_site.py"""
 import json, os, re, subprocess, sys, tempfile
 from html.parser import HTMLParser
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'); SITE = os.path.join(ROOT, 'site')
-PAGES = ('index.html', 'authors.html', 'readers.html', 'testing.html', 'roadmap.html')
+PAGES = ('index.html', 'authors.html', 'readers.html', 'found.html', 'testing.html', 'roadmap.html')
 # what testing.html says, and the words of the note it comes from (compared with runs of blanks made one)
 MEASURED = (
     ('20<small>of 20</small>', 'METHOD.md', '20 planted copies rotated, rescaled, mirrored or partly overlapping): all 20 kept'),
@@ -122,6 +122,18 @@ def main():
     words = 'two were confirmed, for one the journal has opened a case, thirteen have no reply yet and one comment was refused'
     assert words in testing and '| No reply from the authors or the journal yet | 13 |' in outcomes and '| The journal replied that it has opened a case; no reply from the authors yet | 1 |' in outcomes and 'ten of those eleven have not replied' in testing, \
         'site/testing.html ("What it does not show") and docs/OUTCOMES.md no longer give the same counts: change both, then this line'
+    found, nxt = read('found.html'), open(os.path.join(ROOT, 'docs', 'NEXT.md'), encoding='utf-8').read()
+    said = 'Of 17 questions we raised, the authors confirmed a mistake in 2, a journal opened a case for 1, a moderator refused 1, and 13 are still without a reply.'
+    rows = ('| Papers raised with the authors or in public (one comment each; a few cover more than one pair) | 17 |', '| The authors replied that a picture had been placed by mistake | 2 |',
+            '| The journal replied that it has opened a case; no reply from the authors yet | 1 |', '| A public comment was refused by the site\'s moderator, so the question was never shown | 1 |',
+            '| No reply from the authors or the journal yet | 13 |')
+    assert said in found and all(r in outcomes for r in rows), 'found.html (step 6) and docs/OUTCOMES.md no longer give the same counts: change both, then this line'
+    for s in ('Describe, do not accuse', 'Stopping is a fair choice', 'Same label, same picture is not enough', 'Do not start with social media, the authors\' employer or their funders', 'A thank-you in public costs a moderator\'s time'):
+        assert s in found and s in nxt, f'found.html and docs/NEXT.md no longer both say: {s}'
+    assert "$('f-gate').checked = false" in found and "if (!$('f-leg').checked) return [false" in found and found.count('spellcheck="false"') == found.count('type="text"'), \
+        'found.html: another panel clears the tick, no message before the legends are read, and no text box is spell-checked'
+    assert 'id="f-gate"' in found and "if (!$('f-gate').checked) return [false" in found and '<noscript' not in found and 'id="sample"' in found, \
+        'found.html: no message without the tick that the journal\'s figure was compared; the sample message stays for readers without scripts'
     names = [r.split('|')[1].strip() for r in outcomes.split('## Contributors')[1].split('## Add yours')[0].splitlines() if r.startswith('| ') and '---' not in r][1:]
     shown = home.split('<p class="by">')[1].split('</p>')[0]
     assert names and all(f'<span>{x}</span>' in shown for x in names) and shown.count('<span>') == len(names), \

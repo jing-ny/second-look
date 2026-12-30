@@ -11,7 +11,8 @@
 - **What this does.** Scripts cut figures into panels, compare every pair, and drop the ordinary matches (about 96% in our first run).
   A model then reads only the printed labels. A person gets the few pairs that remain, with numbers and overlays.
 - **A human is accountable.** The output is a lead, never a conclusion. A named person checks the journal's own figure, decides what it
-  means, and owns anything they say or do. Nothing here writes or sends anything to anyone.
+  means, and owns anything they say or do. Nothing here sends anything to anyone. The scan writes no comment; one page of the site puts a
+  neutral question together from blanks that the person fills in, after they have checked the journal's figure.
 - **Use it** on your own manuscript before submission, on a paper you are reviewing or reading, in teaching, or for aggregate studies.
 - **Improve it** by running an open experiment or telling us what was noise and what was missed. No wet lab needed.
 - **Status: early.** Thresholds are provisional and the tests so far are small; [docs/STATUS.md](docs/STATUS.md) lists each part and what has been measured.
@@ -112,7 +113,7 @@ purpose; [docs/METHOD.md](docs/METHOD.md#data-tables-datarepeatspy) says what co
 | If you want to know | Read |
 |---|---|
 | Why this exists, what it will not do, who is accountable | [docs/WHY.md](docs/WHY.md) |
-| A pair was left for you: what to do next, step by step | [docs/NEXT.md](docs/NEXT.md) |
+| A pair was left for you: what to do next, step by step | [docs/NEXT.md](docs/NEXT.md), or as a page: [site/found.html](site/found.html) |
 | Before you raise a concern anywhere: who posts, how, correcting yourself | [docs/WHY.md#before-you-raise-anything](docs/WHY.md#before-you-raise-anything) |
 | What you can use it for | [docs/USES.md](docs/USES.md) |
 | Who does what at each step (scripts, model, human) | [docs/WORKFLOW.md](docs/WORKFLOW.md) |
