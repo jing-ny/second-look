@@ -31,6 +31,9 @@ STRONG_CHANNEL_GAP = 0.03 # ... and no colour channel more than this below it (a
 LAYER_SAME = 0.95         # layer: one colour channel agrees at least this well ...
 LAYER_EVEN = 0.7          # ... while another, about as strong in both panels (smaller spread at least this share of the larger) ...
 LAYER_OTHER = 0.6         # ... correlates under this: one staining layer the same, another not (#78)
+UNDER_PRINT = 0.90        # under print: every colour channel that is not minor agrees at least this well once near-white pixels are left out ...
+UNDER_PRINT_SPREAD = 8    # ... and one of them has at least this spread there, so there is a picture under the print to compare (#92)
+UNDER_PRINT_SHARE = 0.5   # ... and at least this share of the matched region is left then: on a light ground nearly all of it would go, and with it whatever differs
 # graphic / printed-word check on the matched region (#76)
 GRAPHIC_SMOOTH = 0.55       # smooth non-dark ground share (outside edges, 3x3 curvature < 1.2)
 GRAPHIC_SHARP = 0.25        # share of non-flat pixels (gradient >= 4) with a sharp edge (>= 35)

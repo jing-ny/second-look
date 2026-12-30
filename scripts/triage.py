@@ -179,6 +179,7 @@ def measure(a, b, flip, points=None):
     # min_channel, above, is measured with the white parts in.
     white = ((wa.min(2) > PRINT_WHITE) | (bb.min(2) > PRINT_WHITE)).astype(np.uint8)
     pic = mask & (cv2.dilate(white, np.ones((PRINT_EDGE, PRINT_EDGE), np.uint8)) == 0)
+    not_white = round(float(pic.sum() / mask.sum()), 2)     # the share of the matched region that is not near white in either panel
     if pic.sum() >= MIN_COMPARE_PX:
         uv = [(bl(wa[..., i])[pic], bl(bb[..., i])[pic]) for i in range(3)]; top = max(max(float(u.std()), float(v.std())) for u, v in uv)
         for i, (u, v) in enumerate(uv):
@@ -191,7 +192,7 @@ def measure(a, b, flip, points=None):
     ga_feat = graphic(a, mask_a) if mask_a.any() else graphic(wa, mask)
     return dict(refit_inliers=n, partial_inliers=r['partial_inliers'], fit=r['fit'], stretch_x=sx, stretch_y=sy, stretch_ratio=ratio,
                 zncc=round(z, 3), zncc_whole=round(zw, 3), min_channel=round(min(ch), 3) if ch else 1.0, channels=each,
-                graphic_a=ga_feat, graphic_b=graphic(bb, mask), overlap_share=round(min(share, 1.0), 2))
+                not_white=not_white, graphic_a=ga_feat, graphic_b=graphic(bb, mask), overlap_share=round(min(share, 1.0), 2))
 
 if __name__ == '__main__':
     src, hj, out = sys.argv[1:4]; os.makedirs(out, exist_ok=True)
