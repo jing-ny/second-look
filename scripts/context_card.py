@@ -10,7 +10,9 @@ usage: context_card.py [--layout crop|page+crop|page+crop+legend] [--per-paper N
             paper, so that one paper cannot use up the max; no limit when it holds one paper, which crowds nobody out.
             A paper over its limit keeps the pairs that tiers.py's sheets show first: moved, then across two images, then most points.
 Pairs left without a card, by either limit, are counted per paper on the last line of the output.
-Writes card_NNN.jpg and cards.json (one entry per card: paper, files, boxes, measurements). No verdict is written here."""
+Writes card_NNN.jpg and cards.json (one entry per card: paper, files, boxes, measurements). No verdict is written here.
+When <work root>/<paper>/figures.json is there (figure_names.py, written by run_paper.sh), the card's first line and cards.json
+(figure_a, caption_a, figure_b, caption_b) also give the article's own label and caption of each figure."""
 import sys, json, os, re, glob, subprocess, unicodedata
 import numpy as np, cv2
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); from pdf_legend import legend as page_legend
@@ -109,6 +111,10 @@ def choose(pairs, mx, limit=None):
     take = sorted(n for v in by.values() for n in v)[:mx]; left = {}
     for n in set(range(len(pairs))) - set(take): left[pairs[n]['paper']] = left.get(pairs[n]['paper'], 0) + 1
     return [pairs[n] for n in take], left
+def named(paper):
+    """{picture file: {label, caption, ...}} from figure_names.py, when run_paper.sh wrote it; else nothing."""
+    try: return json.load(open(f'{root}/{paper}/figures.json', encoding='utf-8'))
+    except (OSError, ValueError): return {}
 T, left = choose(json.load(open(tj))['tier1'], mx, None if LIMIT is None else int(LIMIT)); meta = []
 for n, t in enumerate(T):
     src = f"{root}/{t['paper']}/in"; sp = f"{root}/{t['paper']}/src.txt"
@@ -116,10 +122,13 @@ for n, t in enumerate(T):
     (a, la), (b, lb) = ctx(f"{src}/{t['a']}", t['box_a'], (0, 0, 255), t['paper']), ctx(f"{src}/{t['b']}", t['box_b'], (255, 0, 0), t['paper'])
     card = np.full((max(a.shape[0], b.shape[0]) + 34, a.shape[1] + b.shape[1] + 20, 3), 255, np.uint8)
     card[34:34 + a.shape[0], :a.shape[1]] = a; card[34:34 + b.shape[0], a.shape[1] + 20:] = b
-    cv2.putText(card, f"card {n:03d}   first panel (red box): {t['a']}        second panel (blue box): {t['b']}", (4, 22), cv2.FONT_HERSHEY_SIMPLEX, 0.6, (0, 0, 0), 1)
+    fig = named(t['paper']); fa, fb = fig.get(t['a']), fig.get(t['b']); says = lambda f, x: f"{x}, {ascii(f['label'])[:30]}" if f and f.get('label') else x
+    cv2.putText(card, f"card {n:03d}   first panel (red box): {says(fa, t['a'])}        second panel (blue box): {says(fb, t['b'])}", (4, 22), cv2.FONT_HERSHEY_SIMPLEX, 0.6, (0, 0, 0), 1)
     cv2.imwrite(f"{out}/card_{n:03d}.jpg", card, [cv2.IMWRITE_JPEG_QUALITY, 88])
     meta.append(dict(card=n, **{k: t[k] for k in ('paper', 'a', 'box_a', 'b', 'box_b', 'inliers', 'scale', 'angle', 'zncc', 'overlap_share', 'moved')}))
     if LAYOUT != 'page+crop': meta[-1]['layout'] = LAYOUT
+    for k, f in (('a', fa), ('b', fb)):                    # the article's own label and caption of the figure, from its XML
+        if f: meta[-1].update({'figure_' + k: f.get('label', ''), 'caption_' + k: f.get('caption', '')})
     if la: meta[-1].update(legend_a=la[1], legend_b=lb[1], legend_source_a=la[0], legend_source_b=lb[0])
 json.dump(meta, open(f"{out}/cards.json", 'w'), indent=1); print(len(meta), 'cards in', out)
 if left:

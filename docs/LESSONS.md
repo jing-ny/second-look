@@ -175,3 +175,13 @@ Aggregate observations only. No paper names. Add yours by PR or by a "lesson" is
   "different": blue weighs little in the grey picture, but another green or red layer pulled the grey correlation under 0.8
   and the rule was never asked. That added no pair in the 54 papers. Back to the first 12: five pairs sorted
   "similar" in those papers were all a nuclear stain beside its merge, which is why the rule asks for equal strength.
+- The figure label and caption can be had from files that are already downloaded (#79, second part). The pictures scanned
+  come out of the PDF and carry no figure number; the bucket's small figure files do, through the XML. Matching the two as
+  thumbnails named 150 of the 161 pictures from the article PDFs of 25 papers of one author, one of which gave no picture (not a random draw), and no two
+  pictures took the same figure file. The 11 without a name were figures that the PDF holds in pieces, and a logo or two;
+  supplementary pictures have no figure file to match. Of 70 pairs for a person in those papers, both pictures had a label
+  in 25, one in 8 and neither in 37, nearly all of the last being supplementary pages. One card was looked at, and its two
+  labels were right. A second session ran it on a random draw: 192 of 297 pictures named in 43 papers, none wrong, and one
+  case where a figure file is also the unlabelled graphical abstract, which gave "Figure 10 or " with nothing after it: an unlabelled copy now gives way to the labelled one. Two labelled figure files that are the same picture get both labels ("Figure 3 or Figure 8"); that case is made up for the test and was not seen in the draw. A first version read `<fig-count>` as the start of a figure
+  and took a table's label for it: the test now holds that case. The idea is from `fetchpdf` (MIT) by The Metascience
+  Observatory.
