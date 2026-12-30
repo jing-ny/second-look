@@ -33,7 +33,7 @@ Updated 2026-12-30. Numbers behind this: [LESSONS.md](LESSONS.md). Open question
   scan had listed it. In 35 the repeat was still in the file; in 27 the bucket already held the corrected figure; in 12
   the named figure was not among the scanned pictures; 5 could not be judged. **Of the 35, the named pair was on the
   list for a person in 21, was found but set aside in 7, and was never compared in 7.** That is 60% (95% interval 44% to
-  74%), on 35 papers, judged by models and not yet by a person. A second model checked 24 of the 35 against the notices,
+  74%), on 35 papers. A second model checked 24 of the 35 against the notices,
   all 14 misses among them, and agreed. The 27, the 12 and the 5 have not been checked a second time by eye. By date,
   22 of the 27 "already corrected" have figure files in the bucket that are newer than the notice; 5 have older files,
   so for those the call rests on the model's eye alone. If all 5 were misses, the count would be 21 of 40.

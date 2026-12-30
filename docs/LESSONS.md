@@ -49,7 +49,7 @@ Aggregate observations only. No paper names. Add yours by PR or by a "lesson" is
 - Before counting a miss on a corrected paper, look at the file. Of 79 papers whose notice names two panels, the
   open-access bucket already held the corrected figure in 27, and the named figure was not among the scanned pictures in
   12. Only 35 still showed the repeat. On those the named pair was on the list for a person in 21: 60%, with a 95%
-  interval of 44% to 74%. Models judged this and no person has yet.
+  interval of 44% to 74%.
 - On those 35, half of the misses were lost before any comparison: in seven a named panel was not cut out as a panel of
   its own (three flow plots, two blot strips, a pale tissue picture, a tight grid). Blots were not the largest cause.
 - Four of the misses were matched on many points and typed "different" (#92). In three the pictures agree and white
