@@ -260,6 +260,18 @@ Aggregate observations only. No paper names. Add yours by PR or by a "lesson" is
   case where a figure file is also the unlabelled graphical abstract, which gave "Figure 10 or " with nothing after it: an unlabelled copy now gives way to the labelled one. Two labelled figure files that are the same picture get both labels ("Figure 3 or Figure 8"); that case is made up for the test and was not seen in the draw. A first version read `<fig-count>` as the start of a figure
   and took a table's label for it: the test now holds that case. The idea is from `fetchpdf` (MIT) by The Metascience
   Observatory.
+- Many pictures had no figure label because the PDF does not hold the figure as one picture (#91): it is cut in rows or
+  panels, the letters and axes are drawn over it as text, or the margins differ. Such a picture is now looked for inside
+  each figure file. On 57 randomly drawn papers 298 of the 369 article pictures have a label, before 263, and 11 of the
+  86 supplementary pages and files, before none (they were pages that show an article figure). The limits were chosen on
+  those papers. On 22 further papers, drawn afterwards and not used to choose anything, it is 92 of 105, before 72. All
+  labels given before are the same. One session looked at the new labels: in the 57 papers 33 of the 35 on article
+  pictures have that figure's caption on the same PDF page, and the other two and the 11 pages were compared with the
+  figure file by eye; so were all 20 in the 22 papers. None was wrong. Two checks for wrong labels: the 263 pictures
+  that the thumbnail had named, searched for as if it had not, got the same figure in 262 cases and no figure in one;
+  and 455 pictures searched for in the figure files of another paper got no label. Still without a label: pieces whose
+  printed parts are missing in the PDF picture (blots, bar charts, traces), pictures on a black ground, and pictures
+  that are in no figure file. It adds about 7 seconds a paper.
 - Printed words in shaded pathway boxes, docking residue labels and numeric heat-map tables slipped past `flatness()` because
   gradients, multi-colour cells, JPEG ringing or dark backgrounds spread the grey histogram beyond three exact levels (#76).
   A first version checked only smoothness, sharpness, gradient magnitude and bidirectional orthogonal alignment (`r4 * (1 - r2)`)
