@@ -269,9 +269,14 @@ Aggregate observations only. No paper names. Add yours by PR or by a "lesson" is
   pictures have that figure's caption on the same PDF page, and the other two and the 11 pages were compared with the
   figure file by eye; so were all 20 in the 22 papers. None was wrong. Two checks for wrong labels: the 263 pictures
   that the thumbnail had named, searched for as if it had not, got the same figure in 262 cases and no figure in one;
-  and 455 pictures searched for in the figure files of another paper got no label. Still without a label: pieces whose
-  printed parts are missing in the PDF picture (blots, bar charts, traces), pictures on a black ground, and pictures
-  that are in no figure file. It adds about 7 seconds a paper.
+  and 455 pictures searched for in the figure files of another paper got no label. A second session, which did not write
+  it, ran it on 173 other open-access papers, many with plots that look alike: 1,126 of 1,356 article pictures have a
+  label, before 951, and none of the 180 new labels (5 of them on supplementary pages) was wrong. It also searched for
+  each labelled picture in the other figure files of its paper only: 8 of 15,471 tries found a place, all in papers with
+  plots of one design, and none became a label because the true figure fits better. So a wrong label is possible only
+  where the file of the true figure is missing. Still without a label: pieces whose printed parts are missing in the PDF
+  picture (blots, bar charts, traces), sparse plots with little to match, pictures on a black ground, and pictures that
+  are in no figure file. It adds about 7 seconds a paper.
 - Printed words in shaded pathway boxes, docking residue labels and numeric heat-map tables slipped past `flatness()` because
   gradients, multi-colour cells, JPEG ringing or dark backgrounds spread the grey histogram beyond three exact levels (#76).
   A first version checked only smoothness, sharpness, gradient magnitude and bidirectional orthogonal alignment (`r4 * (1 - r2)`)
