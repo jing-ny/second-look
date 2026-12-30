@@ -35,8 +35,8 @@ Updated 2026-12-30. Numbers behind this: [LESSONS.md](LESSONS.md). Open question
   the named figure was not among the scanned pictures; 5 could not be judged. **Of the 35, the named pair was on the
   list for a person in 21, was found but set aside in 7, and was never compared in 7.** That is 60% (95% interval 44% to
   74%), on 35 papers. A second model checked 24 of the 35 against the notices,
-  all 14 misses among them, and agreed. A second model checked the 24 and the 3 by file date and against the
-  figures in the notices. The 12 and the 5 have not been checked a second time. If those 3 were counted as misses, it
+  all 14 misses among them, and agreed. A second model checked the 24 and the 3 by file date, and about half
+  of them also against the figures in the notices. The 12 and the 5 have not been checked a second time. If those 3 were counted as misses, it
   would be 21 of 38 (55%, 95% interval 40% to 70%). In one of the 2 papers where the counted pair is not the first that
   the notice names, the scan has no hit for the first; counted strictly by the first, it would be 20 of 35.
   The misses, by the step that lost them. Seven were never compared, because a named panel was not cut out as a panel of
