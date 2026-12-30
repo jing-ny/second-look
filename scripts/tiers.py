@@ -3,8 +3,9 @@ usage: tiers.py <work root> <out prefix> <PMCID> [<PMCID> ...]
   label    matched region under 15% of the smaller panel, or sharp printed strokes on a smooth ground (#76:
            scale bars, panel letters, printed words in drawings, plot labels, numeric tables)
   partial  under 30 consistent points and the two panels differ outside the matched region (imaging stages, holders)
-  channel  one staining layer the same and another, about as strong in both panels, not the same -> tier1 (#78);
-           a channel beside its merge stays set aside
+  channel, different   one staining layer the same and another, about as strong in both panels, not the same -> tier1 (#78);
+           a channel beside its merge stays set aside. Both types, because the grey picture hides blue (weight 0.11) but not
+           green or red: with another red or green layer on top the pair is typed "different" before "channel"
   similar  blurred grey correlation under 0.95 or weakest colour channel under 0.90 (same layout, different data:
            embedding plots coloured by another gene, one animal at another time point, recoloured channels)
   strong   an exception to "similar" (#75): 100 or more consistent points over 30% of the smaller panel, grey correlation
@@ -37,7 +38,7 @@ def graphic_match(t):
                                                        or (edge >= GRAPHIC_COLOURED_EDGE and smooth >= GRAPHIC_COLOURED_SMOOTH))
     return bool(smooth_graphic or crisp_strokes)
 def tier(t):
-    if t['type'] == 'channel' and layer(t) and t['overlap_share'] >= LABEL_SHARE and t['inliers'] >= PARTIAL_INLIERS and not graphic_match(t): return 'tier1'   # not on a handful of points: heat-map cells do this
+    if t['type'] in ('channel', 'different') and layer(t) and t['overlap_share'] >= LABEL_SHARE and t['inliers'] >= PARTIAL_INLIERS and not graphic_match(t): return 'tier1'   # not on a handful of points: heat-map cells do this
     if t['type'] != 'same': return t['type']
     if t['overlap_share'] < LABEL_SHARE or graphic_match(t): return 'label'
     if t.get('zncc_whole', 1) < PARTIAL_ZNCC_WHOLE and t['inliers'] < PARTIAL_INLIERS: return 'partial'   # few points in a small region, rest of the panels differ (imaging stage, holder)

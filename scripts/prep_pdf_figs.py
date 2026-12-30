@@ -3,11 +3,14 @@ usage: prep_pdf_figs.py <dir with *.pdf> <outdir> [max_side=2600]
 Takes the images embedded in the article PDF (pdfimages), drops small ones and exact repeats, scales the long side
 to max_side; renders PDFs whose name contains 'supp', 'MOESM' or 'mmc' at 200 dpi. Needs poppler (pdfimages, pdftoppm).
 Image files (TIFF, JPEG, PNG, GIF, BMP) that the article's XML lists as supplementary material are taken too, as X<n>.png;
-of a file with several pages, the first. The figure files that the XML lists under <fig> are left out: they are small
-copies of what the PDF holds, and each would only match itself there. Without an XML file no image file is taken.
+of a file with several pages, the first. 16-bit and float grey is stretched to 8 bits and see-through parts are laid on
+white, as prep_local.py does. The figure files that the XML lists under <fig> are left out: they are small copies of what
+the PDF holds, and each would only match itself there. Without an XML file no image file is taken.
 When nothing is kept, the last line begins "nothing to scan:" and says why. Exit code 1 when poppler could read none of the PDFs."""
-import sys, os, glob, subprocess, hashlib, re
+import sys, os, glob, subprocess, hashlib, re, html
 from PIL import Image
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))   # python -I does not add the script's folder
+from prep_local import to_rgb
 Image.MAX_IMAGE_PIXELS = None
 src, out = sys.argv[1], sys.argv[2]; side = int(sys.argv[3]) if len(sys.argv) > 3 else 2600
 raw = os.path.join(out, '_raw'); os.makedirs(raw, exist_ok=True)
@@ -22,14 +25,14 @@ for f in failed: print(f)
 if pdfs and len(failed) == len(pdfs): sys.exit('poppler could read none of the PDFs: ' + failed[-1])
 IMG = ('.tif', '.tiff', '.jpg', '.jpeg', '.png', '.gif', '.bmp')
 xml = ' '.join(open(x, encoding='utf-8', errors='replace').read() for x in sorted(glob.glob(os.path.join(src, '*.xml'))))
-figure = {os.path.basename(h) for f in re.findall(r'(?s)<fig\b.*?</fig>', xml) for h in re.findall(r'xlink:href="([^"]+)"', f)}
+figure = {os.path.basename(h) for f in re.findall(r'(?s)<fig[\s>].*?</fig>', xml) for h in re.findall(r'xlink:href="([^"]+)"', f)}
 listed = [os.path.basename(h) for m in re.findall(r'(?s)<supplementary-material\b.*?</supplementary-material>|<media\b[^>]*>', xml)
           for h in re.findall(r'xlink:href="([^"]+)"', m)]
 extra = 0
 for k, name in enumerate(sorted({h for h in listed if h.lower().endswith(IMG) and h not in figure and os.path.splitext(h)[0] not in figure})):
-    f = os.path.join(src, name)
+    f = os.path.join(src, html.unescape(name))       # the XML writes & in a file name as &amp;
     if not os.path.isfile(f): continue
-    try: Image.open(f).convert('RGB').save(os.path.join(raw, f'X{k}.png')); extra += 1
+    try: to_rgb(Image.open(f)).save(os.path.join(raw, f'X{k}.png')); extra += 1
     except Exception: print(f'supplementary image file {k} could not be read')
 seen, n, small, unread = set(), 0, 0, 0
 found = sorted(glob.glob(os.path.join(raw, '*.png')))

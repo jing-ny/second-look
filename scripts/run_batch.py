@@ -166,7 +166,8 @@ def summary(out, settings):
         for c in cards_of(out, r['id']):
             cards.append(dict(card=f'{out}/cards/{r["id"]}/card_{c["card"]:03d}.jpg', paper=r['id'], a=c.get('a'), b=c.get('b'),
                               inliers=c.get('inliers'), scale=c.get('scale'), angle=c.get('angle'), zncc=c.get('zncc'),
-                              overlap_share=c.get('overlap_share'), moved=c.get('moved')))
+                              overlap_share=c.get('overlap_share'), moved=c.get('moved'),
+                              **{k: c[k] for k in ('figure_a', 'caption_a', 'figure_b', 'caption_b') if k in c}))
     return dict(tool='run_batch.py', utc=datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'), **settings,
                 counts=dict(seen=len(rs), skipped=skipped, scanned=len(scanned), with_tier1_pair=sum(r['tier1'] > 0 for r in scanned),
                             errors=sum('error' in r for r in rs), card_errors=sum(bool(r.get('card_error')) for r in rs),

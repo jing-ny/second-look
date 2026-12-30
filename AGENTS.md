@@ -48,7 +48,8 @@ If the user asks you to look for new pairs, and not to check one paper:
 ```
 
 It draws published open-access articles at random from the PMC bucket, scans those whose text mentions imaging or blots, and
-writes `work/batch/summary.json`: the counts, and one card per pair to read. These papers are published, so you may open the
+writes `work/batch/summary.json`: the counts, and one card per pair to read, with the figure's label and caption from the
+article (`figure_a`, `caption_a`, `figure_b`, `caption_b`) when the picture could be matched to a figure file. These papers are published, so you may open the
 cards. Then, for each card, do the two steps below (labels, then legend and methods), and give the user a short list.
 
 Three numbers, and they are not the same thing. Give the user all three, with these words:

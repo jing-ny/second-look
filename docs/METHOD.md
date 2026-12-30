@@ -7,7 +7,15 @@ For a paper from the PMC open-access bucket, `prep_pdf_figs.py` takes the images
 supplementary PDFs, and the image files (TIFF, JPEG, PNG) that the article's XML lists as supplementary material. It leaves
 out the figure files that the XML lists under `<fig>`: on 23 papers those were the web-size copies, about 800 px on the long
 side against about 2,000 px inside the PDF, and one seventh of the pixels. Supplementary files in other formats (Word,
-PowerPoint, archives) are not opened.
+PowerPoint, archives) are not opened. A paper with more than 45 pictures is not scanned; supplementary image files are left
+out, the last in the order of their file names first, where they would take a paper over that limit, and the line that `run_paper.sh` prints says how many.
+
+The small figure files are still used, to say which figure a picture is. `figure_names.py` compares each scanned picture
+with them as a 48 × 48 grey thumbnail and, on a match (correlation ≥ 0.9, nearly the same shape), gives the picture the
+label ("Figure 4") and caption that the XML holds for that file. The card's first line then names the figure, and
+`cards.json` and `summary.json` carry `figure_a`, `caption_a`, `figure_b`, `caption_b`. When two figure files are the same picture, the label names both ("Figure 3 or Figure 8"). A picture without a match gets no
+label: a figure that the PDF holds in pieces, a supplementary page or file. Nothing is guessed from the order of pages. The
+caption on the card with `--layout page+crop+legend` still comes from the PDF's text; the two can be compared.
 
 Panels are connected non-white regions of each figure image. A region of touching panels is then cut along straight
 full-height or full-width borders: a thin light or dark separator line, or an abrupt change in content (`split_panels.py`;
@@ -63,6 +71,24 @@ What it does to the results. A paper without a panel over the limit gives the sa
 the hit list changed a little: 1,307 hits before and 1,300 now. None of their 86 tier-1 pairs was lost, and 3 were added (one had no
 repeatable fit before, one was sorted similar, one was not found). Papers without a tier-1 pair were not compared.
 
+### Plots, turned or mirrored (`plot_match.py`)
+A separate pass, not yet part of `run_local.sh`, `run_paper.sh` or `run_batch.py`: `scripts/plot_match.py <folder of figure png> <outdir>`.
+The panel scan matches small details. In a flow plot or a scatter plot those are the axis numbers and printed words, so when one plot
+shows the points of another reflected over the diagonal, no pair is proposed (#77). This pass looks for two dark axes that meet at
+the lower left (each at least 60 px), takes the area inside, leaves out long straight lines (frames, gates, quadrants), drops areas without scattered points (bar charts, curves), and compares
+every two such areas in 8 orientations: 4 turns, each with and without a mirror. What is compared is the fine detail (blur of 1 less
+blur of 2, at 128 x 128), not the outline of the cloud. A pair is **turned** when one orientation other than as printed agrees by
+0.35 or more and by 0.2 more than the next best. Density plots (a white ground and a solid cloud that runs from blue or violet
+to green or yellow) are compared by their colours instead, at 64 x 64 (blur of 1.5 less blur of 4), and must agree by 0.8 or more in the turned
+orientation, by 0.2 more than the next best. Turned pairs get a card. `plots.json` says for each pair whether points or colours found it. Pairs that agree **as printed** (0.6 or more) are counted and
+listed in `plots.json` and get no card: most are one embedding coloured by several genes. Colours alone never put a pair in that list.
+
+Limits. Both plots need drawn, dark axes over the same range of values: with 2% of the range missing from one plot the pair was
+still found in 69 of 71 planted copies, with 4% in 44 and with 6% in 17. Printed words inside the data area are not taken out for the points; for the colours, black words are.
+Colours do not tell two samples with the same populations apart, and a plain cloud with one centre can agree with another one.
+Contour plots and density plots in one colour or in other colours are not compared.
+Plots with grey, white or no axis lines are not found. The numbers are in [LESSONS.md](LESSONS.md).
+
 ### Across papers
 `scan_together.py` takes a folder with one subfolder of figure images per paper, puts every panel in one pool and runs the
 same scripts on it. Matches inside one paper are dropped after `panelscan.py`; what is left goes through `triage.py` and
@@ -95,7 +121,7 @@ Values live in `scripts/thresholds.py`; `tests/test_triage.py` has one synthetic
 | flat | a few grey levels dominate (tables, icons, charts, text) |
 | overlap | two boxes of one image that intersect |
 | different | after fitting, blurred grey correlation in the matched region < 0.8 |
-| channel | picture matches but one colour channel is absent or different. A channel that is faint in both panels (under a third of the strongest channel's spread) is not counted: heavy JPEG saving scrambles it. Exception, to tier 1: with ≥ 30 points and a non-graphic matched region, one channel agrees (≥ 0.95) while another, about as strong in both panels, does not (< 0.6): one staining layer the same, another not. `triage.json` keeps each channel's spread and correlation under `channels` |
+| channel | picture matches but one colour channel is absent or different. A channel that is faint in both panels (under a third of the strongest channel's spread) is not counted: heavy JPEG saving scrambles it. Exception, to tier 1, also for a pair typed "different": with ≥ 30 points over ≥ 15% of the smaller panel and a non-graphic matched region, one channel agrees (≥ 0.95) while another, about as strong in both panels, does not (< 0.6): one staining layer the same, another not. For this exception alone, the near-white parts of either panel are left out, because white labels, arrows and scale bars are in every channel and would make an empty channel agree; where a merge is so bright that it turns white, that part is left out too. The weakest channel (`min_channel`) is still measured with the white parts in. `triage.json` keeps each channel's spread and correlation, measured without them, under `channels` |
 | label | matched region < 15% of the smaller panel, or the matched region looks like sharp printed strokes on a smooth ground (words in pathway drawings, docking residue labels, numeric tables, overlaid scale bars; #76). `triage.json` records `graphic` (`smooth`, `sharp`, `edge_p95`, `ortho` — rotation-invariant bidirectional orthogonal edge alignment `r4 * (1 - r2)`, so 1-directional parallel bands or fibers stay near 0) |
 | partial | < 30 points and the panels differ outside the matched region |
 | similar | correlation < 0.95 or weakest channel < 0.90, unless the match is strong: ≥ 100 points over ≥ 30% of the smaller panel, correlation ≥ 0.90, and no colour channel more than 0.03 below it. A strong match goes to tier 1 |
