@@ -3,6 +3,9 @@
 The scan, or an assistant that ran it for you, has left one or more pairs of panels "for a person". This page says what to do
 with one, step by step. It assumes you have never done this before.
 
+The same steps as a web page, for a pair found in any way, with blanks to fill in for one message:
+[Found something?](https://jing-ny.github.io/second-look/found.html)
+
 A lead is a place to look. Most leads have an ordinary explanation, and looking is the whole of your duty: nobody has to raise
 anything.
 

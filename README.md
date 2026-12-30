@@ -112,7 +112,7 @@ purpose; [docs/METHOD.md](docs/METHOD.md#data-tables-datarepeatspy) says what co
 | If you want to know | Read |
 |---|---|
 | Why this exists, what it will not do, who is accountable | [docs/WHY.md](docs/WHY.md) |
-| A pair was left for you: what to do next, step by step | [docs/NEXT.md](docs/NEXT.md) |
+| A pair was left for you: what to do next, step by step | [docs/NEXT.md](docs/NEXT.md), or as a page: [site/found.html](site/found.html) |
 | Before you raise a concern anywhere: who posts, how, correcting yourself | [docs/WHY.md#before-you-raise-anything](docs/WHY.md#before-you-raise-anything) |
 | What you can use it for | [docs/USES.md](docs/USES.md) |
 | Who does what at each step (scripts, model, human) | [docs/WORKFLOW.md](docs/WORKFLOW.md) |
