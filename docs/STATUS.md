@@ -43,7 +43,8 @@ Updated 2026-12-30. Numbers behind this: [LESSONS.md](LESSONS.md). Open question
   The misses, by the step that lost them. Seven were never compared, because a named panel was not cut out as a panel of
   its own: three flow plots (#77), two blot strips (#2), one pale tissue picture, and one tight grid. Four were typed
   "different" (#92). In three of those the pictures agree, and white print (a scale bar, a label, arrows, the gaps
-  between pictures) made the difference. The fourth has another colour overlay. Three were set aside by a limit: a
+  between pictures) made the difference; a rule for those three is in, found on these same papers, so the number
+  above stands. The fourth has another colour overlay. Three were set aside by a limit: a
   shared region under 15% of the panel, too few matched points, and one colour channel that differs.
   An earlier figure-level pass (8 of 44 named figures) did not check whether the file still held the repeat, so it read
   too low.
