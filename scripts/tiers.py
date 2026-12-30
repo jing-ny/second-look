@@ -7,7 +7,8 @@ usage: tiers.py <work root> <out prefix> <PMCID> [<PMCID> ...]
            green or red: with another red or green layer on top the pair is typed "different" before "channel"
   different, under print   the grey correlation is low only because of white print on one panel (a scale bar, a label,
            arrowheads): with near-white pixels left out every colour channel agrees at 0.90 or more -> tier1 (#92);
-           not when a channel is there in one panel and missing in the other (a picture beside its merge)
+           not when a channel is there in one panel and missing in the other (a picture beside its merge), nor when
+           under half of the matched region is left (a light ground)
   similar  blurred grey correlation under 0.95 or weakest colour channel under 0.90 (same layout, different data:
            embedding plots coloured by another gene, one animal at another time point, recoloured channels)
   strong   an exception to "similar" (#75): 100 or more consistent points over 30% of the smaller panel, grey correlation
@@ -37,6 +38,7 @@ def under_print(t):
     every = list(t.get('channels', {}).values()); c = [v for v in every if not v['minor']]
     # a channel that is there in one panel and all but missing in the other, however faint: a picture beside its merge, not print
     one_sided = any(max(v['spread_a'], v['spread_b']) >= CH_EMPTY_STD and min(v['spread_a'], v['spread_b']) < CH_WEAK_RATIO * max(v['spread_a'], v['spread_b']) for v in every)
+    if t.get('not_white', 0) < UNDER_PRINT_SHARE: return False   # a light ground: most of the region is left out, and what only one panel has goes with it
     return bool(c and not one_sided and all(v['r'] >= UNDER_PRINT for v in c) and any(max(v['spread_a'], v['spread_b']) >= UNDER_PRINT_SPREAD for v in c))
 def tier(t):
     if t['type'] == 'different' and under_print(t) and t['overlap_share'] >= LABEL_SHARE and t['inliers'] >= PARTIAL_INLIERS: return 'tier1'   # #92

@@ -33,6 +33,7 @@ LAYER_EVEN = 0.7          # ... while another, about as strong in both panels (s
 LAYER_OTHER = 0.6         # ... correlates under this: one staining layer the same, another not (#78)
 UNDER_PRINT = 0.90        # under print: every colour channel that is not minor agrees at least this well once near-white pixels are left out ...
 UNDER_PRINT_SPREAD = 8    # ... and one of them has at least this spread there, so there is a picture under the print to compare (#92)
+UNDER_PRINT_SHARE = 0.5   # ... and at least this share of the matched region is left then: on a light ground nearly all of it would go, and with it whatever differs
 # plot_match.py (#77)
 PLOT_INK = (0.004, 0.7)   # a data area with less or more than this share printed is not compared
 PLOT_CELLS = 16           # ... nor one with something printed in fewer of its 256 squares (16 x 16) than this

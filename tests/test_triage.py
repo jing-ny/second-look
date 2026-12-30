@@ -97,6 +97,21 @@ def few(seed, n):
     for _ in range(n): cv2.circle(im, (int(r.integers(15, 205)), int(r.integers(15, 205))), 5, (0, 150, 0), -1)   # faint beside the blue: a minor channel
     return im
 
+def pieces(*groups):
+    """Dark textured pieces on a light, uneven ground; each group is (seed, how many)."""
+    r = np.random.default_rng(5); g = cv2.GaussianBlur(r.normal(0, 1, (220, 220)).astype(np.float32), (0, 0), 25)
+    g = 225 + 25 * (g - g.min()) / (g.max() - g.min()) + r.normal(0, 3, (220, 220))
+    for seed, n in groups:
+        r = np.random.default_rng(seed)
+        for _ in range(n):
+            m = np.zeros((220, 220), np.uint8); cv2.ellipse(m, (int(r.integers(25, 195)), int(r.integers(25, 195))), (int(r.integers(12, 20)), int(r.integers(12, 20))), 0, 0, 360, 1, -1)
+            t = cv2.GaussianBlur(r.normal(0, 1, (220, 220)).astype(np.float32), (0, 0), 2); g = np.where(m > 0, np.clip(90 + 45 * t / t.std(), 20, 170), g)
+    return cv2.cvtColor(np.uint8(np.clip(g, 0, 255)), cv2.COLOR_GRAY2BGR)
+
+def middle(seed, other):
+    """A picture whose middle is another picture."""
+    im = dark(seed); im[60:160, 60:160] = dark(other)[60:160, 60:160]; return im
+
 def bar(im):
     """The same picture with a white scale bar, its text and a white label printed on it (#92)."""
     im = im.copy(); cv2.rectangle(im, (118, 186), (206, 198), (255, 255, 255), -1)
@@ -123,6 +138,8 @@ CASES = [  # (paper id, expected type of the strongest hit, figure)
     ('WHITEBAR', 'tier1', lambda: figure(dark(71), bar(dark(71)))),                                   # one picture, a white scale bar and labels on one copy (#92)
     ('ARROWS', 'tier1', lambda: figure(bar(dark(72)), arrows(dark(72)))),                             # one picture under two different sets of white print (#92)
     ('FEWCELLS', 'different', lambda: figure(bar(few(75, 0)), few(75, 5))),                          # a picture beside its merge with a few cells in another colour stays set aside
+    ('LIGHT', 'different', lambda: figure(pieces((127, 3), (1127, 8)), pieces((127, 3), (2127, 8)))),   # a light ground: three pieces shared, eight more in each panel only
+    ('MIDDLE', 'different', lambda: figure(dark(76), middle(76, 77))),                               # one picture with another in its middle: the channels do not agree
     ('BARONLY', 'different', lambda: figure(bar(dark(73)), bar(dark(74)))),                           # two pictures under the same white print stay set aside
     ('LABEL', 'label', lambda: figure(labelled(21), labelled(22))),
     ('PARTIAL', 'partial', lambda: figure(strip(31), strip(32))),
