@@ -58,6 +58,16 @@ Aggregate observations only. No paper names. Add yours by PR or by a "lesson" is
   Without near-white pixels their grey correlation is 0.95 or more. Letting every well-matched "different" pair through
   is no answer: among the 157 papers scanned for this test (those whose notice names a figure with a word for a repeat)
   167 such pairs have 100 or more points over half of the panel, in 37 papers.
+- A narrower rule is in (#92): a "different" pair goes to a person when every colour channel that is not faint agrees at
+  0.90 or more with the near-white parts left out. It was found on the same papers, so it proves nothing about recall,
+  and the 21 of 35 stands. On those 157 papers it moves 15 of 1786 "different" pairs, in 11 papers: the 3 it was made
+  for (4 pairs), 4 pairs of a picture beside a copy with lines drawn on it (one paper), 2 enlarged parts beside their
+  source, 1 uncropped blot beside its crop, 1 pair of two different pictures, and 3 in which one field carries two
+  different labels or overlaps another, which is what a person should see. With 8 cards a paper that is 6 more cards on
+  482, and one paper gets its first card. A first form of the rule moved 22: the other 7 were a picture beside its
+  merge with a few cells in a faint second colour, so the rule now stops when a channel is there in one panel and all
+  but missing in the other. On 24 randomly drawn papers it moves 1 of 174, one field under two labels, and adds no
+  card. One session sorted these pairs by eye; nobody else has.
 - Two groups of authors, each asked about a pair that these scripts listed, replied that a picture had been used by mistake.
   One wrote that the journal had been asked for a correction, the other that it would be. Neither paper is named here until
   a correction is published, and two replies say nothing about how often a listed pair is a mistake.
