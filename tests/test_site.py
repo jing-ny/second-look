@@ -115,10 +115,10 @@ def main():
 
     home, outcomes = read('index.html'), open(os.path.join(ROOT, 'docs', 'OUTCOMES.md'), encoding='utf-8').read()
     for count, row in ((432, 'Papers scanned, in the runs that kept count'), (17, 'Papers raised with the authors or in public (one comment each; a few cover more than one pair)'),
-                   (2, 'The authors replied that a picture had been placed by mistake'), (14, 'No reply from the authors yet')):   # testing.html says the same in words, checked below
+                   (2, 'The authors replied that a picture had been placed by mistake'), (13, 'No reply from the authors or the journal yet')):   # testing.html says the same in words, checked below
         assert f'<p class="num">{count}</p>' in home and f'| {row} | {count} |' in outcomes, f'{row}: the home page and docs/OUTCOMES.md no longer give the same count'
-    words = 'two were confirmed, fourteen have no reply from the authors yet and one comment was refused'
-    assert words in testing and '| No reply from the authors yet | 14 |' in outcomes and 'ten of those eleven have not replied' in testing, \
+    words = 'two were confirmed, for one the journal has opened a case, thirteen have no reply yet and one comment was refused'
+    assert words in testing and '| No reply from the authors or the journal yet | 13 |' in outcomes and '| The journal replied that it has opened a case; no reply from the authors yet | 1 |' in outcomes and 'ten of those eleven have not replied' in testing, \
         'site/testing.html ("What it does not show") and docs/OUTCOMES.md no longer give the same counts: change both, then this line'
     names = [r.split('|')[1].strip() for r in outcomes.split('## Contributors')[1].split('## Add yours')[0].splitlines() if r.startswith('| ') and '---' not in r][1:]
     shown = home.split('<p class="by">')[1].split('</p>')[0]
