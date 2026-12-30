@@ -238,20 +238,20 @@ Aggregate observations only. No paper names. Add yours by PR or by a "lesson" is
   case where a figure file is also the unlabelled graphical abstract, which gave "Figure 10 or " with nothing after it: an unlabelled copy now gives way to the labelled one. Two labelled figure files that are the same picture get both labels ("Figure 3 or Figure 8"); that case is made up for the test and was not seen in the draw. A first version read `<fig-count>` as the start of a figure
   and took a table's label for it: the test now holds that case. The idea is from `fetchpdf` (MIT) by The Metascience
   Observatory.
-- Printed words in shaded pathway boxes, docking residue labels, numeric heat-map tables and overlaid scale bars slipped past
-  `flatness()` because gradients, multi-colour cells, JPEG ringing or dark backgrounds spread the grey histogram beyond three
-  exact levels (#76). Measuring smoothness (3×3 curvature away from edges), edge sharpness and rotation-invariant bidirectional
-  orthogonal stroke alignment (`r4 * (1 - r2)`, which stays near 0 on 1-directional parallel bands or fibers) on the matched
-  region sets these aside as `label` while keeping small photographs, fluorescence filaments (including with a white scale bar),
-  colony dishes and clean digital blots in tier 1. On a pooled scan of 16 open-access papers (118 images, 1,978 panels; Europe
-  PMC molecular-docking / pathway + western-blot draw, seed 76), across-paper pairs for a person stayed at 0 (72 cross-paper
-  matches) while total tier-1 pairs across all 1,847 matches fell from 90 to 63 (27 removed; all 27 checked by eye were printed
-  gene/pathway words, dark-background labels, heat-map tables, scale bars or cartoon icons, 0 photographs lost). On a pooled
-  scan of 8 open-access papers with Discovery Studio 2D interaction plots (105 images, 581 panels, seed 76), across-paper pairs
-  for a person stayed at 0 (30 cross-paper matches; 12 of 19 cross-paper residue-label matches moved from `partial` to `label`)
-  while total tier-1 pairs across all 1,664 matches fell from 114 to 20 (94 removed; all checked by eye were residue labels,
-  pathway text boxes or chemical-ring icons). Across 176 `photo_like` panels from 6 of those papers (174 photographs/blots plus
-  1 table and 1 pathway diagram), 0 of 174 real photographs were flagged at original size or at JPEG quality 40. Known limits:
-  standalone JPEG circular badges or round-only glyphs with low orthogonal alignment can still pass, and thresholds were tuned
-  with these two sets in view and need checking on fresh papers. One reader checked the removed pairs, the same one who wrote
-  the change.
+- Printed words in shaded pathway boxes, docking residue labels and numeric heat-map tables slipped past `flatness()` because
+  gradients, multi-colour cells, JPEG ringing or dark backgrounds spread the grey histogram beyond three exact levels (#76).
+  A first version checked only smoothness, sharpness, gradient magnitude and bidirectional orthogonal alignment (`r4 * (1 - r2)`)
+  on the second panel; on 118 open-access papers that cut pairs for a person from 882 to 656, but a panel frame, white gaps
+  between blot rows, a scale bar or a printed name laid over a picture (especially blue DAPI hidden by greyscale luminance)
+  also passed, catching about 30 of 3,200 picture panels (21 self-paired as `label`) plus 3 repeated plots (1 flow plot, 2 box
+  plots) and 1 bar chart in a 45-paper set, and swapping panel order changed 7 of the 30. Requiring ≥ 3 aligned letter-like
+  strokes to account for ≥ 50% of interior max-channel RGB gradient energy (`glyph`), measuring both panels on their native
+  pixels (`graphic_a`, `graphic_b`) and setting a pair aside only when both agree fixes those cases while keeping repeated bar
+  charts, box plots, violin plots, flow plots, blots with white gaps and named fluorescence pictures in tier 1. On 14 open-access papers
+  spanning docking/pathway drawings, western blots, fluorescence micrographs and statistical plots (1,279 non-flat panels, seed
+  86), self-panel flags fell from 98 (first version, including 16 blots, 1 named fluorescence micrograph, 4 bar charts and 3
+  line plots) to 26 (25 printed word boxes, residue labels or numeric tables and 1 dense dendrogram strip; 0 photographs,
+  blots, fluorescence micrographs or charts), and within-paper tier-1 pairs (1,856 hits: 52 base, 50 first version, 52 after)
+  recovered a real blue/red DAPI micrograph with a `100µm` scale bar that the first version had dropped. Known limits: rotated
+  non-axis-aligned words (e.g. 45°) and round-only glyphs with low orthogonal alignment can still pass, and thresholds need
+  checking on fresh papers. One reader checked the 26 flagged panels by eye, the same one who wrote the change.
