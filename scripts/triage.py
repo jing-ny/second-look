@@ -62,7 +62,7 @@ def zn(x, y):
     return float((x * y).sum() / d) if d > 0 else 0.0
 
 def _glyph_share(g, gm_rgb, mask):
-    """Share of interior max-channel gradient energy explained by >= 3 letter-like strokes standing on a line (#76)."""
+    """Share of interior max-channel gradient energy explained by >= 2 letter-like strokes standing on a line (#76)."""
     H, W = g.shape; short = min(H, W)
     if short < 8 or mask.sum() < 100: return 0.0
     sc = 64.0 / short if short < 64 else (220.0 / short if short > 220 else 1.0)
@@ -97,9 +97,9 @@ def _glyph_share(g, gm_rgb, mask):
             dmax = float(deep[y:y + ch, x:x + cw][cc].max())
             if 2 * dmax > 0.55 * ch or 2 * dmax < 0.08 * ch: continue               # too thick (blot band) or hairline outline (chart box/bar)
             solid = area >= 0.72 * cw * ch or 2 * dmax >= 0.62 * cw                 # solid block, filled box-plot box with whiskers, or narrow violin
-            if not solid and cw >= 14:                                              # wide solid shape (> K) hollowed by closing (even with a broken ring or median dot)
+            if not solid and cw >= 22:                                              # wide solid shape (> K) hollowed by closing (even with a broken ring or median dot)
                 hm = np.zeros_like(cc, np.uint8)
-                cv2.fillConvexPoly(hm, cv2.convexHull(np.argwhere(cc)[:, ::-1]), 1)
+                cv2.fillConvexPoly(hm, cv2.convexHull(np.argwhere(cc)[:, ::-1].astype(np.int32)), 1)
                 dark_in = ((hm > 0) & ((med_r - G[y:y + ch, x:x + cw].astype(np.float32)) > 0.45 * (med_r - med_i))).astype(np.uint8)
                 d_in = cv2.distanceTransform(cv2.copyMakeBorder(dark_in, 1, 1, 1, 1, cv2.BORDER_CONSTANT), cv2.DIST_L2, 5)[1:-1, 1:-1]
                 if dark_in.sum() >= 0.78 * int(hm.sum()) or 2 * float(d_in.max()) >= 0.62 * cw: solid = True
@@ -111,7 +111,7 @@ def _glyph_share(g, gm_rgb, mask):
             horiz = any(j != idx and abs(v - y) <= ty and abs(v + k2 - y - ch) <= ty and abs(u - x) <= 6 * max(ch, k2) for j, (_, u, v, _, k2, _, _) in enumerate(Glist))
             vert = any(j != idx and abs(u - x) <= tx and abs(u + kw - x - cw) <= tx and abs(v - y) <= 6 * max(cw, kw) for j, (_, u, v, kw, _, _, _) in enumerate(Glist))
             if horiz or vert: keep.add(i); on_line += area; bars += area * solid
-        if len(keep) < 3 or bars > 0.75 * on_line: continue                         # >= 3 aligned glyphs, not mostly upright bars
+        if len(keep) < 2 or bars > 0.75 * on_line: continue                         # >= 2 aligned glyphs (short shared prefixes like KLK1/KLKB), not mostly upright bars
         gdil = cv2.dilate(np.isin(lab, list(keep)).astype(np.uint8), near5) > 0
         best = max(best, float(es[inner & gdil & (es >= 4)].sum()) / tot_e)
     return best

@@ -195,6 +195,7 @@ CASES = [  # (paper id, expected type of the strongest hit, figure)
     ('PRINT', 'channel', lambda: figure(printed(61), printed(62))),                                  # green agrees only through the white print on both
     ('LABEL', 'label', lambda: figure(labelled(21), labelled(22))),
     ('WORD', 'label', lambda: figure(word_box('ARG 128'), word_box('ARG 128'))),                        # printed word in a shaded drawing box (#76)
+    ('SHORTWORD', 'label', lambda: figure(word_box('AR2', w=74), word_box('AR3', w=74))),               # 2-letter shared prefix across two gene boxes (#76)
     ('DARKWORD', 'label', lambda: figure(word_box('LEU 245', dark=True), word_box('LEU 245', dark=True))),  # residue label on a dark plot background (#76)
     ('SMALLPIC', 'tier1', lambda: figure(small_photo(61), small_photo(61))),                            # repeated photograph of the same size stays tier1 (#76)
     ('FIBERS', 'tier1', lambda: figure(fibers(62), fibers(62))),                                        # parallel bright fluorescence filaments stay tier1 (#76)
