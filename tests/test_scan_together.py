@@ -60,7 +60,7 @@ def main():
     assert r.returncode == 0, r.stderr[-600:]
     wj = json.load(open(os.path.join(wout, 'across.json')))
     assert wj['matches_across_papers'] >= 3, wj['matches_across_papers']
-    assert wj['pairs_for_a_person'] == 1, [(q['box_a'], q['box_b'], q.get('graphic')) for q in wj['pairs']]
+    assert wj['pairs_for_a_person'] == 1, [(q['box_a'], q['box_b'], q.get('graphic_a'), q.get('graphic_b')) for q in wj['pairs']]
     assert min(wj['pairs'][0]['box_a'][0], wj['pairs'][0]['box_b'][0]) >= 340, wj['pairs'][0]   # only the photograph (third tile) stayed
     print('ok: 3 papers pooled; the panel shared by two papers is listed with a card; the repeat inside one paper is not; one paper alone is refused; '
           'look-alike and pattern-like folder names are kept apart; a used output folder is refused; '
