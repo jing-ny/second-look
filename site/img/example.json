@@ -1,0 +1,17 @@
+{
+ "panels": 6,
+ "pairs_compared": 15,
+ "pair": [
+  "B",
+  "F"
+ ],
+ "shared_percent": 45,
+ "shift_percent": 55,
+ "matched_points": 935,
+ "scale": 1.0,
+ "angle": 0.0,
+ "correlation": 1.0,
+ "matched_area_percent": 44,
+ "mean_difference": 3.5,
+ "other_matches": 0
+}

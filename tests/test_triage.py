@@ -68,9 +68,34 @@ def overlap():
 def nochannel(im, c=0):   # c=0 is blue in OpenCV's BGR order
     im = im.copy(); im[..., c] = 0; return im
 
+def composite(green, blue_seed, blue=1.0, red_seed=None, red=1.0):
+    """A two- or three-colour picture: one textured layer in green, round spots in blue and, if asked, in red."""
+    g = cv2.cvtColor(texture(green), cv2.COLOR_BGR2GRAY); im = np.zeros(g.shape + (3,), np.uint8); im[..., 1] = g
+    def spots(seed, gain):
+        r = np.random.default_rng(seed); layer = np.zeros(g.shape, np.float32)
+        for _ in range(60): cv2.circle(layer, (int(r.integers(0, g.shape[1])), int(r.integers(0, g.shape[0]))), int(r.integers(4, 9)), 255, -1)
+        return np.uint8(cv2.GaussianBlur(layer, (0, 0), 1.5) * gain)
+    im[..., 0] = spots(blue_seed, blue)
+    if red_seed is not None: im[..., 2] = spots(red_seed, red)
+    return im
+
+def printed(seed):
+    """Other spots in blue and red, nothing in green, under the same printed labels: white boxes and white letters."""
+    im = composite(1, seed, blue=1.0, red_seed=seed + 50, red=0.45); im[..., 1] = 0; h, w = im.shape[:2]
+    for x, y, text in ((0, h - 30, 'DAPI'), (w - 74, h - 30, '200x'), (w - 74, 0, 'd 14')):
+        im[y:y + 30, x:x + 74] = 255; cv2.putText(im, text, (x + 4, y + 22), cv2.FONT_HERSHEY_SIMPLEX, 0.75, (0, 0, 0), 2)
+    cv2.putText(im, 'Merge', (6, 24), cv2.FONT_HERSHEY_SIMPLEX, 0.75, (255, 255, 255), 2)
+    return im
+
 CASES = [  # (paper id, expected type of the strongest hit, figure)
     ('FLAT', 'flat', lambda: figure(icon(), icon())),
     ('CHANNEL', 'channel', lambda: figure(texture(11), nochannel(texture(11)))),
+    ('LAYER', 'tier1', lambda: figure(composite(51, 1), composite(51, 2))),                          # the same green layer under other blue spots (#78)
+    ('LAYERRED', 'tier1', lambda: figure(composite(55, 1, blue=0, red_seed=2), composite(55, 1, blue=0, red_seed=3))),         # the same with other red spots: typed "different", red weighs more in grey
+    ('MERGE', 'channel', lambda: figure(composite(52, 3), composite(52, 3, red_seed=4, red=0.45))),             # a picture beside its merge: red only on one side
+    ('STRONGER', 'channel', lambda: figure(composite(53, 5, red_seed=6, red=0.12), composite(53, 5, red_seed=7, red=0.45))),   # red differs, and is far stronger on one side
+    ('FAINT', 'tier1', lambda: figure(composite(54, 8, blue=0.12), jpeg(composite(54, 8, blue=0.12), 40))),        # a faint channel, saved hard as JPEG (#78)
+    ('PRINT', 'channel', lambda: figure(printed(61), printed(62))),                                  # green agrees only through the white print on both
     ('LABEL', 'label', lambda: figure(labelled(21), labelled(22))),
     ('PARTIAL', 'partial', lambda: figure(strip(31), strip(32))),
     ('SIMILAR', 'similar', lambda: figure(cloud(False), cloud(True))),

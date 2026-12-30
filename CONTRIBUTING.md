@@ -6,7 +6,7 @@
 
 Ground rules
 - Neutral wording everywhere: say what matches what, with numbers. No words about intent or wrongdoing.
-- No names of papers, authors or labs unless a correction or retraction notice is public, and then only in the notice's words.
+- No names of papers, authors or labs unless a correction or retraction notice is public, and then only in the notice's words. `tests/test_docs.py` fails on any PMCID or DOI that is not on its allowed list; adding one is a reviewed change.
 - No downloaded figures, lead lists, personal paths, emails or keys in the repository or its history.
 - No feature that drafts, formats or sends comments or reports to anyone. The human step stays human.
 - Legitimate access only; slow, polite requests; stop at logins, paywalls and bot checks.

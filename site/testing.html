@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SecondLook: method</title>
+<meta name="description" content="What has been measured about this tool, in small samples, and what has not: each test, its numbers and its limits.">
+<meta property="og:title" content="SecondLook: method">
+<meta property="og:description" content="What has been measured about this tool, in small samples, and what has not: each test, its numbers and its limits.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://jing-ny.github.io/second-look/img/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0b1030">
+<link rel="icon" href="img/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<link rel="preload" href="fonts/Archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/SourceSerif4.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-arrow" viewBox="0 0 16 16"><path d="M2 8h11M9 3.5 13.5 8 9 12.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-out" viewBox="0 0 16 16"><path d="M5 11 11.5 4.5M6 4h6v6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-check" viewBox="0 0 16 16"><path d="M2.5 8.5 6.2 12 13.5 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-mark" viewBox="0 0 24 24"><rect x="1" y="1" width="15" height="15" rx="2" style="fill:#e6007e"/><rect x="8" y="8" width="15" height="15" rx="2" style="fill:var(--pair)"/><rect x="8" y="8" width="8" height="8" style="fill:var(--mark-ab, var(--ink))"/></symbol>
+</svg>
+<a class="skip" href="#main">Skip to main content</a>
+
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="index.html"><svg class="mark"><use href="#i-mark"/></svg>SecondLook</a>
+    <nav aria-label="Main">
+      <a class="opt" href="index.html#how">How it works</a>
+      <a href="authors.html">Authors</a>
+      <a href="readers.html">Reviewers and readers</a>
+      <a href="testing.html" aria-current="page" class="opt">Method</a>
+      <a href="roadmap.html" class="opt">Roadmap</a>
+      <a class="opt" href="https://github.com/jing-ny/second-look">GitHub<svg><use href="#i-out"/></svg></a>
+    </nav>
+  </div>
+</header>
+
+<main id="main" tabindex="-1">
+<section class="ghead">
+  <div class="wrap">
+    <div class="txt">
+      <p class="kicker">Method</p>
+      <h1>What we have measured, and what we have not</h1>
+      <p class="lead">SecondLook is early. It is tested on made-up figures at every change, and two groups of authors have confirmed a mix-up in a pair it listed. How often a listed pair matters, and how much the scan misses, is known only from small samples.</p>
+      <div class="note"><p><b>Read every result as a lead.</b> No threshold in the scripts is validated. A pair on the list is a place to look, and an empty list is not a clean result.</p></div>
+    </div>
+    <div class="glance">
+      <p class="kicker">At a glance</p>
+      <div class="rows">
+        <div><b>Planted copies</b><p>Found, at every change to the code</p></div>
+        <div><b>A random batch</b><p>328 scanned; 10 left for a person</p></div>
+        <div><b>Known problems</b><p>21 of 35 named pairs came up</p></div>
+        <div><b>Label reading</b><p>23 cards scored: too few for a rate</p></div>
+        <div><b>Follow-up</b><p>2 replies from authors: a picture placed by mistake</p></div>
+      </div>
+      <p class="src">As of December 2026. Current record: <a href="https://github.com/jing-ny/second-look/blob/main/docs/STATUS.md">docs/STATUS.md<svg class="out" aria-hidden="true"><use href="#i-out"/></svg></a></p>
+    </div>
+  </div>
+</section>
+<nav class="toc" aria-label="On this page"><div class="wrap"><a href="#code"><b>1</b>Planted copies</a><a href="#ordinary"><b>2</b>A random batch</a><a href="#known"><b>3</b>Known problems</a><a href="#labels"><b>4</b>Label reading</a><a href="#follow"><b>5</b>Follow-up</a><a href="#match"><b>6</b>How matching works</a></div></nav>
+
+<div class="wrap">
+
+  <section class="gstep pin" id="code">
+    <div>
+      <h2><span class="n">1</span>Does it find a copy that we planted?</h2>
+      <p class="kicker">How we test it</p>
+      <p>We make up a figure, copy one of its panels to another place, and change the copy: turn it, resize it, mirror it, or keep only part of it. Then we run the scan. It must find that copy.</p>
+      <p>This is repeated automatically every time the code changes. The example figure on the home page is one of these made-up figures.</p>
+    </div>
+    <div>
+      <div class="stat">
+        <p class="num">20<small>of 20</small></p>
+        <p class="lbl">planted copies found in a made-up set of 1,000 panels.</p>
+        <p class="src">Source: <a href="https://github.com/jing-ny/second-look/blob/main/docs/METHOD.md">docs/METHOD.md<svg class="out" aria-hidden="true"><use href="#i-out"/></svg></a></p>
+      </div>
+      <details class="more">
+        <summary>Details and limits</summary>
+      <div class="rows">
+        <div><b>What it does not show</b><p>Made-up pictures are easier than real ones. This says that the code works as written, not how well it does on real papers.</p></div>
+        <div><b>Speed against completeness</b><p>To save time, the scan fits only likely pairs. Compared with fitting every pair on five real papers, two lost nothing and three lost 2, 3 and 68 matches, one of which belonged on the short list. <code>--exhaustive</code> fits every pair.</p></div>
+      </div>
+      </details>
+    </div>
+  </section>
+
+  <section class="gstep pin" id="ordinary">
+    <div>
+      <h2><span class="n">2</span>Out of a random batch of papers, how many are left for a person?</h2>
+      <p class="kicker">How we test it</p>
+      <p>Papers are drawn at random from the open-access collection. Each is scanned, the ordinary repeats are sorted out, and the labels and legends of what is left are read. We count the papers that still have a pair for a person to check.</p>
+    </div>
+    <div>
+      <div class="stat">
+        <p class="num">10<small>of 328</small></p>
+        <p class="lbl">papers scanned in one random draw were left for a person to check: 13 pairs in 10 papers.</p>
+        <p class="src">Source: <a href="https://github.com/jing-ny/second-look/blob/main/docs/LESSONS.md">docs/LESSONS.md<svg class="out" aria-hidden="true"><use href="#i-out"/></svg></a></p>
+      </div>
+      <details class="more">
+        <summary>Details and limits</summary>
+      <div class="rows">
+        <div><b>The draw</b><p>Of 1,315 papers drawn at random, 328 mentioned imaging or blots often enough and were scanned.</p></div>
+        <div><b>Most repeats are ordinary</b><p>A paper often shows a picture twice for a good reason: a panel shown again in the supplement, a crop beside its source, a shared control. Sorting and label reading set these aside, so that a person sees a short list.</p></div>
+        <div><b>How they were drawn</b><p>Random article numbers from the PMC open-access collection, 2014 to about 2022, with fixed seeds. Kept: papers with 4 to 45 figure files, a text file and a PDF. Skipped: text that mentions imaging or blots fewer than three times, and correction or retraction notices. So these are counts for imaging papers, not for papers in general.</p></div>
+        <div><b>Suggest a better way</b><p>Which papers were scanned is not listed: a paper on such a list would look cleared, and the scan misses repeats. To scan new ones, change the seed, the years or the journals. Ideas for a better sample or better counts are welcome as an <a href="https://github.com/jing-ny/second-look/issues/new?template=experiment.md">experiment issue<svg class="out" aria-hidden="true"><use href="#i-out"/></svg></a>, without naming papers.</p></div>
+        <div><b>Still open</b><p>A sample of 60 papers is drawn. The count of short-list pairs per paper is not written up, so there is no false-flag rate to quote.</p></div>
+        <div><b>What it does not show</b><p>Whether a pair matters. A score cannot tell an ordinary repeat from one under a different label: that takes the labels, and then a person.</p></div>
+      </div>
+      </details>
+    </div>
+  </section>
+
+  <section class="gstep pin" id="known">
+    <div>
+      <h2><span class="n">3</span>Does it find problems that are already known?</h2>
+      <p class="kicker">How we test it</p>
+      <p>Some papers carry a published correction that names a repeated picture. We scan what the open-access collection holds of the paper, look whether the repeat is still in that file, and count how often the two panels that the notice names are on the short list.</p>
+    </div>
+    <div>
+      <div class="stat">
+        <p class="num">21<small>of 35</small></p>
+        <p class="lbl">papers that still showed the repeat named in their correction notice had that pair on the short list: 60%, and with so few papers the true rate could be anywhere from 44% to 74%.</p>
+        <p class="src">Source: <a href="https://github.com/jing-ny/second-look/blob/main/docs/STATUS.md">docs/STATUS.md<svg class="out" aria-hidden="true"><use href="#i-out"/></svg></a></p>
+      </div>
+      <details class="more">
+        <summary>Details and limits</summary>
+      <div class="rows">
+        <div><b>How the 35 came about</b><p>79 papers were scanned whose notice names two panels. In 24 the collection already held the corrected figure, in 3 it held the original but the two named panels do not show as one picture there, in 12 the named figure was not among the pictures, and 5 could not be judged. Another 7 could not be scanned at all.</p></div>
+        <div><b>What it does not show</b><p>A rate to rely on. Thirty-five papers is few, all the notices are from one year and one pair is counted per paper. A second check of 24 of the 35 agreed; a second check of the 27 first called already corrected found that 3 still hold the original figure. If those 3 were counted as misses, it would be 21 of 38, or 55%. The counted pair is one that the notice names, the first in all but 2 papers; counted strictly by the first, it would be 20 of 35.</p></div>
+        <div><b>What was missed</b><p>Fourteen pairs. Seven were never compared, because a named panel was not cut out as a panel of its own: three flow plots, two blot strips, one pale tissue picture and one tight grid. Four were matched and then set aside as different; in three of those the pictures agree, and white print on them (a scale bar, a label, arrows) made the difference. Three were set aside by a limit: too small a shared region, too few matched points, one colour channel that differs.</p></div>
+        <div><b>A smaller check</b><p>On 5 pairs with a published answer, the scan and the label reading together dismissed none. Five is too few to call a rate.</p></div>
+        <div><b>Still open</b><p>A person's check of the models' calls, more than one year of notices, and the papers that were too large to scan.</p></div>
+      </div>
+      </details>
+    </div>
+  </section>
+
+  <section class="gstep pin" id="labels">
+    <div>
+      <h2><span class="n">4</span>Can the label reading be trusted?</h2>
+      <p class="kicker">How we test it</p>
+      <p>After the scan, someone reads the printed labels around the two panels: the same sample, or different ones? For a published paper a model may do this.</p>
+      <p>To test the reading, two fresh model runs get the same cards and the same one-page instruction and share no notes, and a person answers the same cards. We count how often they agree.</p>
+    </div>
+    <div>
+      <div class="stat">
+        <p class="num">23</p>
+        <p class="lbl">cards scored so far. That is too few for an agreement rate; the test asks for at least 100.</p>
+        <p class="src">Source: <a href="https://github.com/jing-ny/second-look/blob/main/docs/STATUS.md">docs/STATUS.md<svg class="out" aria-hidden="true"><use href="#i-out"/></svg></a></p>
+      </div>
+      <details class="more">
+        <summary>Details and limits</summary>
+      <div class="rows">
+        <div><b>Learned already</b><p>What the card shows matters. With the panel alone, the answer was "cannot tell" on 12 of 23 cards. With the whole page on the card, on 2 of 23.</p></div>
+        <div><b>Still open</b><p>The agreement rate, the cost per card, and which of three card layouts reads best.</p></div>
+        <div><b>A limit by design</b><p>A model reads the labels of published papers only. For unpublished work a person reads them.</p></div>
+      </div>
+      </details>
+    </div>
+  </section>
+
+  <section class="gstep pin" id="follow">
+    <div>
+      <h2><span class="n">5</span>What happens when a person follows up a pair?</h2>
+      <p class="kicker">How we find out</p>
+      <p>The last step belongs to a person: open the journal's own figure, read the legend and methods, and decide whether to ask the authors or the journal. What comes back says whether a listed pair mattered.</p>
+    </div>
+    <div>
+      <div class="stat">
+        <p class="num">2</p>
+        <p class="lbl">groups of authors, each asked about a pair this tool listed, replied that a picture had been placed by mistake. One had asked the journal for a correction; the other said it would.</p>
+        <p class="src">Source: <a href="https://github.com/jing-ny/second-look/blob/main/docs/LESSONS.md">docs/LESSONS.md<svg class="out" aria-hidden="true"><use href="#i-out"/></svg></a></p>
+      </div>
+      <details class="more">
+        <summary>Details and limits</summary>
+      <div class="rows">
+        <div><b>What it does not show</b><p>How often a listed pair is a mistake. Pairs in seventeen papers have been raised so far; two were confirmed, for one the journal has opened a case, thirteen have no reply yet and one comment was refused by the site's moderator. That is not a rate: six came from early tests, eight from one random draw, one from a trial of ten papers that an assistant picked, one from a second contributor's random draw and one from a third's; the authors of ten of those eleven have not replied yet, and both confirmed cases are among the first six.</p></div>
+        <div><b>Keeping count</b><p>Totals only, without names, in the <a href="https://github.com/jing-ny/second-look/blob/main/docs/OUTCOMES.md">record of outcomes<svg class="out" aria-hidden="true"><use href="#i-out"/></svg></a>. If you followed up a pair, tell us how it ended: an ordinary explanation counts as much as a mistake.</p></div>
+        <div><b>Not named</b><p>Neither paper is named here until its correction is published.</p></div>
+      </div>
+      </details>
+    </div>
+  </section>
+</div>
+
+<section class="wrap sec nots" id="match">
+  <div class="sec-head">
+    <h2>How can a script tell that two pictures are the same?</h2>
+    <p>It does not compare the pictures as wholes. It compares hundreds of small details, and asks whether they are arranged the same way in both.</p>
+  </div>
+  <dl>
+    <div><dt>It marks landmarks</dt><dd>In each panel: the corner of a cell, a speck, a kink in a line. Each gets a short description of the light and dark around it, which stays much the same when the picture is turned, resized or made brighter.</dd></div>
+    <div><dt>The landmarks must agree</dt><dd>Any two pictures share a few look-alike details, scattered at random. In two copies of one picture, a single turn, size and shift carries every landmark onto its partner. Like stars in two photographs of the same sky.</dd></div>
+    <div><dt>Then it lays one on the other</dt><dd>With that turn, size and shift, one panel is placed onto the other and the shared area is measured, pixel by pixel. So a copy is still found when it is rotated, enlarged, or shares only part of the field.</dd></div>
+    <div><dt>Where it is weak</dt><dd>Gels and blots have little texture, so few landmarks. Small or blurry panels too. And it measures likeness only: it cannot say why two panels are alike.</dd></div>
+  </dl>
+  <details class="more looks" id="looks">
+    <summary>Three made-up pairs: the same, partly the same, and only alike</summary>
+    <p>Three made-up pairs, drawn by a script. In each, the third tile is the first laid onto the second: white where they agree, dark where they differ, grey outside the part they share.</p>
+  <figure><img src="img/looks-mirrored.jpg" width="688" height="284" alt="Two panels of coloured dots; the right one is the left one mirrored and paler. The difference tile is almost all white." loading="lazy">
+    <figcaption><b>The same, mirrored and made paler.</b> Side by side they look like two fields. Laid on each other they agree almost everywhere.</figcaption></figure>
+  <figure><img src="img/looks-shared-strip.jpg" width="868" height="193" alt="Two wide panels of coloured dots that share a narrow strip at one edge. The difference tile is white in that strip and grey elsewhere." loading="lazy">
+    <figcaption><b>Partly the same.</b> Two neighbouring parts of one picture that share a narrow strip. Only the strip matches. In a real figure this is often ordinary: two views of one sample.</figcaption></figure>
+  <figure><img src="img/looks-alike.jpg" width="688" height="284" alt="Two panels of coloured dots drawn the same way but from different random numbers. No fit was found." loading="lazy">
+    <figcaption><b>Only alike.</b> Two pictures drawn the same way, from different random numbers. No way was found to lay one onto the other.</figcaption></figure>
+  </details>
+  <a class="strip" href="https://github.com/jing-ny/second-look/blob/main/docs/HOW-IT-WORKS.md">
+    <b>The six steps in plain words, from cutting the figure to the short list.</b>
+    <span>Read how it works<svg><use href="#i-arrow"/></svg></span>
+  </a>
+</section>
+
+<section class="wrap sec">
+  <a class="strip" href="roadmap.html">
+    <b>What is not measured yet, and ideas nobody has started.</b>
+    <span>Roadmap<svg><use href="#i-arrow"/></svg></span>
+  </a>
+</section>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <div class="cols">
+      <div>
+        <a class="brand" href="index.html"><svg class="mark"><use href="#i-mark"/></svg>SecondLook</a>
+        <p style="margin-top:.8rem;max-width:26rem">An open tool that finds figure panels that look alike, so that a person can check them.</p>
+      </div>
+      <div>
+        <h2>Use it</h2>
+        <ul>
+          <li><a href="authors.html">For authors</a></li>
+          <li><a href="readers.html">For reviewers and readers</a></li>
+          <li><a href="found.html">Found something?</a></li>
+          <li><a href="example-report.html">Example report</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2>Project</h2>
+        <ul>
+          <li><a href="testing.html">Method</a></li>
+          <li><a href="roadmap.html">Roadmap</a></li>
+          <li><a href="https://github.com/jing-ny/second-look">Code on GitHub<svg class="out" aria-hidden="true"><use href="#i-out"/></svg></a></li>
+          <li><a href="https://github.com/jing-ny/second-look/blob/main/docs/WHY.md">Why it exists<svg class="out" aria-hidden="true"><use href="#i-out"/></svg></a></li>
+          <li><a href="https://github.com/jing-ny/second-look/blob/main/docs/METHOD.md">Method<svg class="out" aria-hidden="true"><use href="#i-out"/></svg></a></li>
+          <li><a href="https://github.com/jing-ny/second-look/blob/main/docs/STATUS.md">What works today<svg class="out" aria-hidden="true"><use href="#i-out"/></svg></a></li>
+        </ul>
+      </div>
+    </div>
+    <p class="fine">Early work: thresholds are provisional and the tests so far are small. Open source under the MIT licence. This site sets no cookies, counts no visits and loads nothing from other servers. Every picture on it is computer-made; none comes from a paper.</p>
+  </div>
+</footer>
+
+</body>
+</html>

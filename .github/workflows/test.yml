@@ -11,3 +11,14 @@ jobs:
       - name: Run every tests/test_*.py (a new test file needs no change here)
         run: |
           for t in tests/test_*.py; do echo "== $t"; python "$t" || exit 1; done
+  with-poppler:            # the same tests with poppler installed, so that the PDF parts run, on Linux and macOS
+    strategy: {fail-fast: false, matrix: {os: [ubuntu-latest, macos-latest]}}
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: if [ "$RUNNER_OS" = macOS ]; then brew install poppler; else sudo apt-get update && sudo apt-get install -y poppler-utils; fi
+      - run: pip install -r requirements.txt
+      - run: |
+          for t in tests/test_*.py; do echo "== $t"; python "$t" || exit 1; done

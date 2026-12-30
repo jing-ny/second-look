@@ -17,7 +17,7 @@ import numpy as np, cv2
 
 def root(d):
     """RootSIFT: Hellinger kernel on SIFT, sharper nearest neighbours for the same cost."""
-    d = d / (d.sum(1, keepdims=True) + 1e-7); return np.ascontiguousarray(np.sqrt(d), np.float32)
+    d = d.astype(np.float32); d = d / (d.sum(1, keepdims=True) + 1e-7); return np.ascontiguousarray(np.sqrt(d), np.float32)
 
 def tally(P, k=16, ratio=0.6, crowd=3, per_panel=1000, checks=64, seed=0, threads=0, eps=0.02):
     """{(i, j): votes} over all panel pairs with at least one vote, i < j."""

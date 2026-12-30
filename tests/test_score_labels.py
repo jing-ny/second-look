@@ -17,7 +17,7 @@ RUN2 = '''Here are my readings of the cards.
 card 2: {"card": "002", "kind": "Same label", "confidence": "medium", "note": ""} (end of card 2)
 {"card": 3, "kind": "different_label", "confidence": "low"}, {"card": 4, "kind": "different_label", "confidence": "high"}
 [{"card": 5, "kind": "different-label", "confidence": "high"}]
-{"card": 6, "kind": "cannot_tell", "confidence": "low", "note": "label cut off in panel B"}
+{"card": 6, "kind": "cannot_tell", "confidence": "low", "note": "label cut off in the second panel"}
 {"card": 7, "kind": "cannot_tell" this line is broken
 {"card": 7, "kind": "cannot_tell", "confidence": "medium"}
 {"card": 8, "kind": "same_label", "confidence": "low"}

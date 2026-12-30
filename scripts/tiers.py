@@ -2,8 +2,14 @@
 usage: tiers.py <work root> <out prefix> <PMCID> [<PMCID> ...]
   label    matched region under 15% of the smaller panel (scale bars, panel letters, label text)
   partial  under 30 consistent points and the two panels differ outside the matched region (imaging stages, holders)
+  channel, different   one staining layer the same and another, about as strong in both panels, not the same -> tier1 (#78);
+           a channel beside its merge stays set aside. Both types, because the grey picture hides blue (weight 0.11) but not
+           green or red: with another red or green layer on top the pair is typed "different" before "channel"
   similar  blurred grey correlation under 0.95 or weakest colour channel under 0.90 (same layout, different data:
            embedding plots coloured by another gene, one animal at another time point, recoloured channels)
+  strong   an exception to "similar" (#75): 100 or more consistent points over 30% of the smaller panel, grey correlation
+           0.90 or more and every colour channel within 0.03 of it -> tier1 (on pictures printed in grey the channel
+           condition always holds, because the channels are equal)
   tier1    the rest -> a person looks at these. "moved" marks rotation over 5 degrees, a mirror, or scale outside 0.9-1.1.
 Thresholds are provisional, come from the first baseline run and live in thresholds.py.
 A hit picture missing from <work root>/<PMCID>/panelscan/ is left off the contact sheet with a warning."""
@@ -12,11 +18,22 @@ import numpy as np, cv2
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))   # python -I does not add the script's folder
 from thresholds import *
 def moved(t): return bool(abs(t['angle']) > MOVED_ANGLE or t.get('flip') or not MOVED_SCALE[0] <= t['scale'] <= MOVED_SCALE[1])
+def strong(t):
+    return bool(t['inliers'] >= STRONG_INLIERS and t['overlap_share'] >= STRONG_SHARE and t['zncc'] >= STRONG_ZNCC
+                and t['min_channel'] >= t['zncc'] - STRONG_CHANNEL_GAP)
+def layer(t):
+    """One colour channel is the same picture and another, about as strong in both panels, is not. A channel beside its merge
+    does not look like this: there the channel that differs is much stronger in one panel, because the merge adds to it."""
+    c = [v for v in t.get('channels', {}).values() if not v['minor']]
+    even = lambda v: min(v['spread_a'], v['spread_b']) >= LAYER_EVEN * max(v['spread_a'], v['spread_b'])
+    return any(v['r'] >= LAYER_SAME for v in c) and any(even(v) and v['r'] < LAYER_OTHER for v in c)
 def tier(t):
+    if t['type'] in ('channel', 'different') and layer(t) and t['overlap_share'] >= LABEL_SHARE and t['inliers'] >= PARTIAL_INLIERS: return 'tier1'   # not on a handful of points: heat-map cells do this
     if t['type'] != 'same': return t['type']
     if t['overlap_share'] < LABEL_SHARE: return 'label'
     if t.get('zncc_whole', 1) < PARTIAL_ZNCC_WHOLE and t['inliers'] < PARTIAL_INLIERS: return 'partial'   # few points in a small region, rest of the panels differ (imaging stage, holder)
     if moved(t) and t['inliers'] >= MOVED_INLIERS: return 'tier1'          # many consistent points after a rotation, mirror or rescale
+    if strong(t): return 'tier1'                                           # very many points on one placement and no channel apart from the grey picture
     if t['zncc'] < SIMILAR_ZNCC or t['min_channel'] < SIMILAR_CHANNEL: return 'similar'
     return 'tier1'
 if __name__ == '__main__':
