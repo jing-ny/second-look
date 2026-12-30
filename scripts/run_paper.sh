@@ -18,6 +18,7 @@ mkdir -p "$W"
 "$PY" -I "$HERE/prep_pdf_figs.py" "$D" "$W/in" > "$W/prep.log" 2>&1 \
   || { echo "$ID: preparing the figures failed, not scanned: $(last "$W/prep.log") (log: $W/prep.log)"; exit 1; }
 N=$(ls "$W/in"/*.png 2>/dev/null | wc -l | tr -d ' ')
+"$PY" -I "$HERE/figure_names.py" "$D" "$W/in" "$W/figures.json" >/dev/null 2>&1 || rm -f "$W/figures.json"   # figure label and caption; the scan does not need them
 [ "$N" -gt 0 ] || { echo "$ID: $(sed -n 's/^nothing to scan: //p' "$W/prep.log" | tail -1 | grep . || echo 'no figure images')"; exit 0; }
 LEFT=0                                       # supplementary image files (X<n>.png) must not push a paper over the limit
 for F in $(cd "$W/in" && ls X*.png 2>/dev/null | sort -t X -k 2 -rn); do   # the last ones first: X10 before X9

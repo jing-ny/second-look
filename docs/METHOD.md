@@ -10,6 +10,13 @@ side against about 2,000 px inside the PDF, and one seventh of the pixels. Suppl
 PowerPoint, archives) are not opened. A paper with more than 45 pictures is not scanned; supplementary image files are left
 out, the last in the order of their file names first, where they would take a paper over that limit, and the line that `run_paper.sh` prints says how many.
 
+The small figure files are still used, to say which figure a picture is. `figure_names.py` compares each scanned picture
+with them as a 48 × 48 grey thumbnail and, on a match (correlation ≥ 0.9, nearly the same shape), gives the picture the
+label ("Figure 4") and caption that the XML holds for that file. The card's first line then names the figure, and
+`cards.json` and `summary.json` carry `figure_a`, `caption_a`, `figure_b`, `caption_b`. When two figure files are the same picture, the label names both ("Figure 3 or Figure 8"). A picture without a match gets no
+label: a figure that the PDF holds in pieces, a supplementary page or file. Nothing is guessed from the order of pages. The
+caption on the card with `--layout page+crop+legend` still comes from the PDF's text; the two can be compared.
+
 Panels are connected non-white regions of each figure image. A region of touching panels is then cut along straight
 full-height or full-width borders: a thin light or dark separator line, or an abrupt change in content (`split_panels.py`;
 `SECOND_LOOK_SPLIT=0` turns this off). Pairs are compared with SIFT keypoints (panels enlarged 3×, large ones less; see [Memory](#memory)),
