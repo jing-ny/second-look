@@ -31,3 +31,16 @@ STRONG_CHANNEL_GAP = 0.03 # ... and no colour channel more than this below it (a
 LAYER_SAME = 0.95         # layer: one colour channel agrees at least this well ...
 LAYER_EVEN = 0.7          # ... while another, about as strong in both panels (smaller spread at least this share of the larger) ...
 LAYER_OTHER = 0.6         # ... correlates under this: one staining layer the same, another not (#78)
+# plot_match.py (#77)
+PLOT_INK = (0.004, 0.7)   # a data area with less or more than this share printed is not compared
+PLOT_CELLS = 16           # ... nor one with something printed in fewer of its 256 squares (16 x 16) than this
+PLOT_MARKS = 25           # ... nor one with fewer small separate marks than this (bar charts, curves, tables, gels)
+PLOT_OUTLINE = 0.4        # blurred outlines must correlate this well in one orientation before the detail is compared
+PLOT_TURNED = 0.35        # turned: fine detail agrees at least this well in one orientation other than as printed ...
+PLOT_GAP = 0.2            # ... and this much better than in the next best orientation
+PLOT_SAME = 0.6           # as printed: fine detail agrees at least this well (counted, not left for a person)
+PLOT_NESTED = 0.35        # a box inside another and larger than this share of it is the same plot (outer frame and axes)
+PLOT_BLOB_WHITE = 0.3     # density plot: at least this share of the data area is white ground ...
+PLOT_BLOB_SIZE = 0.03     # ... the largest coloured piece covers at least this share of it ...
+PLOT_BLOB_HUES = 0.05     # ... and holds at least this share of blue or violet and of green to yellow
+PLOT_BLOB_TURNED = 0.8    # turned: the colours agree at least this well in one orientation other than as printed (and PLOT_GAP)

@@ -68,6 +68,58 @@ Aggregate observations only. No paper names. Add yours by PR or by a "lesson" is
   and were read with the old wording of the skill, so score them apart from cards drawn since, or draw them again.
 - `skills/read-labels.md` now says that a block headed "page N text" is not a legend (#22). It only concerns cards drawn with
   `--layout page+crop+legend`. Score readings of such cards made before this change apart from later ones.
+- Plots turned or mirrored (#77, `scripts/plot_match.py`). The first idea, to correlate the blurred clouds in 8 orientations, finds a
+  reflected plot and also finds plots that are not the same: on made-up clouds, two samples of the same populations agreed at 0.94 to
+  0.99, as well as a sample with itself. Flow plots of one staining all look like that. The points themselves tell them apart: with
+  the outline removed (blur of 1 less blur of 2, at 128 x 128) a sample saved again as a small JPEG agreed with itself at 0.52 or
+  more and with another sample at 0.24 at most (24 made-up clouds). A wider second blur let the edge of the cloud back in (0.63).
+- Density plots need another comparison (#77). Solid clouds coloured from blue or violet to red have few separate marks, so the rule above
+  drops them, and the figure behind the issue is made of them. Their colours are compared instead: the colour levels inside the
+  cloud, at a middle scale (blur of 1.5 less blur of 4, at 64 x 64). The blurred colours as they are gave 38 false pairs at 0.8 on
+  19,017 pairs of such plots in 73 papers; with the wide blur taken away, 3. This cannot tell two samples with the same populations
+  apart, so pairs that agree as printed are not listed from colours, and a plain cloud with one centre can agree with another one.
+- Which plots count as density plots (#77). The first rule asked for blue and for green or yellow, 5% of the cloud each. It lost the
+  figure behind the issue. Lowering the blue share to 1% let in 98 more plots of 220 papers, mostly bars, curves and clouds in one
+  shade of green, and turned pairs by colour went from 6 to 41. Asking for a red core with little blue added no pair, and still lost
+  the figure. The shares measured on it (blue 2 to 3%, green to yellow 30%, red about 1%) leave two thirds of the cloud in the one
+  band that no rule looked at: violet. So its colours seem to run from violet to yellow, with blue as the step between. The rule now takes
+  blue and violet together as the low end. On 257 papers that lets in 52 more plots, none of them a density plot of this kind, and no
+  more pairs. So these papers show that the change does little harm, not how often it helps. List all shares, with what is left over,
+  before moving a limit.
+- What that pass adds on real papers: 11 pairs for a person in 6 of 257 papers. Two of them, in one paper, are real reflections with a
+  plain cause: two shares that add up to 100%, drawn in two plots, are each other upside down. The other nine are not repeats.
+  An outer frame and the axes inside it now count as one plot.
+
+  | Papers with pictures | Plots with two axes | Pairs compared | Turned: for a person | As printed: counted only |
+  |---|---|---|---|---|
+  | 22 flow cytometry | 1,200 | 17,726 | 2 | 86 |
+  | 69 docking, pathway, specimen | 2,265 | 7,605 | 1 | 12 |
+  | 44 random imaging papers | 1,111 | 1,921 | 0 | 5 |
+  | 48 more (30 of them flow cytometry) | 3,336 | 34,932 | 1 | 293 |
+  | 37 more flow cytometry, not used to set the agreement values | 2,219 | 37,383 | 3 | 190 |
+  | 37 more flow cytometry, first looked at after everything but the violet band was set | 2,113 | 21,563 | 4 | 95 |
+
+  Of the nine, seven are density plots with one plain cloud, found by the colours, and one more is two different density plots found
+  by the points. The last is two box plots of one style.
+  The papers come from Europe PMC searches and one draw from the bucket, with fixed seeds. An earlier version without the limit on
+  small marks added 15 pairs on the random papers: 12 of bar charts, 2 of gels, 1 of contour plots, none a repeat.
+- What it finds: one plot was drawn from each flow figure that had one, turned or mirrored 4 ways, given new axes and numbers, and
+  saved again. Plots with points: 71 from the first set, and 75 from the 48 papers. Density colours, with or without points: 170
+  from the flow, pathway and random papers above, 78 from the 37 papers of the fifth row, and 91 from the 37 of the last row.
+
+  | Copy | Points, 71 plots | Points, 75 plots | Colours, 170 plots | Colours, 78 plots | Colours, 91 plots, last row |
+  |---|---|---|---|---|---|
+  | same size, JPEG quality 95 | 282 of 284 | 283 of 300 | 623 of 680 | 288 of 312 | 331 of 364 |
+  | 0.8 of the size, quality 75 | 281 | 273 | 601 | 279 | 317 |
+  | 0.7 of the size, quality 40 | 256 | 236 | 552 | 262 | 312 |
+  | 0.5 of the size, quality 40 | not tried | not tried | 457 | 238 | 272 |
+  | 1.3 times the size, quality 40 | 280 | 286 | not tried | not tried | not tried |
+
+  Of these plots, 47, 15 and 25 had too few separate marks for the first rule and hang on the colours alone. Of their copies,
+  143 of 188, 44 of 60 and 77 of 100 were found at the same size, and 114, 39 and 65 at 0.7 and quality 40. Most misses are clouds that
+  look much the same in two orientations. All plots drawn had axes that this pass had already found, so this is not a rate for plots
+  in general. A photograph turned by 90 degrees and mirrored needs nothing new: the ordinary scan finds it in all 8 orientations on a
+  made-up picture.
 - Planted copies, a first measure of what the scan finds (#43, `scripts/plant_copies.py`, seed 1). 100 panels drawn from 226
   figure images of 24 papers, each planted 11 ways, one change per scan: 1,100 scans. Found means that the pair reached the
   list left for a person.
