@@ -27,16 +27,18 @@ Updated 2026-12-30. Numbers behind this: [LESSONS.md](LESSONS.md). Open question
 - **False flags on ordinary papers (E1):** 60 random open-access papers picked with `pick_sample.py`; the table of tier-1
   pairs per paper is not written yet.
 - **Recall on published problems (E2):** one pass at panel level, on correction notices from 2026 that name two panels
-  of one paper as showing the same picture. One pair is counted per paper: the first that the notice names. Of 86 such
+  of one paper as showing the same picture. One pair is counted per paper: one that the notice names, the first in all but 2 papers. Of 86 such
   papers, 79 were scanned without the notice (6 had too many pictures for the scan and 1 had no PDF in the bucket).
   Models then opened the pictures of each paper, first to say whether the repeat is still in the file, then whether the
-  scan had listed it. In 35 the repeat was still in the file; in 27 the bucket already held the corrected figure; in 12
+  scan had listed it. In 35 the repeat was still in the file; in 24 the bucket already held the corrected figure; in 3 it still held the original, but the two named panels do not
+  show as one picture there; in 12
   the named figure was not among the scanned pictures; 5 could not be judged. **Of the 35, the named pair was on the
   list for a person in 21, was found but set aside in 7, and was never compared in 7.** That is 60% (95% interval 44% to
   74%), on 35 papers. A second model checked 24 of the 35 against the notices,
-  all 14 misses among them, and agreed. The 27, the 12 and the 5 have not been checked a second time by eye. By date,
-  22 of the 27 "already corrected" have figure files in the bucket that are newer than the notice; 5 have older files,
-  so for those the call rests on the model's eye alone. If all 5 were misses, the count would be 21 of 40.
+  all 14 misses among them, and agreed. A second model checked the 24 and the 3 by file date and against the
+  figures in the notices. The 12 and the 5 have not been checked a second time. If those 3 were counted as misses, it
+  would be 21 of 38 (55%, 95% interval 40% to 70%). In one of the 2 papers where the counted pair is not the first that
+  the notice names, the scan has no hit for the first; counted strictly by the first, it would be 20 of 35.
   The misses, by the step that lost them. Seven were never compared, because a named panel was not cut out as a panel of
   its own: three flow plots (#77), two blot strips (#2), one pale tissue picture, and one tight grid. Four were typed
   "different" (#92). In three of those the pictures agree, and white print (a scale bar, a label, arrows, the gaps
