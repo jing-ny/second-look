@@ -44,8 +44,19 @@ Aggregate observations only. No paper names. Add yours by PR or by a "lesson" is
 - The axis rule (steps, logs) left out 2,181 columns there, and 884 pairs of axes still came through: times, wavelengths and
   concentrations with uneven or rounded steps. In 731 of the 884 the column's own heading says so ("Time", "Wavelength",
   "Axis"). The script reads that heading as the label and does not use it.
-- A first recall pass on notice-named problems (E2) is humbling at figure level: 8 of 44 named figures had a tier-1 pair on
-  their page. Many notices concern figures whose files are no longer in the open-access bucket.
+- A first recall pass on notice-named problems (E2) looked humbling at figure level: 8 of 44 named figures had a tier-1
+  pair on their page. It read too low, because nobody checked whether the file still showed the repeat.
+- Before counting a miss on a corrected paper, look at the file. Of 79 papers whose notice names two panels, the
+  open-access bucket already held the corrected figure in 27, and the named figure was not among the scanned pictures in
+  12. Only 35 still showed the repeat. On those the named pair was on the list for a person in 21: 60%, with a 95%
+  interval of 44% to 74%.
+- On those 35, half of the misses were lost before any comparison: in seven a named panel was not cut out as a panel of
+  its own (three flow plots, two blot strips, a pale tissue picture, a tight grid). Blots were not the largest cause.
+- Four of the misses were matched on many points and typed "different" (#92). In three the pictures agree and white
+  print made the difference: a scale bar, a time label and arrowheads, the white gaps in a box of stacked pictures.
+  Without near-white pixels their grey correlation is 0.95 or more. Letting every well-matched "different" pair through
+  is no answer: among the 157 papers scanned for this test (those whose notice names a figure with a word for a repeat)
+  167 such pairs have 100 or more points over half of the panel, in 37 papers.
 - Two groups of authors, each asked about a pair that these scripts listed, replied that a picture had been used by mistake.
   One wrote that the journal had been asked for a correction, the other that it would be. Neither paper is named here until
   a correction is published, and two replies say nothing about how often a listed pair is a mistake.
