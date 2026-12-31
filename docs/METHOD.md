@@ -13,8 +13,11 @@ out, the last in the order of their file names first, where they would take a pa
 The small figure files are still used, to say which figure a picture is. `figure_names.py` compares each scanned picture
 with them as a 48 × 48 grey thumbnail and, on a match (correlation ≥ 0.9, nearly the same shape), gives the picture the
 label ("Figure 4") and caption that the XML holds for that file. The card's first line then names the figure, and
-`cards.json` and `summary.json` carry `figure_a`, `caption_a`, `figure_b`, `caption_b`. When two figure files are the same picture, the label names both ("Figure 3 or Figure 8"). A picture without a match gets no
-label: a figure that the PDF holds in pieces, a supplementary page or file. Nothing is guessed from the order of pages. The
+`cards.json` and `summary.json` carry `figure_a`, `caption_a`, `figure_b`, `caption_b`. When two figure files are the same picture, the label names both ("Figure 3 or Figure 8"). A picture that is not the
+whole of a figure file is looked for inside each of them (#91), because a PDF often holds a figure in pieces, or without its
+printed letters, or with other margins: SIFT points, one upright placement with ≥ 30 consistent points that covers ≥ 80% of the
+picture or of the figure file, and a blurred grey correlation of ≥ 0.85 there. When a second figure file fits about as well, both
+labels are given. A picture that is on no figure file gets no label (most supplementary pages and files). Nothing is guessed from the order of pages. The
 caption on the card with `--layout page+crop+legend` still comes from the PDF's text; the two can be compared.
 
 Panels are connected non-white regions of each figure image. A region of touching panels is then cut along straight
