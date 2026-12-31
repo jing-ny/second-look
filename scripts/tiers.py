@@ -41,9 +41,12 @@ def graphic_region(g):
     return bool((smooth >= GRAPHIC_SMOOTH and sharp >= GRAPHIC_SHARP and edge >= GRAPHIC_EDGE)
                 or (sharp >= GRAPHIC_STROKE_SHARP and edge >= GRAPHIC_STROKE))
 def graphic_match(t):
-    """Both matched regions look like printed words or plot labels (#76)."""
+    """Both matched regions look like printed words or plot labels (#76). A dim picture with names printed large on it looks like that
+    too, since nearly all its contrast is in the print; it is kept when the ground is dark and what is left without the print agrees."""
     if 'graphic_a' in t or 'graphic_b' in t:
-        return graphic_region(t.get('graphic_a')) and graphic_region(t.get('graphic_b'))
+        a, b = t.get('graphic_a'), t.get('graphic_b')
+        if not (graphic_region(a) and graphic_region(b)): return False
+        return not (min(a.get('ground', 255), b.get('ground', 255)) < GRAPHIC_DARK and under_print(t))
     return graphic_region(t.get('graphic'))
 def under_print(t):
     """The same picture under white print (a scale bar, a label, arrowheads) that only one panel carries, or that sits elsewhere

@@ -88,7 +88,7 @@ def _glyph_share(g, gm_rgb, mask):
         if med_r - med_i < 35.0: continue   # strokes must stand out from the global ground (rejects white gaps between bars/boxes)
         n, lab, stt, _ = cv2.connectedComponentsWithStats(ink.astype(np.uint8))
         deep = cv2.distanceTransform(cv2.copyMakeBorder(ink.astype(np.uint8), 1, 1, 1, 1, cv2.BORDER_CONSTANT), cv2.DIST_L2, 5)[1:-1, 1:-1]
-        Glist = []
+        Glist, thick = [], {}
         for i in range(1, n):
             x, y, cw, ch, area = (int(v) for v in stt[i])
             if area < 10 or ch < 7 or cw > (1.8 if area >= 0.55 * cw * ch else 4.0) * ch: continue
@@ -104,7 +104,7 @@ def _glyph_share(g, gm_rgb, mask):
                 d_in = cv2.distanceTransform(cv2.copyMakeBorder(dark_in, 1, 1, 1, 1, cv2.BORDER_CONSTANT), cv2.DIST_L2, 5)[1:-1, 1:-1]
                 if dark_in.sum() >= 0.78 * int(hm.sum()) or 2 * float(d_in.max()) >= 0.62 * cw: solid = True
             if solid and cw >= 0.5 * ch: continue                                   # solid block or bar
-            Glist.append((i, x, y, cw, ch, area, solid))
+            Glist.append((i, x, y, cw, ch, area, solid)); thick[i] = 2 * dmax / ch
         keep, on_line, bars = set(), 0, 0
         for idx, (i, x, y, cw, ch, area, solid) in enumerate(Glist):
             ty, tx = max(2.0, 0.22 * ch), max(2.0, 0.22 * cw)
@@ -112,6 +112,7 @@ def _glyph_share(g, gm_rgb, mask):
             vert = any(j != idx and abs(u - x) <= tx and abs(u + kw - x - cw) <= tx and abs(v - y) <= 6 * max(cw, kw) for j, (_, u, v, kw, _, _, _) in enumerate(Glist))
             if horiz or vert: keep.add(i); on_line += area; bars += area * solid
         if len(keep) < 2 or bars > 0.75 * on_line: continue                         # >= 2 aligned glyphs (short shared prefixes like KLK1/KLKB), not mostly upright bars
+        if len(keep) == 2 and max(thick[i] for i in keep) > GRAPHIC_BOLD: continue   # two marks alone must be thin like letters: data points that touch form knots, and two knots stand on a line by chance
         gdil = cv2.dilate(np.isin(lab, list(keep)).astype(np.uint8), near5) > 0
         best = max(best, float(es[inner & gdil & (es >= 4)].sum()) / tot_e)
     return best
@@ -119,7 +120,7 @@ def _glyph_share(g, gm_rgb, mask):
 def graphic(im, mask):
     """Whether the matched region looks like sharp printed letter strokes on a smooth ground (#76)."""
     mask = np.asarray(mask, dtype=bool)
-    if im.size == 0 or not mask.any(): return dict(smooth=0.0, sharp=0.0, edge_p95=0.0, ortho=0.0, glyph=0.0)
+    if im.size == 0 or not mask.any(): return dict(smooth=0.0, sharp=0.0, edge_p95=0.0, ortho=0.0, glyph=0.0, ground=0.0)
     ys, xs = np.where(mask)
     y0, y1 = max(0, int(ys.min()) - 1), min(im.shape[0], int(ys.max()) + 2)
     x0, x1 = max(0, int(xs.min()) - 1), min(im.shape[1], int(xs.max()) + 2)
@@ -148,7 +149,7 @@ def graphic(im, mask):
     by0, by1, bx0, bx1 = int(ys.min()) - y0, int(ys.max()) - y0 + 1, int(xs.min()) - x0, int(xs.max()) - x0 + 1
     glyph = _glyph_share(g[by0:by1, bx0:bx1], gm_rgb[by0:by1, bx0:bx1], msub[by0:by1, bx0:bx1])
     return dict(smooth=round(smooth, 3), sharp=round(sharp, 3), edge_p95=round(float(np.percentile(gm_m, 95)), 1),
-                ortho=round(ortho, 3), glyph=round(glyph, 3))
+                ortho=round(ortho, 3), glyph=round(glyph, 3), ground=round(float(np.median(np.maximum.reduce(chs)[msub])), 1))
 
 def measure(a, b, flip, points=None):
     r = fit(a, b, flip, points)

@@ -42,6 +42,8 @@ GRAPHIC_ORTHO = 0.15        # bidirectional orthogonal stroke alignment: 4-fold 
 GRAPHIC_GLYPH = 0.50        # share of interior RGB gradient energy on aligned letter-like strokes (keeps plots, blots and photos)
 GRAPHIC_STROKE = 105.0      # crisp strokes on dark or coloured ground (above soft photographic edges) ...
 GRAPHIC_STROKE_SHARP = 0.40 # ... making up at least this share of non-flat pixels
+GRAPHIC_BOLD = 0.35         # when only two marks stand on a line, neither is thicker than this share of its height
+GRAPHIC_DARK = 115          # print on a ground darker than this (median of the strongest channel) is not taken for words when the picture under it is the same in both panels
 # plot_match.py (#77)
 PLOT_INK = (0.004, 0.7)   # a data area with less or more than this share printed is not compared
 PLOT_CELLS = 16           # ... nor one with something printed in fewer of its 256 squares (16 x 16) than this

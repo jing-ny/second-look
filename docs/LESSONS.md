@@ -303,3 +303,15 @@ Aggregate observations only. No paper names. Add yours by PR or by a "lesson" is
   Known limits: rotated non-axis-aligned words (e.g. 45°), round-only glyphs with low orthogonal alignment and narrow-column
   barcode heat maps remain edge cases. One reader checked the flagged panels and removed pairs by eye, the same one who wrote
   the change.
+- The printed-words rule of #76 set aside exact repeats of dim fluorescence pictures with names printed on them, because nearly all
+  the contrast of such a picture is in the print. With white names put on 80 real dark panels at three sizes, 14 of 240 repeats were
+  set aside; on 367 other dark panels, with other words, sizes and colours, 59 of 1101. A pair on a dark ground is now kept when what is
+  left without the print is the same picture: 3 of 240 and 14 of 1101. What stays lost is mostly panels that are nearly black apart
+  from the print (nothing is left to compare), then panels on a lighter ground. Two different dim pictures under the same
+  print are still set aside: on 347 pairs of dark panels from one paper, each under one print at two sizes, 76 of 694 reach tier 1,
+  before the change 75. A first version asked only for something under the print, not for the same thing, and sent such pairs to tier 1.
+  Small box plots with touching data points looked like words too: points that touch form knots, and two knots stand on a line
+  by chance. Two marks alone must now be thin. One of three such real plots is still taken for words. On the 118 papers of the
+  first check, pairs for a person go from 766 to 769; the 3 are two pairs of numbered table cells and one drawing of a tube with a name on it.
+  Not helped: words printed in colour alone on black now go to a person (55 of 60 made-up ones, before 4), since only near-white
+  print is left out; no pair of the 118 papers was like that. White words on an even dark ground stay set aside as before (176 of 180).
