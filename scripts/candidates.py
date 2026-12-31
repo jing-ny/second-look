@@ -26,11 +26,13 @@ def tally(P, k=16, ratio=0.6, crowd=3, per_panel=1000, checks=64, seed=0, thread
         n = 0 if p["f"][1] is None else len(p["f"][1])
         sel.append(np.sort(r.choice(n, per_panel, replace=False)) if n > per_panel else np.arange(n))
     own = np.repeat(np.arange(N), [len(s) for s in sel])
-    if not len(own): return {}
+    if len(own) < 2: return {}   # one point in all has no neighbour in another panel
     D = np.empty((len(own), 128), np.float32); kk = min(k, len(D)); at = 0
     for p, s in zip(P, sel):
         if len(s): D[at:at + len(s)] = root(p["f"][1][s]); at += len(s)
-    fl = cv2.flann_Index(D, dict(algorithm=1, trees=4))
+    # with no more points than `checks` the trees would visit them all anyway, and with hardly more points than kk OpenCV's
+    # tree search can end with fewer than kk neighbours and stop with an error, so such a small set is searched one by one
+    fl = cv2.flann_Index(D, dict(algorithm=0) if len(D) <= checks else dict(algorithm=1, trees=4))
     def ask(n):
         V = []
         for key in ("f", "ff"):

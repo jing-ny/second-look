@@ -2,6 +2,7 @@
 40 textured panels, 10 of them planted copies (rotated, rescaled, mirrored, partly overlapping; see bench_candidates.py).
 Then repeated pictures: one picture used 4 and 8 times (pixel-identical, and with light noise), alongside the planted
 pairs. Before the gap rule, a picture used four or more times got no votes at all.
+Last, papers with hardly any points (smooth panels, drawings): the search must end without an error, whatever their number.
 run: python3 -I tests/test_candidates.py"""
 import os, sys
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [HERE, os.path.join(HERE, '..', 'scripts')]
@@ -29,5 +30,16 @@ def main():
         assert all((2 * c, 2 * c + 1) in C2 for c in range(10)), 'planted pair lost next to the repeated picture'
         assert len(C2 - set(grp)) <= len(C) + 2, f'{len(C2 - set(grp))} other pairs kept, was {len(C)}'
         print(f'ok: picture used {copies} times (noise {noise}): all {len(grp)} pairs kept, planted pairs still kept')
+
+    # few points in all: OpenCV's tree search stops with an error when it is asked for about as many neighbours as there are points
+    def few(counts, seed):
+        r = np.random.default_rng(seed); d = lambda n: r.integers(0, 120, (n, 128)).astype(np.uint8) if n else None
+        return [dict(f=(np.zeros((n, 2), np.float32), d(n)), ff=(np.zeros((n, 2), np.float32), d(n))) for n in counts]
+    for counts in ((0, 0), (1, 0), (1, 1), (2, 1), (5, 4), (0, 12), (7, 8), (8, 8), (9, 9), (6, 5, 4), (32, 32), (33, 32), (40, 60)):
+        for seed in range(20):
+            Q = few(counts, seed); T = candidates.tally(Q); same = [Q[0], dict(Q[0])]
+            assert all(i < j < len(Q) for i, j in T), f'{counts} points: {T}'
+            if counts[0] >= 5: assert (0, 1) in candidates.pairs(same + Q[1:], log=open(os.devnull, 'w')), f'the same {counts[0]} points in two panels are not proposed'
+    print('ok: panels with few points in all are searched without an error, and the same few points in two panels are still proposed')
 
 if __name__ == '__main__': main()
