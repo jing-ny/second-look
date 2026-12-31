@@ -186,7 +186,13 @@ labels say they should differ, left for a person to read.
   are sorted channel or flat and do not reach tier 1 (tier 1 unchanged on the paper checked). A match first seen as
   37 points between a whole block and a panel became 282 points between the one sub-panel and that panel. No gel or blot
   was seen cut through its lanes, but gels with ladders were barely covered by that check.
-- Gel and blot bands at published resolution: no discriminating power in our tests.
+- Gel and blot bands at published resolution: panel-level SIFT has no discriminating power in our tests. An experimental
+  strip pass (`scripts/stripscan.py`, opt-in, not called by `run_paper.sh`) compares whole band rows across scales.
+  On one ORI-named case it ranked the copied strip first (hp 0.95). On three ordinary papers at full resolution it
+  flagged 0 to 1 pair each: one an ordinary repeat of the same band (a cropped panel and its uncropped gel), one two
+  alike band rows just over the line. **Recall is unmeasured**: the notice-named retracted papers we tried keep no
+  figures in the open-access bucket, so no known reused strip has been scanned at full resolution. Small, uniform
+  loading-control strips (β-actin, GAPDH) score high without being copies.
 - Papers with many supplementary pages are slow. `run_paper.sh` still skips papers with more than 45 images (E7), although two such papers (364 and 197 panels) took under a minute each with the default first stage.
 - Cards are limited, so a paper with many tier-1 pairs is not shown whole: 8 per paper in a batch (`run_batch.py --top`) and when
   `context_card.py` gets a report with several papers (`--per-paper`), taken in the order of the contact sheets (moved, then
