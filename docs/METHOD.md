@@ -35,6 +35,8 @@ closer than 0.6 × the third nearest panel (16 neighbours, 64 checks). When the 
 (d_j + 0.02 < 0.6 × (d_j+1 + 0.02)); without this, a picture used four or more times got no votes at all, so a copy in
 a paper with many repeated elements could be crowded out. Pairs with ≥3 votes go to the fit.
 
+When all panels together have no more than 64 points, the index is a plain list that is searched in full: with hardly more points than
+neighbours asked for, OpenCV's tree search can stop with an error, and the paper was then not scanned.
 This stage can lose leads, never add them. Synthetic benchmark (`tests/bench_candidates.py`, 1,000 panels, 20 planted
 copies rotated, rescaled, mirrored or partly overlapping): all 20 kept, 35 of 499,500 pairs fitted, 87 s in all on 4
 cores, 39 s of it first stage; the index adds about 0.9 GB per million points. `tests/test_candidates.py` also plants
