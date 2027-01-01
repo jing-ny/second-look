@@ -56,17 +56,18 @@ Stopping is a fair choice. You do not owe anyone a comment, and a lead that nobo
 
 ## 4. Three ways to ask
 
-All three ask the same question: "these two panels look like the same picture; can you say why?" Pick one. You write it, you
+All three ask the same question: "these two panels look like the same picture; can you say why?" Pick any. You write it, you
 send it under your own name or account, and you answer for it. This project does not send anything for you and does not take
-the names of papers.
+the names of papers. The three stand side by side: none is the first step, and the table is not a ranking.
 
 | Way | What it is | Good when | To know |
 |---|---|---|---|
-| **Write to the authors** | An email to the corresponding author. The address is on the article's first page | You would like a quiet answer first. Often the fastest way to an ordinary explanation | Private. They may not answer |
-| **Write to the journal** | An email to the editorial office, from the journal's "Contact" page. Many publishers also have a research-integrity address | The authors do not answer, or you would rather not write to them | Private. Editors follow [COPE](https://publicationethics.org/)'s steps for image concerns, and that can take months |
-| **Comment on PubPeer** | [PubPeer](https://pubpeer.com) is a public website where anyone can comment on a published paper. You make a free account, find the paper by its DOI, and write under the article | You want the question and any answer to be readable by other readers | Public and lasting. Read [its FAQ and rules](https://pubpeer.com/static/faq) first: comments must stick to what can be checked in the paper. Authors can reply under your comment |
+| **Write to the authors** | An email to the corresponding author. The address is on the article's first page | You would like to ask them directly | Private, so other readers see neither the question nor the answer. They may not answer |
+| **Write to the journal** | An email to the editorial office, from the journal's "Contact" page. Many publishers also have a research-integrity address | You would like the editors to look at it. Only the journal can publish a correction | Private. Editors follow [COPE](https://publicationethics.org/)'s steps for image concerns, and that can take months |
+| **Comment on PubPeer** | [PubPeer](https://pubpeer.com) is a public website where anyone can comment on a published paper. You make a free account, find the paper by its DOI, and write there. Your comment appears on PubPeer's own page for that paper, not on the journal's website | You would like other readers of the paper to find the question and any answer | Public and lasting. A moderator may read a comment before it appears. Read [its FAQ and rules](https://pubpeer.com/static/faq) first: comments must stick to what can be checked in the paper. Authors can reply under your comment |
 
-You can use more than one, in this order: authors, then journal, then PubPeer.
+You can use more than one. Whichever you pick, steps 1 to 3 come before it: most of the work is making sure that the pair is real
+and that nothing in the paper explains it.
 
 ## 5. What to write
 
