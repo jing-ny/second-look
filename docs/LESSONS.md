@@ -78,7 +78,8 @@ Aggregate observations only. No paper names. Add yours by PR or by a "lesson" is
   matched in it was the print: 10 of the 1786 moved, and the other ten were the same pairs as before. On the 16 papers
   that had moved a pair, triaged again then, every one of 4414 hits was sorted as under #76's rules alone, except where this
   rule fires. Since the later change to #76 for dim pictures (below), that check no longer stops this rule on a dark ground,
-  so such a pair can go to a person again. This one has not been triaged again since.
+  so such a pair on a dark ground can go to a person again. This one was triaged again and stays aside: its ground is light
+  (about 150, the limit is 115).
   Not helped: smaller print. With a grey correlation of 0.8 to 0.95 the pair is typed "similar" and this rule is never
   asked. With white print put on 40 real dark panels, that was 12 of the 40 at a correlation around 0.87.
 - Two groups of authors, each asked about a pair that these scripts listed, replied that a picture had been used by mistake.
