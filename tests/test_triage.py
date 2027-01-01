@@ -6,7 +6,7 @@ run: python tests/test_triage.py"""
 import os, sys, json, subprocess, tempfile
 import numpy as np, cv2
 HERE = os.path.dirname(os.path.abspath(__file__)); S = os.path.join(HERE, '..', 'scripts')
-sys.path.insert(0, S); from tiers import tier   # the second-pass rule itself, applied to each triage hit
+sys.path.insert(0, S); from tiers import graphic_region, tier   # the second-pass rule itself, applied to each triage hit
 import triage
 
 def texture(seed, n=220, bg=205):
@@ -184,6 +184,25 @@ def violin_plot(seed, wide=False, h=220, w=280):
         cv2.putText(im, f'V{i + 1}', (cx - 9, h - 16), cv2.FONT_HERSHEY_SIMPLEX, 0.42, (20, 20, 20), 1, cv2.LINE_AA)
     return jpeg(im, 75)
 
+def dim_named(seed, h=180, w=230):
+    """A dim, soft fluorescence picture with a name and a scale printed large on it: nearly all the contrast is in the print (#76)."""
+    r = np.random.default_rng(seed); g = np.zeros((h, w), np.float32); yy, xx = np.mgrid[:h, :w]
+    for _ in range(16):
+        x, y, s = r.integers(0, w), r.integers(0, h), r.uniform(7, 15); g += r.uniform(0.4, 1) * np.exp(-((xx - x) ** 2 + (yy - y) ** 2) / (2 * s * s))
+    im = np.full((h, w, 3), 5, np.uint8)
+    im[..., 1] = np.clip(5 + 34 * g + r.normal(0, 1, g.shape), 0, 120); im[..., 0] = np.clip(5 + 14 * g, 0, 120)
+    cv2.putText(im, 'Tubulin', (6, 34), cv2.FONT_HERSHEY_SIMPLEX, 1.0, (255, 255, 255), 2, cv2.LINE_AA)
+    cv2.putText(im, '20 um', (120, 168), cv2.FONT_HERSHEY_SIMPLEX, 0.9, (255, 255, 255), 2, cv2.LINE_AA)
+    return jpeg(im, 85)
+
+def point_box(seed, h=72, w=80):
+    """The inside of a small box plot with its data points drawn on it; many touch and form dark knots (#76)."""
+    r = np.random.default_rng(seed); im = np.full((h, w, 3), 255, np.uint8)
+    cv2.rectangle(im, (3, 10), (w - 4, h - 8), (190, 190, 190), -1); cv2.rectangle(im, (3, 10), (w - 4, h - 8), (0, 0, 0), 2)
+    cv2.line(im, (3, h // 2 + 4), (w - 4, h // 2 + 4), (0, 0, 0), 3)
+    for _ in range(26): cv2.circle(im, (int(w / 2 + r.normal(0, 20)), int(r.integers(2, h - 2))), 4, (0, 0, 0), -1, cv2.LINE_AA)
+    return im
+
 def dark(seed):
     """A micrograph on a dark ground: nothing in it is near white, so white print on it stands apart."""
     return np.uint8(texture(seed, bg=40) * 0.7)
@@ -246,6 +265,8 @@ CASES = [  # (paper id, expected type of the strongest hit, figure)
     ('FIBERS', 'tier1', lambda: figure(fibers(62), fibers(62))),                                        # parallel bright fluorescence filaments stay tier1 (#76)
     ('BLOTGAPS', 'tier1', lambda: figure(blot_gaps(63), blot_gaps(63))),                                # blot with white gaps between rows stays tier1 (#76)
     ('FLUORNAME', 'tier1', lambda: figure(fluor_named(64), fluor_named(64))),                           # fluorescence with scale bar and printed name stays tier1 (#76)
+    ('DIMNAME', 'tier1', lambda: figure(dim_named(1), dim_named(1))),                                   # dim fluorescence under large printed names stays tier1 (#76)
+    ('DIMOTHER', 'label', lambda: figure(dim_named(1), dim_named(2))),                                  # two dim pictures under the same printed names stay set aside
     ('FRAMEDPLT', 'tier1', lambda: figure(framed_plot(65), framed_plot(65))),                           # repeated framed bar chart stays tier1 (#76)
     ('BOXPLOT', 'tier1', lambda: figure(box_plot(66), box_plot(66))),                                   # repeated filled box plot with whiskers stays tier1 (#76)
     ('VIOLIN', 'tier1', lambda: figure(violin_plot(67), violin_plot(67))),                              # repeated bimodal violin plot with median dots stays tier1 (#76)
@@ -289,9 +310,12 @@ def main():
         assert triage.graphic(wb, u) == gb, (u.max(), triage.graphic(wb, u), gb)
     assert triage.graphic(g1[:, :, None], m) == triage.graphic(g1, m)
     assert triage.graphic(wb.astype(np.int32), m) == triage.graphic(wb.astype(np.float64), m)
-    z0 = dict(smooth=0.0, sharp=0.0, edge_p95=0.0, ortho=0.0, glyph=0.0)
+    z0 = dict(smooth=0.0, sharp=0.0, edge_p95=0.0, ortho=0.0, glyph=0.0, ground=0.0)
     assert triage.graphic(wb, np.zeros(wb.shape[:2], bool)) == z0
     assert triage.graphic(np.zeros((0, 0, 3), np.uint8), np.zeros((0, 0), bool)) == z0
+    # touching data points form two knots on one line: not a word, whatever the seed; two thin letters still are (#76)
+    inner = np.zeros((72, 80), bool); inner[3:-3, 3:-3] = True
+    for seed in (0, 2, 3, 5, 6, 7): assert not graphic_region(triage.graphic(point_box(seed), inner)), seed
     # both orders: swapping panel A and panel B must give the same tier (including flip=True), and only a pair where BOTH panels look printed is set aside (#76)
     wb_big = cv2.resize(wb, (150, 68), interpolation=cv2.INTER_CUBIC)
     for fl in (False, True):

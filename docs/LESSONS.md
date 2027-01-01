@@ -74,10 +74,12 @@ Aggregate observations only. No paper names. Add yours by PR or by a "lesson" is
   one pair of overlapping fields on a light ground. On randomly drawn papers it moves 1 of 174 pairs in 24 papers (one
   field under two labels, no new card) and, counted by the second session, 2 of 434 in 54 papers (one field shown
   again with boxes and lines drawn on it, 2 more cards). Each session sorted its own pairs by eye, alone.
-  With the printed-words check of #76 in as well, the pair of two different pictures is set aside again, because what
-  matched in it was the print: 10 of the 1786 move, and the other ten are the same pairs as before. On the 16 papers
-  that had moved a pair, triaged again, every one of 4414 hits is sorted as under #76's rules alone, except where this
-  rule fires.
+  When the printed-words check of #76 went in as well, the pair of two different pictures was set aside again, because what
+  matched in it was the print: 10 of the 1786 moved, and the other ten were the same pairs as before. On the 16 papers
+  that had moved a pair, triaged again then, every one of 4414 hits was sorted as under #76's rules alone, except where this
+  rule fires. Since the later change to #76 for dim pictures (below), that check no longer stops this rule on a dark ground,
+  so such a pair on a dark ground can go to a person again. This one was triaged again and stays aside: its ground is light
+  (about 150, the limit is 115).
   Not helped: smaller print. With a grey correlation of 0.8 to 0.95 the pair is typed "similar" and this rule is never
   asked. With white print put on 40 real dark panels, that was 12 of the 40 at a correlation around 0.87.
 - Two groups of authors, each asked about a pair that these scripts listed, replied that a picture had been used by mistake.
@@ -303,3 +305,18 @@ Aggregate observations only. No paper names. Add yours by PR or by a "lesson" is
   Known limits: rotated non-axis-aligned words (e.g. 45°), round-only glyphs with low orthogonal alignment and narrow-column
   barcode heat maps remain edge cases. One reader checked the flagged panels and removed pairs by eye, the same one who wrote
   the change.
+- The printed-words rule of #76 set aside exact repeats of dim fluorescence pictures with names printed on them, because nearly all
+  the contrast of such a picture is in the print. With white names put on 80 real dark panels at three sizes, 14 of 240 repeats were
+  set aside; on 367 other dark panels, with other words, sizes and colours, 59 of 1101. A pair on a dark ground is now kept when what is
+  left without the print is the same picture: 3 of 240 and 14 of 1101. What stays lost is mostly panels that are nearly black apart
+  from the print (nothing is left to compare), then panels on a lighter ground. Two different dim pictures under the same
+  print are still set aside: on 347 pairs of dark panels from one paper, each under one print at two sizes, 76 of 694 reach tier 1,
+  before the change 75. A first version asked only for something under the print, not for the same thing, and sent such pairs to tier 1.
+  A second session put two printed words, white and green, on 241 dark panels of 39 other papers: repeats set aside fall from
+  97 to 14 of 1446. Two different panels under the same green print reach tier 1 a little more often, 138 of 717 against 126,
+  because only near-white print is left out; under white print nothing changes (144 of 717). On 125 papers it adds 2 pairs for a person.
+  Small box plots with touching data points looked like words too: points that touch form knots, and two knots stand on a line
+  by chance. Two marks alone must now be thin. One of three such real plots is still taken for words. On the 118 papers of the
+  first check, pairs for a person go from 766 to 769; the 3 are two pairs of numbered table cells and one drawing of a tube with a name on it.
+  Not helped: words printed in colour alone on black now go to a person (55 of 60 made-up ones, before 4), since only near-white
+  print is left out; no pair of the 118 papers was like that. White words on an even dark ground stay set aside as before (176 of 180).
