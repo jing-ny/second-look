@@ -71,6 +71,15 @@ and that nothing in the paper explains it.
 
 ## 5. What to write
 
+First, explain it in your own words, without an assistant:
+
+1. What is the paper about?
+2. What is this figure meant to show?
+3. Does the repeat matter for the paper's main point?
+
+If you cannot do the first two, read more or ask someone who knows the field before you write: whoever raises a question should be
+able to explain it. If you cannot tell the third, say so in your message.
+
 Describe, do not accuse. A short message is enough:
 
 ```text
